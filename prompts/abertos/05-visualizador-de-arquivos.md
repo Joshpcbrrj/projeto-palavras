@@ -37,7 +37,9 @@ Valem 6, 14, 22, 41, 71, 73, 74(f), 80(c, d), 81(a, b, l), 90, 97 e 102. Este pr
 1. **Abrir e navegar.** A subtela, as partes de cada formato e a seleção, nos seis formatos. Ao fim desta parte, "Estudar como idioma" com o arquivo inteiro continua funcionando como hoje: nenhum caminho se perde.
 2. **Usar o trecho.** Estudar, criar um conteúdo e copiar, com a sugestão do destino.
 
-**Andamento.** A parte 1 saiu em dois PRs, por decisão do dono (31/12/2026): 1a, a subtela, as entradas e TXT, MD, SRT e VTT (3.58.0); 1b, PDF e EPUB. Até a 1b, os dois abrem pela tela Revisar.
+**Andamento.** A parte 1 saiu em dois PRs, por decisão do dono (31/12/2026): 1a, a subtela, as entradas e TXT, MD, SRT e VTT (3.58.0); 1b, PDF e EPUB (3.59.0). Falta a parte 2.
+
+Decisões da 1b (31/12/2026): no PDF, o intervalo é sempre por página, e marcar um capítulo marca as páginas dele; no EPUB de fora, um bloco de texto fora da lista permitida vira bloco simples, para o texto não sumir.
 
 Decisões da parte 1 (31/12/2026), com a demo refeita e aprovada:
 
@@ -113,4 +115,4 @@ ID 5 da matriz. Critério da revisão de qualidade (Decisão 94): abertura e nav
 
 - Branches `feat/file-viewer-navigation` e `feat/file-viewer-excerpts`; commits `feat: open and navigate external files` e `feat: use selected excerpts in study and content`.
 - No relatório: o que dos antigos 32 e 33 foi coberto e o que muda para os Prompts 6, 8, 9, 11b e 19 a 21. As demos dos Prompts 8 e 9 esperam este (Decisão 102n).
-- Depois do merge da última parte, o ciclo 05 e o Prompt 6. O ciclo soma as contagens da revisão em contexto limpo (parte 1a: 7 reais, 0 falsos, 0 fora do escopo) e revê a Decisão 122.
+- Depois do merge da última parte, o ciclo 05 e o Prompt 6. O ciclo soma as contagens da revisão em contexto limpo (parte 1a: 7 reais, 0 falsos, 0 fora do escopo; parte 1b: 11 reais, 0 falsos, 0 fora do escopo) e revê a Decisão 122.

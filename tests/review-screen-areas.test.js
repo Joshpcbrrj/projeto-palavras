@@ -6,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
 import { TYPES } from '../js/config.js';
 import { REVIEW_AREAS, routeQuery, setNavigator } from '../js/core/nav.js';
+import { createPackage, encodePackage } from '../js/contracts/package.js';
 import { finishReturn } from '../js/ui/fileViewerLink.js';
+import { chapter, epubFile } from './helpers/external-files.js';
 import {
   OPEN_NOTEBOOK_EPUB,
   OPEN_NOTEBOOK_PDF,
@@ -16,6 +18,11 @@ import {
 import { registerNotebookFile } from '../js/ui/openNotebooks.js';
 import { notebookEntry } from '../js/pdf/importer.js';
 import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
+
+vi.mock('../js/files/compression.js', async (original) => ({
+  ...(await original()),
+  getFflate: () => import('fflate'),
+}));
 
 let root;
 
@@ -131,8 +138,38 @@ describe('arquivos escolhidos na tela inicial (E13)', () => {
     expect(navigations).toEqual([{ route: 'arquivo', params: { file: a, from: 'revisar' } }]);
     expect(open).not.toHaveBeenCalled();
     pick([a, b]);
-    pick([new File(['x'], 'c.pdf')]);
-    expect(open).toHaveBeenCalledTimes(2);
+    expect(open).toHaveBeenCalledOnce();
+    finishReturn('', root);
+  });
+
+  test('um EPUB: o do app abre aqui mesmo; o de fora, no visualizador; a escolha nova vale', async () => {
+    const navigations = [];
+    setNavigator((route, params) => navigations.push({ route, params }));
+    const screen = new ReviewScreen();
+    mountScreen(screen, root);
+    const open = vi.spyOn(screen, 'open').mockResolvedValue();
+    const input = root.querySelector('#epubInput');
+    const pick = (file) => {
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+      input.dispatchEvent(new Event('change'));
+    };
+    const pkg = createPackage({ tipo: 'palavras', titulo: 'A', idioma: 'en-US', itens: ['sun'] });
+    const chapters = { 'a.xhtml': chapter('<p>Hello.</p>') };
+    const own = new File(
+      [epubFile(chapters, { meta: `<meta>${encodePackage(pkg)}</meta>` })],
+      'a.epub'
+    );
+    const other = new File([epubFile(chapters)], 'b.epub');
+    pick(own);
+    expect(root.querySelector('#filesStatus').textContent).toContain('a.epub');
+    await vi.waitFor(() => expect(open).toHaveBeenCalledWith([own], 'EPUB'));
+    expect(root.querySelector('#filesStatus').textContent).toBe('');
+    expect(navigations).toEqual([]);
+    pick(own);
+    pick(other);
+    await vi.waitFor(() => expect(navigations).toHaveLength(1));
+    expect(navigations[0]).toEqual({ route: 'arquivo', params: { file: other, from: 'revisar' } });
+    expect(open).toHaveBeenCalledOnce();
     finishReturn('', root);
   });
 

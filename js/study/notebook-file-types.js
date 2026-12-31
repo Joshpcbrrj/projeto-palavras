@@ -36,3 +36,7 @@ export const acceptFor = (...formats) => formats.flatMap((format) => ACCEPT[form
 
 /** Tudo o que abre um Caderno ou um conteúdo salvo. */
 export const NOTEBOOK_ACCEPT = acceptFor('shn', 'json', 'pdf', 'epub');
+
+/** Os arquivos de fora do app que o visualizador abre (Prompt 5). */
+export const EXTERNAL_ACCEPT =
+  '.pdf,.epub,.txt,.md,.srt,.vtt,application/pdf,application/epub+zip,text/plain,text/markdown,text/vtt';

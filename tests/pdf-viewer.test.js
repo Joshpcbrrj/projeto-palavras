@@ -184,3 +184,71 @@ describe('visualizador de PDF', () => {
     expect(calls.destroyed).toBe(2);
   });
 });
+
+describe('camada de texto (Prompt 5)', () => {
+  function withText() {
+    const { lib, calls } = fakeLib();
+    calls.layers = [];
+    lib.TextLayer = class {
+      constructor(options) {
+        calls.layers.push({ ...options, cancelled: false });
+        this.call = calls.layers.at(-1);
+      }
+      async render() {
+        this.call.container.append(`texto ${this.call.textContentSource}`);
+      }
+      cancel() {
+        this.call.cancelled = true;
+      }
+    };
+    return { lib, calls };
+  }
+  const pdf = (calls) => ({
+    numPages: 2,
+    getPage: async (n) => ({
+      getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale }),
+      render: (options) => {
+        calls.render.push(options);
+        return { promise: Promise.resolve(), cancel() {} };
+      },
+      streamTextContent: () => n,
+    }),
+    destroy: vi.fn(),
+  });
+
+  test('usa um documento já aberto e põe o texto sobre a página, na medida da tela', async () => {
+    const { lib, calls } = withText();
+    const layer = document.createElement('div');
+    const page = canvas(400);
+    const viewer = createPdfViewer(page, {
+      loadPdfJs: async () => lib,
+      pixelRatio: () => 2,
+      textLayer: layer,
+    });
+    const opened = pdf(calls);
+    await viewer.use(opened);
+    expect(await viewer.show(1)).toBe(true);
+    expect(page.width).toBe(800);
+    expect(page.style.width).toBe('400px');
+    expect(layer.style.getPropertyValue('--scale-factor')).toBe('2');
+    expect(calls.layers[0].viewport.width).toBe(400);
+    expect(layer.textContent).toBe('texto 1');
+    await viewer.show(2);
+    expect(layer.textContent).toBe('texto 2');
+    expect(calls.layers[0].cancelled).toBe(true);
+    expect(lib.getDocument).not.toHaveBeenCalled();
+  });
+
+  test('fechar enquanto a biblioteca carrega não deixa o documento em uso', async () => {
+    const { lib, calls } = withText();
+    let ready;
+    const viewer = createPdfViewer(canvas(), {
+      loadPdfJs: () => new Promise((resolve) => (ready = () => resolve(lib))),
+    });
+    const using = viewer.use(pdf(calls));
+    await viewer.destroy();
+    ready();
+    await using;
+    expect(await viewer.show(1)).toBe(false);
+  });
+});

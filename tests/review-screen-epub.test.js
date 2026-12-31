@@ -125,8 +125,10 @@ describe('área de EPUB', () => {
         '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Once upon a time. The end.</p></body></html>'
       ),
     });
-    choose('#epubInput', [new File([bytes], 'tale.epub')]);
-    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
+    // Sozinho, ele abre no visualizador (Prompt 5); com outros, na lista.
+    const tale = (name) => new File([bytes], name);
+    choose('#epubInput', [tale('tale.epub'), tale('copy.epub')]);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('2 arquivos abertos.'));
     expect(root.querySelector('.material__title').textContent).toBe('A Tale');
 
     root.querySelector('[data-action="frases"]').click();

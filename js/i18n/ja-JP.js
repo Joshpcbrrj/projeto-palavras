@@ -75,7 +75,6 @@ export default {
     'テキストと同じ順序で、文ごとに翻訳を入力します。',
   'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
     '任意。文ごとに1行、同じ順序で翻訳を入力してください。',
-  '📎 Abrir texto ou legenda': '📎 テキストまたは字幕を開く',
   '🧹 Limpar': '🧹 クリア',
   '🎧 Ouvir texto': '🎧 テキストを聞く',
   'Exportar para estudar depois': '後で学習するためにエクスポート',
@@ -90,7 +89,6 @@ export default {
   'Nenhum arquivo aberto': 'ファイルが開かれていません',
   'Cole suas palavras soltas': '単語を貼り付ける',
   'Cole um texto com frases': 'フレーズを含むテキストを貼り付ける',
-  '📎 Abrir arquivo .txt': '📎 .txt ファイルを開く',
   '✨ Usar exemplo': '✨ 例を使用',
   'Continuar →': '続行 →',
   'Pratique palavras em flashcards com pronúncia.': '単語カードと発音で練習します。',
@@ -1402,8 +1400,6 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'タイトルと本文。技術文書や一般的なドキュメントに',
   Ler: '読む',
-  'Escolha o formato e abra o arquivo para ler ou estudar':
-    '形式を選び、ファイルを開いて読んだり学習したりします',
   'Uma página do diário, com a data de hoje': '今日の日付入りの日記のページ',
   'Escreva o que quiser, do seu jeito': '好きなことを自分の書き方で',
   'Frases (citações)': 'フレーズ（引用）',
@@ -1901,4 +1897,25 @@ export default {
   Selecionar: '選択',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'この範囲にパートはありません。1 から {total} の番号を使ってください。',
+
+  // PDF e EPUB no visualizador (Prompt 5, parte 1b).
+  'Páginas lidas': '読み込んだページ',
+  'Páginas: {n}': 'ページ：{n}',
+  'Marcadores: {n}': 'しおり：{n}',
+  'Capítulos: {n}': '章：{n}',
+  'Selecionadas: {n} de {total}': '選択済み：{total}中{n}',
+  'Página anterior': '前のページ',
+  'Próxima página': '次のページ',
+  'Partes {n}–{ate}': 'パート {n}–{ate}',
+  'Página {n}': '{n}ページ',
+  'Páginas {n}–{ate}': '{n}–{ate}ページ',
+  'Vista do arquivo': 'ファイルの表示',
+  'Esta parte não tem texto.': 'このパートにはテキストがありません。',
+  'Não foi possível mostrar esta página. O texto dela está na vista Texto.':
+    'このページを表示できませんでした。本文は「テキスト」表示で見られます。',
+  'Páginas selecionadas: {n}': '選択したページ：{n}',
+  'Use o número da página.': 'ページの番号を使ってください。',
+  'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
+    'PDF、EPUB、字幕、テキストを見て、学習する部分を選びます',
+  '📎 Abrir arquivo': '📎 ファイルを開く',
 };

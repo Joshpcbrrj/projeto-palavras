@@ -71,7 +71,7 @@ export function isEpubFile(file) {
   return extension(file?.name) === 'epub' || file?.type === EPUB_MIME_TYPE;
 }
 
-function parseXml(content, type) {
+export function parseXml(content, type) {
   const doc = new DOMParser().parseFromString(content, type);
   return doc.getElementsByTagName('parsererror').length ? null : doc;
 }
@@ -93,16 +93,24 @@ export function resolvePath(base, relative) {
   return parts.join('/');
 }
 
-/** Texto visível de um nó, com quebras de linha entre blocos (parágrafos, títulos, itens). */
-function nodeText(node) {
+/** Separa os pedaços de um capítulo. O XML e o HTML não aceitam este caractere no texto. */
+const PIECE_MARK = '\0';
+
+/**
+ * Texto visível de um nó, com quebras de linha entre blocos (parágrafos, títulos, itens).
+ * @param {Node} node
+ * @param {(element: Element) => boolean} startsPiece um pedaço novo começa neste elemento?
+ */
+function nodeText(node, startsPiece) {
   if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, ' ');
   if (node.nodeType !== 1) return '';
   const name = node.localName.toLowerCase();
   if (IGNORED.has(name)) return '';
-  if (name === 'br') return '\n';
-  if (name === 'pre') return `\n${node.textContent}\n`;
-  const inner = [...node.childNodes].map(nodeText).join('');
-  return BLOCKS.has(name) ? `\n${inner}\n` : inner;
+  const mark = startsPiece(node) ? PIECE_MARK : '';
+  if (name === 'br') return `${mark}\n`;
+  if (name === 'pre') return `${mark}\n${node.textContent}\n`;
+  const inner = [...node.childNodes].map((child) => nodeText(child, startsPiece)).join('');
+  return mark + (BLOCKS.has(name) ? `\n${inner}\n` : inner);
 }
 
 function cleanLines(text) {
@@ -115,20 +123,46 @@ function cleanLines(text) {
 }
 
 /** Corpo de um capítulo XHTML (com alternativa para HTML não estrito). */
-function chapterBody(content) {
+export function chapterBody(content) {
   const doc =
     parseXml(content, 'application/xhtml+xml') ||
     new DOMParser().parseFromString(content, 'text/html');
   return doc.getElementsByTagName('body')[0] || doc.documentElement;
 }
 
-/** Texto de um capítulo XHTML. */
-export function extractChapterText(content) {
+/** Nome de um elemento como destino de um link (`id` ou, nos livros antigos, `<a name>`). */
+export const anchorOf = (element, anchors) =>
+  [element.getAttribute('id'), element.getAttribute('name')].find((name) => anchors.has(name));
+
+/**
+ * O texto de um capítulo XHTML, dividido nas âncoras pedidas. O primeiro pedaço, sem âncora, é o
+ * que vem antes delas; uma âncora que não existe não tem pedaço.
+ * @param {string} content
+ * @param {Set<string>} [anchors]
+ * @returns {{anchor: string|null, text: string, image: boolean}[]} `image`: o pedaço tem imagem
+ */
+export function chapterPieces(content, anchors = new Set()) {
   const body = chapterBody(content);
   // O sumário interno (nav epub:type="toc") repete os títulos: fica de fora.
   for (const nav of [...body.getElementsByTagName('nav')]) nav.remove();
-  return cleanLines(nodeText(body));
+  const found = [null];
+  const images = new Set();
+  const raw = nodeText(body, (element) => {
+    const anchor = anchorOf(element, anchors);
+    const starts = anchor !== undefined && !found.includes(anchor);
+    if (starts) found.push(anchor);
+    if (element.localName.toLowerCase() === 'img') images.add(found.at(-1));
+    return starts;
+  });
+  return raw.split(PIECE_MARK).map((text, i) => ({
+    anchor: found[i],
+    text: cleanLines(text),
+    image: images.has(found[i]),
+  }));
 }
+
+/** Texto de um capítulo XHTML. */
+export const extractChapterText = (content) => chapterPieces(content)[0].text;
 
 /** Texto fora de links que um capítulo pode ter e ainda ser considerado só sumário. */
 const TOC_LIMIT = 200;
@@ -201,16 +235,8 @@ function decompress(bytes, fileName, unzipSync) {
   }
 }
 
-/**
- * Abre um EPUB e devolve o material (ou a entrada do Caderno). Assíncrona por causa da
- * soma de verificação do Caderno completo (`crypto.subtle`).
- * @param {Uint8Array} bytes
- * @param {string} fileName
- * @param {object} options
- * @param {Function} options.unzipSync função `unzipSync` do fflate
- * @returns {Promise<object>}
- */
-export async function parseEpub(bytes, fileName, { unzipSync }) {
+/** Os arquivos de texto do pacote, o caminho e o conteúdo do OPF, e o erro de estrutura. */
+function openPackage(bytes, fileName, unzipSync) {
   const binaries = decompress(bytes, fileName, unzipSync);
   const decoder = new TextDecoder();
   const files = Object.fromEntries(
@@ -226,18 +252,39 @@ export async function parseEpub(bytes, fileName, { unzipSync }) {
   const opfPath = containerDoc?.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
   const opf = opfPath && files[opfPath];
   if (!opf) throw invalid();
+  return { binaries, files, opfPath, opf, invalid };
+}
+
+/** O EPUB foi gerado pelo app? Olha só o marcador e o pacote do OPF. */
+export function isAppEpub(bytes, { unzipSync }) {
+  const { opf } = openPackage(bytes, '', unzipSync);
+  return Boolean(readNotebookMarker(opf) || decodePackage(opf));
+}
+
+/**
+ * Lê um EPUB uma vez. Assíncrona por causa da soma de verificação do Caderno completo
+ * (`crypto.subtle`). O de fora do app volta também com o que o visualizador usa (`source`, para o
+ * `openBook` de `book.js`).
+ * @param {Uint8Array} bytes
+ * @param {string} fileName
+ * @param {object} options
+ * @param {Function} options.unzipSync função `unzipSync` do fflate
+ * @returns {Promise<{material: object, source?: object}>}
+ */
+export async function readEpub(bytes, fileName, { unzipSync }) {
+  const { binaries, files, opfPath, opf, invalid } = openPackage(bytes, fileName, unzipSync);
 
   // Caderno de Estudos: marcador próprio, verificado antes do pacote de material. No
   // completo, a cópia é o arquivo caderno.json, conferido byte a byte pela soma.
   const marker = readNotebookMarker(opf);
   if (marker) {
     const json = binaries[resolvePath(opfPath, NOTEBOOK_COPY)] || null;
-    return openNotebookEntry(marker, fileName, { json });
+    return { material: await openNotebookEntry(marker, fileName, { json }) };
   }
 
   // 1. Pacote embutido pelo app: o mesmo dado que o PDF guarda nas propriedades.
   const pkg = decodePackage(opf);
-  if (pkg) return { ...pkg, fileName, origin: ORIGINS.PACKAGE };
+  if (pkg) return { material: { ...pkg, fileName, origin: ORIGINS.PACKAGE } };
 
   const opfDoc = parseXml(opf, 'application/xml');
   if (!opfDoc) throw invalid();
@@ -266,22 +313,23 @@ export async function parseEpub(bytes, fileName, { unzipSync }) {
       .map((path) => tocTitle(files[path]))
       .filter((title) => title !== null)
   );
-  const chapters = paths
-    .filter((path) => {
-      if (!tocs.has(path) && !titles.size) return true;
-      const title = tocTitle(files[path]);
-      return title === null || !(tocs.has(path) || titles.has(title));
-    })
-    .map((path) => files[path]);
-  const text = chapters.map(extractChapterText).filter(Boolean).join('\n\n');
+  const chapters = paths.filter((path) => {
+    if (!tocs.has(path) && !titles.size) return true;
+    const title = tocTitle(files[path]);
+    return title === null || !(tocs.has(path) || titles.has(title));
+  });
+  const text = chapters
+    .map((path) => extractChapterText(files[path]))
+    .filter(Boolean)
+    .join('\n\n');
   if (!text.trim()) {
     throw new ImportError(`"${fileName}" não tem texto legível (pode conter só imagens).`);
   }
   const withoutMarker = notebookEntryWithoutMarker(text, fileName);
-  if (withoutMarker) return withoutMarker;
+  if (withoutMarker) return { material: withoutMarker };
 
   const material = parseText(text, fileName);
-  if (material.origin !== ORIGINS.FREE_TEXT) return material;
+  if (material.origin !== ORIGINS.FREE_TEXT) return { material };
   const title = opfDoc.getElementsByTagNameNS(NS_DC, 'title')[0]?.textContent.trim();
   // O idioma declarado pode estar errado (ex.: "en" em livro em português convertido
   // pelo Calibre): quando o texto mostra claramente outro idioma, vale o do texto.
@@ -294,8 +342,23 @@ export async function parseEpub(bytes, fileName, { unzipSync }) {
     ...(title ? { titulo: title } : {}),
     ...(language ? { idioma: language, idiomaOrigem: language } : {}),
   });
-  return { ...adjusted, fileName, origin: ORIGINS.FREE_TEXT };
+  // Uma imagem só é descompactada quando o capítulo dela aparece.
+  const extract = (path) => unzipSync(bytes, { filter: (file) => file.name === path })[path];
+  return {
+    material: { ...adjusted, fileName, origin: ORIGINS.FREE_TEXT },
+    source: { files, opfPath, items: [...manifest.values()], chapters, extract },
+  };
 }
+
+/**
+ * Abre um EPUB e devolve o material (ou a entrada do Caderno).
+ * @param {Uint8Array} bytes
+ * @param {string} fileName
+ * @param {{unzipSync: Function}} options
+ * @returns {Promise<object>}
+ */
+export const parseEpub = async (bytes, fileName, options) =>
+  (await readEpub(bytes, fileName, options)).material;
 
 /**
  * Lê um arquivo EPUB selecionado pela pessoa.

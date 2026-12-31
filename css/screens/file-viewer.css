@@ -36,6 +36,17 @@
   min-width: 0;
 }
 
+.file-viewer__progress {
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+  accent-color: var(--primaria);
+}
+
+.file-viewer__views {
+  border: 0;
+  margin: 0;
+}
+
 .file-viewer__pager {
   display: flex;
   align-items: center;
@@ -66,6 +77,10 @@
 .file-part--selected {
   border-color: var(--primaria);
   background: var(--primaria-suave);
+}
+
+.file-part--inner {
+  margin-inline-start: 1.25rem;
 }
 
 .file-part input {
@@ -114,6 +129,15 @@
   background: var(--superficie-2);
 }
 
+.file-view--pages {
+  max-height: 85vh;
+  overflow-y: scroll; /* a página é medida antes de a barra aparecer */
+}
+
+.file-view__note {
+  color: var(--texto-2);
+}
+
 .file-view__part {
   padding: 0.5rem;
   border-inline-start: 3px solid transparent;
@@ -122,7 +146,12 @@
 }
 
 /* A cifra e a tablatura dependem das colunas de letras de mesma largura. */
-.file-view__part:not(.file-view__part--markdown, [data-time]) {
+.file-view__part:not(
+  .file-view__part--markdown,
+  .file-view__part--prose,
+  [data-page-slot],
+  [data-time]
+) {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
 }
 
@@ -134,6 +163,95 @@
 
 .file-view__part--markdown :is(ul, ol) {
   padding-inline-start: 1.4rem;
+}
+
+.file-view__part[data-page-slot] {
+  white-space: normal;
+}
+
+/* A página fica branca nos dois temas, como o papel. */
+.file-page {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: var(--sombra-1);
+}
+
+.file-page--pdf {
+  position: relative;
+  overflow: hidden;
+}
+
+.file-page--pdf canvas {
+  display: block;
+}
+
+/* O texto do pdf.js, invisível e por cima do desenho, para a seleção livre. */
+.file-page__text {
+  position: absolute;
+  inset: 0;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  forced-color-adjust: none;
+}
+
+/* O pdf.js escreve o texto na posição da página sem girar. */
+.file-page__text[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.file-page__text[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.file-page__text[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.file-page__text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.file-page__text ::selection {
+  background: rgb(109 40 217 / 30%);
+}
+
+.file-page__text br::selection {
+  background: transparent;
+}
+
+.file-page--book {
+  padding: 1rem 5%;
+  font-family: serif;
+  line-height: 1.6;
+}
+
+.file-page--book :is(p, ul, ol, table, div, h3, h4, h5, h6) {
+  margin-block: 0.6em;
+}
+
+.file-page--book :is(ul, ol) {
+  padding-inline-start: 1.4rem;
+}
+
+.file-page--book a {
+  color: inherit;
+}
+
+.file-page--book img {
+  max-width: 100%;
+  height: auto;
+}
+
+.file-page__pre {
+  overflow-x: auto;
+  font-family: ui-monospace, monospace;
+  white-space: pre;
 }
 
 .file-view__part--selected {

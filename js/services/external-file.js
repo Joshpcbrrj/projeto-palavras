@@ -4,25 +4,88 @@
  * um formato antigo, um `.shn` com outro nome) não entra no visualizador.
  */
 
-import { readFileText } from '../core/dom.js';
+import { readFileBytes, readFileText } from '../core/dom.js';
+import { openBook } from '../epub/book.js';
+import { isAppEpub, readEpub } from '../epub/importer.js';
+import { getFflate } from '../files/compression.js';
 import { ORIGINS, parseText, subtitleMaterial } from '../files/importer.js';
 import { isShnFile } from '../files/shn-importer.js';
+import { isAppPdf, readPdf, stopIfAborted } from '../pdf/importer.js';
+import { getPdfJs } from '../pdf/libs.js';
+import { pdfBookmarks } from '../pdf/outline.js';
 import { PART_KINDS, documentText, fileParts, viewerFormat } from '../study/file-parts.js';
+import { pagesDoc } from '../study/page-parts.js';
 
-/**
- * @param {File} file
- * @returns {Promise<{name: string, format: string, doc: object, material: object}|null>} null se
- *   o arquivo é do app ou de um formato que outro leitor abre
- * @throws {Error} arquivo sem texto ou legenda sem tempos, com a mensagem dos importadores
- */
-export async function readExternalFile(file) {
-  const format = viewerFormat(file);
-  if (!format || (await isShnFile(file))) return null;
+const fileBytes = async (file) => new Uint8Array(await readFileBytes(file));
+
+async function openPdf(file, { loadPdfJs, onProgress, signal }) {
+  const [bytes, pdfjsLib] = await Promise.all([fileBytes(file), loadPdfJs()]);
+  stopIfAborted(signal);
+  const { material, pdf, pages } = await readPdf(bytes, file.name, {
+    pdfjsLib,
+    onPage: onProgress,
+    signal,
+  });
+  if (!pdf) return null;
+  const doc = pagesDoc(pages, await pdfBookmarks(pdf));
+  return { doc, material, pdf, close: () => pdf.destroy() };
+}
+
+async function openEpub(file, { loadZip, signal }) {
+  const [bytes, { unzipSync }] = await Promise.all([fileBytes(file), loadZip()]);
+  stopIfAborted(signal);
+  const { material, source } = await readEpub(bytes, file.name, { unzipSync });
+  if (!source) return null;
+  const book = openBook(source);
+  return { doc: book.doc, material, book, close() {} };
+}
+
+async function openText(file, format) {
+  if (await isShnFile(file)) return null;
   const content = await readFileText(file);
   const doc = fileParts(format, content);
   const material =
     doc.kind === PART_KINDS.CUE
       ? subtitleMaterial(documentText(doc), file.name)
       : parseText(content, file.name);
-  return material.origin === ORIGINS.FREE_TEXT ? { name: file.name, format, doc, material } : null;
+  return material.origin === ORIGINS.FREE_TEXT ? { doc, material, close() {} } : null;
+}
+
+/**
+ * @param {File} file
+ * @param {object} [options]
+ * @param {(page: number, total: number) => void} [options.onProgress] páginas lidas de um PDF
+ * @param {AbortSignal} [options.signal] para a leitura e solta o documento
+ * @param {Function} [options.loadPdfJs] carregador do pdf.js (injetável)
+ * @param {Function} [options.loadZip] carregador do fflate (injetável)
+ * @returns {Promise<{name: string, format: string, doc: object, material: object, pdf?: object,
+ *   book?: object, close: () => void}|null>} null se o arquivo é do app ou de um formato que outro
+ *   leitor abre. Quem recebe o arquivo o fecha com `close`
+ * @throws {Error} arquivo sem texto, protegido ou quebrado, com a mensagem dos importadores
+ */
+export async function readExternalFile(
+  file,
+  { onProgress, signal, loadPdfJs = getPdfJs, loadZip = getFflate } = {}
+) {
+  const format = viewerFormat(file);
+  if (!format) return null;
+  let opened;
+  if (format === 'pdf') opened = await openPdf(file, { loadPdfJs, onProgress, signal });
+  else if (format === 'epub') opened = await openEpub(file, { loadZip, signal });
+  else opened = await openText(file, format);
+  return opened && { name: file.name, format, ...opened };
+}
+
+/**
+ * Um PDF ou EPUB gerado pelo app, pelo que ele guarda no arquivo, sem ler o texto. Num arquivo
+ * quebrado, false: quem o abrir mostra o erro.
+ */
+export async function isAppFile(file, { loadPdfJs = getPdfJs, loadZip = getFflate } = {}) {
+  try {
+    return viewerFormat(file) === 'pdf'
+      ? await isAppPdf(await fileBytes(file), await loadPdfJs())
+      : isAppEpub(await fileBytes(file), await loadZip());
+  } catch {
+    return false;
+  }
 }

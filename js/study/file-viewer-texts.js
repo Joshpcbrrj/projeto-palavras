@@ -9,6 +9,7 @@ import { PART_KINDS, formatTime } from './file-parts.js';
 export const FILE_VIEWER_TEXTS = Object.freeze({
   title: 'Ver arquivo',
   reading: 'Lendo o arquivo…',
+  progress: 'Páginas lidas',
   cancel: 'Cancelar',
   empty: 'Nenhum arquivo aberto. O arquivo fica só na memória desta visita.',
   choose: 'Escolher arquivo',
@@ -19,6 +20,9 @@ export const FILE_VIEWER_TEXTS = Object.freeze({
   sections: 'Seções: {n}',
   paragraphs: 'Parágrafos: {n}',
   cues: 'Falas: {n}',
+  pages: 'Páginas: {n}',
+  bookmarks: 'Marcadores: {n}',
+  chapters: 'Capítulos: {n}',
   words: 'Palavras: {n}',
   cue: 'Fala {n}',
   selectAll: 'Selecionar tudo',
@@ -26,17 +30,29 @@ export const FILE_VIEWER_TEXTS = Object.freeze({
   range: 'Intervalo…',
   select: 'Selecionar: {titulo}',
   selected: 'Selecionada',
+  selectedSome: 'Selecionadas: {n} de {total}',
   previousPage: 'Partes anteriores',
   nextPage: 'Próximas partes',
   page: 'Página {n} de {total}',
   previousPart: 'Parte anterior',
   nextPart: 'Próxima parte',
+  previousPdfPage: 'Página anterior',
+  nextPdfPage: 'Próxima página',
   partNumber: 'Parte {n}',
+  partNumbers: 'Partes {n}–{ate}',
+  pageNumber: 'Página {n}',
+  pageNumbers: 'Páginas {n}–{ate}',
   part: 'Parte {n} de {total}',
   content: 'Conteúdo do arquivo',
+  view: 'Vista do arquivo',
+  pagesView: 'Páginas',
+  textView: 'Texto',
+  noText: 'Esta parte não tem texto.',
+  pageError: 'Não foi possível mostrar esta página. O texto dela está na vista Texto.',
   use: 'Usar o trecho',
   none: 'Nenhuma parte selecionada',
   chosen: 'Partes selecionadas: {n}',
+  chosenPages: 'Páginas selecionadas: {n}',
   free: 'Seleção livre',
   hint: 'Marque as partes ou selecione direto no texto.',
   study: 'Estudar o arquivo inteiro',
@@ -44,6 +60,7 @@ export const FILE_VIEWER_TEXTS = Object.freeze({
   nothing: 'Nada encontrado neste texto.',
   rangeTitle: 'Selecionar um intervalo',
   rangeHelp: 'Use o número da parte.',
+  rangeHelpPages: 'Use o número da página.',
   rangeHelpCues: 'Use o número da fala ou o tempo, como 1:03.',
   from: 'De',
   to: 'Até',
@@ -56,6 +73,7 @@ const SIZES = Object.freeze({
   [PART_KINDS.SECTION]: t.sections,
   [PART_KINDS.PARAGRAPH]: t.paragraphs,
   [PART_KINDS.CUE]: t.cues,
+  [PART_KINDS.PAGE]: t.pages,
 });
 
 /** Traduz a chave e só então põe os valores, que podem ser da pessoa. */
@@ -64,31 +82,46 @@ export const viewerText = (key, language, values = {}) =>
     typeof values[name] === 'number' ? values[name].toLocaleString(language) : values[name]
   );
 
-/** "SRT · Falas: 412 · Palavras: 3.200". */
-export const sizeText = ({ format, doc }, words, language) =>
-  [
+/** "SRT · Falas: 412 · Palavras: 3.200", ou "PDF · Páginas: 24 · Marcadores: 4 · Palavras: 900". */
+export function sizeText({ format, doc: { kind, parts, rows, bookmarks } }, words, language) {
+  const count = (key, n) => viewerText(key, language, { n });
+  return [
     format.toUpperCase(),
-    viewerText(SIZES[doc.kind], language, { n: doc.parts.length }),
-    viewerText(t.words, language, { n: words }),
+    ...(SIZES[kind] ? [count(SIZES[kind], parts.length)] : []),
+    ...(bookmarks ? [count(t.bookmarks, bookmarks)] : []),
+    ...(kind === PART_KINDS.CHAPTER ? [count(t.chapters, rows.length)] : []),
+    count(t.words, words),
   ].join(' · ');
+}
+
+/** As partes de uma linha da lista: "Página 7", "Páginas 7–9", "Parte 2" ou "Partes 2–5". */
+export function rowLabel({ kind }, { from, to }, language) {
+  const [one, many] =
+    kind === PART_KINDS.PAGE ? [t.pageNumber, t.pageNumbers] : [t.partNumber, t.partNumbers];
+  return viewerText(from === to ? one : many, language, {
+    n: String(from + 1),
+    ate: String(to + 1),
+  });
+}
 
 /**
  * O que vem embaixo do nome de uma parte: o número e o tempo da fala ou as palavras. O número é o
  * que "Intervalo…" pede, então sai sem separador de milhar.
  */
-export function partMeta(part, index, words, language) {
+export function partMeta(part, index, words, language, label) {
   const cue = part.from !== undefined;
   return [
-    viewerText(cue ? t.cue : t.partNumber, language, { n: String(index + 1) }),
+    cue ? viewerText(t.cue, language, { n: String(index + 1) }) : label,
     cue ? formatTime(part.from) : viewerText(t.words, language, { n: words }),
   ].join(' · ');
 }
 
 /** A contagem da seleção: a livre, no texto, vale sobre as partes marcadas. */
-export function selectionText({ selected, words, free }, language) {
+export function selectionText({ selected, words, free, kind }, language) {
+  const chosen = kind === PART_KINDS.PAGE ? t.chosenPages : t.chosen;
   if (!free && !selected) return viewerText(t.none, language);
   return [
-    free ? viewerText(t.free, language) : viewerText(t.chosen, language, { n: selected }),
+    free ? viewerText(t.free, language) : viewerText(chosen, language, { n: selected }),
     viewerText(t.words, language, { n: words }),
   ].join(' · ');
 }

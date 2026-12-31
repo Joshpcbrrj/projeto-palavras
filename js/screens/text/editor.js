@@ -10,6 +10,7 @@ import { settings } from '../../services/settings.js';
 import { countWords, splitForReading, extractSentences } from '../../text/extract.js';
 import { languageSelect, voiceStatusBox } from '../../ui/components.js';
 import { updateTranslationToggle } from '../../ui/exportActions.js';
+import { EXTERNAL_ACCEPT } from '../../study/notebook-file-types.js';
 import { openInViewer } from '../../ui/fileViewerLink.js';
 
 export function editorHtml(screen) {
@@ -61,11 +62,11 @@ ${screen.texto}</textarea
       <div class="actions actions--between">
         <div class="actions">
           <label class="btn btn--ghost">
-            📎 Abrir texto ou legenda
+            📎 Abrir arquivo
             <input
               type="file"
               id="textFileName"
-              accept=".txt,.md,.srt,.vtt,text/plain,text/vtt"
+              accept="${EXTERNAL_ACCEPT}"
               hidden
             />
           </label>
