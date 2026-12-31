@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">Arquivo .json avulso</title>
+<desc id="d">Folha âmbar com uma agulha preta em forma de telefone, ondas de sinal e chaves.</desc>
+<path d="M96 40H332L428 136V472H96Z" fill="#c47a1e" stroke="#2a2118" stroke-width="14" stroke-linejoin="round"/><path d="M332 40V136H428Z" fill="#efbd6e" stroke="#2a2118" stroke-width="12" stroke-linejoin="round"/><g transform="rotate(28 256 270)">
+<path d="M248 236H264L258 456H254Z" fill="#1d1b20" stroke="#1d1b20" stroke-width="8" stroke-linejoin="round"/>
+<rect x="220" y="128" width="72" height="112" rx="18" fill="#1d1b20" stroke="#f3e2c2" stroke-width="7"/>
+<path d="M238 128V84" stroke="#1d1b20" stroke-width="14" stroke-linecap="round"/>
+<rect x="235" y="146" width="42" height="32" rx="6" fill="#f3e2c2"/><g fill="#f3e2c2"><circle cx="240" cy="196" r="6"/><circle cx="256" cy="196" r="6"/><circle cx="272" cy="196" r="6"/><circle cx="240" cy="216" r="6"/><circle cx="256" cy="216" r="6"/><circle cx="272" cy="216" r="6"/></g></g>
+<g fill="none" stroke="#7d1f2f" stroke-width="15" stroke-linecap="round"><path d="M240 142Q208 162 206 200"/><path d="M220 100Q166 132 164 198"/></g>
+<g fill="none" stroke="#2a2118" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M294 352Q276 352 276 368V382Q276 394 264 394Q276 394 276 406V420Q276 436 294 436"/><path d="M362 352Q380 352 380 368V382Q380 394 392 394Q380 394 380 406V420Q380 436 362 436"/></g><circle cx="328" cy="380" r="8" fill="#2a2118"/><circle cx="328" cy="408" r="8" fill="#2a2118"/>
+</svg>

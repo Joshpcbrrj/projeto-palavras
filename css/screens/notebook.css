@@ -89,8 +89,8 @@
 
 /* Palavras repetidas entre lições (P5f): outra cor, sempre com o aviso escrito. */
 .notebook-lessons > li:focus {
-  outline: none;
-  box-shadow: var(--sombra-foco);
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
   border-radius: 6px;
 }
 
@@ -123,11 +123,6 @@
   font-size: 0.875rem;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.notebook-repeated__link:focus-visible {
-  outline: none;
-  box-shadow: var(--sombra-foco);
 }
 
 .notebook-repeated__notice {

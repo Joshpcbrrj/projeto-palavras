@@ -21,6 +21,7 @@
   opacity: 0;
   inset: 0;
   cursor: pointer;
+  scroll-margin-block: 3rem; /* o WebKit rola até o campo invisível, não até o desenho */
 }
 
 .segmented__option span {
@@ -44,5 +45,6 @@
 }
 
 .segmented__option input:focus-visible + span {
-  box-shadow: var(--sombra-foco);
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }

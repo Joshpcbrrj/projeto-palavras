@@ -19,6 +19,7 @@ import { DailyQueueScreen } from './screens/DailyQueueScreen.js';
 import { ErrorSessionScreen } from './screens/ErrorSessionScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
 import { contentRoutes } from './study/content-editor.js';
+import { initFocusScroll } from './ui/focusScroll.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
@@ -27,6 +28,7 @@ import { initUiLanguage, translate } from './services/i18n.js';
 function start() {
   clearLegacyStorage();
   initTheme();
+  initFocusScroll();
   initUiLanguage({ onFailure: (message) => toast.erro(message) });
   const version = document.getElementById('appVersion');
   if (version) version.textContent = `v${APP.versao}`;

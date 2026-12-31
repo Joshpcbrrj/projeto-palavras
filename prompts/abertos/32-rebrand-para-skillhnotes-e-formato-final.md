@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 118 (30/12/2026):** O ícone do app passa a ser o [livro](../planejamento/saidas/telas/identidade/identidade-proposta.png): trocar `icons/icon.svg` por `skillhnotes-livro.svg`, ajustar o fundo da versão "maskable" em `scripts/generate-icons.js` e gerar os PNG com `npm run icons`.
+
 > **Ajuste da Decisão 97 (20/12/2026; prevalece sobre os ajustes abaixo):** sem conversão do Caderno v1 (revê a Decisão 51): na 4.0.0, nada da versão 3 abre, nem o Caderno. O aviso do app e do CHANGELOG fala de todos os arquivos da versão 3, sem prometer conversão. Leva ao formato final o `.shn`, o PDF e o EPUB só com o conteúdo e a recuperação que recria o `.shn` a partir deles.
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O Prompt 31 vem antes deste (Decisão 49). O Caderno v1 deixa de ser recusado: é convertido para a v2 por função pura, com arquivos de referência, preservando as escolhas explícitas de estudo, inclusive falso. Aplicar o padrão histórico só quando faltar o campo (Decisões 51, 53 e 79). O lançamento se apresenta como "SkillHNotes 1.0" (Decisão 52): a entrada do CHANGELOG fica "4.0.0 — SkillHNotes 1.0". Valem sobre o texto abaixo até a revisão deste prompt.

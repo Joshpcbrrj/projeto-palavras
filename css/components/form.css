@@ -84,8 +84,6 @@
 }
 
 .voice-status summary:focus-visible {
-  outline: none;
-  box-shadow: var(--sombra-foco);
   border-radius: 6px;
 }
 
@@ -117,15 +115,13 @@
   border-radius: 12px;
   background: var(--superficie-2);
   color: var(--texto);
-  transition:
-    border-color var(--transicao),
-    box-shadow var(--transicao);
+  transition: border-color var(--transicao);
 }
 
 .input:focus {
-  outline: none;
   border-color: var(--primaria);
-  box-shadow: var(--sombra-foco);
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .input::placeholder {

@@ -82,8 +82,3 @@
 .queue-panel__title {
   font-size: 1.15rem;
 }
-
-.queue-panel__title:focus-visible {
-  outline: none;
-  box-shadow: var(--sombra-foco);
-}

@@ -116,11 +116,12 @@ Medidos em 30/12/2026. **O lado com a ferramenta não a usou nenhuma vez.** Nas 
 
 Vieram dos relatórios e foram confirmados pelo revisor na leitura do código. Nenhum foi corrigido neste PR; cada correção pede PR `fix/` próprio, depois de reproduzida na `main`. As que faltam estão no [Prompt 4e](../../abertos/04e-correcoes-do-piloto.md) (Decisão 117).
 
-- O anel de foco some nos botões principais e no botão de tema, e é fraco nos outros controles.
+- O anel de foco some nos botões principais e no botão de tema, e é fraco nos outros controles. **Corrigido na 3.57.3**, também na aba selecionada de Texto e no seletor de idioma.
 - Com o diálogo de voz aberto durante o estudo, Esc encerra a sessão e as setas trocam a palavra por trás dele. **Corrigido na 3.57.2**, também no leitor de Texto.
 - Cancelar o seletor de arquivos fecha o diálogo de acrescentar a um Caderno. **Corrigido na 3.57.2.**
 - O foco se perde ao mudar opções do MP3, ao voltar para o card redesenhado e ao responder a "Refazer o Caderno".
 - Ao passar de Ouvir para Editar, a tradução, o teste de voz e a frase da lacuna continuam falando; ao sair com a lacuna tocando, aparece um aviso falso de falha de áudio.
 - A tradução da interface regrava espaços em branco e percorre a tela várias vezes, o que atrasa Cadernos grandes.
 - Em telas de até 400 px, o total do dia e os atrasados se sobrepõem no calendário; em 320 px e em francês, "Aujourd'hui" sai da tela.
-- Em telas de até 760 px, a barra de baixo pode cobrir o botão em foco; até 380 px, o código do idioma aparece cortado.
+- Em telas de até 760 px, a barra de baixo pode cobrir o botão em foco. **Corrigido na 3.57.3**; numa área de texto alta, a base do campo ainda pode ficar sob a barra.
+- Até 380 px, o código do idioma aparece cortado.

@@ -12,7 +12,7 @@ Com cinco minutos livres, a pessoa faz uma rodada curta. Quem parou no meio de u
 
 - A fila do dia (4b e 66) junta os vencidos dos Cadernos abertos e tem a [sessão de erros](../../docs/funcionalidades/error-session.md) (`errorSession`, em `js/study/error-session.js`, Decisão 108), com 5, 10 ou 20 itens. Ela grava as marcas e não muda datas.
 - "Continuar", na tela inicial, abre o conteúdo salvo, o Marcador e o calendário.
-- O Marcador guarda o progresso de um estudo avulso. O Caderno não guarda a posição.
+- O Marcador guarda o progresso de um estudo avulso. O Caderno não guarda a posição. Pela Decisão 119, o estudo avulso passa a salvar a posição em `.shn` antes do Prompt 28; aqui, o Caderno usa o mesmo campo.
 
 ## Pré-condições e dependências
 
@@ -20,7 +20,7 @@ Depende dos Prompts 4b, 7, 31 e 66. Demo aprovada do botão, da rodada e da ofer
 
 ## Decisões
 
-Valem 9, 23, 33, 37, 45, 53, 80(c), 81 e 100(k, o, p). Abertas, para o quadro:
+Valem 9, 23, 33, 37, 45, 53, 80(c), 81, 100(k, o, p) e 119. Abertas, para o quadro:
 
 - se a rodada curta é uma opção da sessão de erros ou uma sessão própria (recomendação: a mesma base, com o tempo como limite);
 - o que acontece quando o tempo acaba no meio de um item;

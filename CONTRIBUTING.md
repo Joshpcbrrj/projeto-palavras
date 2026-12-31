@@ -255,7 +255,15 @@ A CI roda todos os testes nos três navegadores e só deixa mesclar se eles pass
    npm run test:e2e -- e2e/<arquivo>.spec.js --project=chromium --project=chromium-celular
    ```
 
-3. `npm run epubcheck`, quando a mudança mexe no Caderno, no PDF ou no EPUB.
+3. O arquivo de teste novo, ou o de uma mudança em foco, rolagem, teclado ou posição na tela, também no Firefox e no WebKit. Nesses pontos cada navegador tem regras próprias:
+
+   ```bash
+   npm run test:e2e -- e2e/<arquivo>.spec.js
+   ```
+
+   No PR #198, a folga do `scroll-padding` funcionou no Chromium e no WebKit, mas o Firefox não rola até um controle que já está em parte visível. O teste só rodou nele na CI.
+
+4. `npm run epubcheck`, quando a mudança mexe no Caderno, no PDF ou no EPUB.
 
 Uma falha só do Firefox ou do WebKit aparece alguns minutos depois do push, e impede o merge. A rodada completa (`npm run test:e2e`) continua útil para investigar, ou quando a mudança vale para o app inteiro.
 

@@ -35,6 +35,7 @@ html:has(.screen--steady) {
   margin: 1.1rem 0;
   padding: 2rem 1.25rem;
   border-radius: var(--raio-grande);
+  --foco: #fff;
   background: var(--flashcard);
   color: #fff;
   text-align: center;

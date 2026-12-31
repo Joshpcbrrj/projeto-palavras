@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">Arquivo .shn</title>
+<desc id="d">Marcador de livro dourado com um rosto de duas metades, uma clara e uma escura.</desc>
+<path d="M256 74C250 34 300 8 338 34S352 100 300 92" fill="none" stroke="#7d3040" stroke-width="16" stroke-linecap="round"/>
+<g transform="rotate(9 256 270)"><path d="M184 66H328L364 106V478H148V106Z" fill="#d3ae5f" stroke="#2a2118" stroke-width="14" stroke-linejoin="round"/>
+<path d="M176 128V450H336V128" fill="none" stroke="#7a5a26" stroke-width="6"/>
+<circle cx="256" cy="104" r="17" fill="#2a2118"/>
+<circle cx="256" cy="244" r="76" fill="#f7f3e9"/><path d="M256 168a76 76 0 0 1 0 152c-10-14-6-24-6-32l-22-10 20-34c-4-26-6-50 8-76Z" fill="#2a2118"/>
+<circle cx="256" cy="244" r="76" fill="none" stroke="#2a2118" stroke-width="10"/>
+<path d="M204 238q14-14 28 0" fill="none" stroke="#2a2118" stroke-width="10" stroke-linecap="round"/><path d="M280 238q14-14 28 0" fill="none" stroke="#f7f3e9" stroke-width="10" stroke-linecap="round"/>
+<g transform="translate(196 366) scale(0.6122)" fill="none" stroke="#2a2118" stroke-width="17" stroke-linecap="square" stroke-linejoin="round"><path transform="translate(0 0)" d="M44 38H16Q4 38 4 50V54Q4 66 16 66H32Q42 66 42 78V82Q42 94 30 94H2"/><path transform="translate(63 0)" d="M6 0V100M54 0V100M6 44H54M30 26V62"/><path transform="translate(140 0)" d="M4 96V4L52 96V4"/></g></g>
+</svg>

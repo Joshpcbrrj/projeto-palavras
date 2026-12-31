@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">Arquivo .json</title>
+<desc id="d">Carimbo de corpo âmbar e cabo preto, com chaves no corpo.</desc>
+<ellipse cx="256" cy="468" rx="164" ry="22" fill="#7d3040" opacity=".35"/>
+<circle cx="256" cy="86" r="62" fill="#1d1b20" stroke="#8d8795" stroke-width="7"/><path d="M224 66q12-22 36-20" fill="none" stroke="#a39dab" stroke-width="10" stroke-linecap="round"/>
+<path d="M222 138h68l10 44h-88Z" fill="#1d1b20" stroke="#8d8795" stroke-width="7"/>
+<path d="M204 180H308Q352 204 352 252V404H160V252Q160 204 204 180Z" fill="#c47a1e" stroke="#2a2118" stroke-width="14" stroke-linejoin="round"/>
+<path d="M184 262q0-38 30-54" fill="none" stroke="#f3c77a" stroke-width="12" stroke-linecap="round"/>
+<g fill="none" stroke="#2a2118" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M232 246Q208 246 208 268V288Q208 306 192 306Q208 306 208 324V344Q208 366 232 366"/><path d="M280 246Q304 246 304 268V288Q304 306 320 306Q304 306 304 324V344Q304 366 280 366"/></g>
+<circle cx="256" cy="284" r="12" fill="#2a2118"/><circle cx="256" cy="330" r="12" fill="#2a2118"/>
+<rect x="136" y="402" width="240" height="58" rx="10" fill="#2a2118" stroke="#8d8795" stroke-width="6"/><path d="M150 446H362" stroke="#b8404f" stroke-width="14" stroke-linecap="round"/>
+</svg>

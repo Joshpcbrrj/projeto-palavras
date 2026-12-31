@@ -188,7 +188,7 @@ A capa continua com imagem local de até 2 MB. No Prompt 9, incorporar a imagem 
 
 Insumo do Prompt 28 (redesign), a partir de `prompts/planejamento/contexto/04-identidade-visual.md` e das capturas do app atual (claro e escuro, computador e celular). Nada aqui muda o CSS antes do Prompt 28.
 
-**Conceito:** uma biblioteca particular contemporânea. O único elemento marcante é o **marcador de livro**, uma fita vinho com a ponta em V: aparece no ícone do app, no Caderno aberto, na lição marcada para estudar e no item ativo da navegação. O resto fica quieto: neutros quentes, pouca sombra, nenhum gradiente.
+**Conceito:** uma biblioteca particular contemporânea. O único elemento marcante é o **marcador de livro**, uma fita vinho com a ponta em V: aparece no ícone do app, no Caderno aberto, na lição marcada para estudar e no item ativo da navegação. O resto fica quieto: neutros quentes, pouca sombra, nenhum gradiente. Pela Decisão 118, o ícone do app passa a ser o livro com a marca da mão, o marcador fica com o `.shn` e o JSON ganha um carimbo ([imagens](prompts/planejamento/saidas/telas/identidade/identidade-proposta.png)).
 
 ### Paleta sobre os tokens de `css/settings/tokens.css`
 

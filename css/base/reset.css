@@ -56,9 +56,10 @@ a {
   color: var(--primaria-texto);
 }
 
+/* Um anel só para o app, em `outline`: a sombra própria de um botão não o apaga. */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--sombra-foco);
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 
 [hidden] {
