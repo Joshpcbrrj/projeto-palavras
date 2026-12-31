@@ -154,7 +154,10 @@ export class ContentEditorScreen {
     }
     this.initial = this.content;
     // O trecho de um arquivo ainda não foi salvo: sair sem salvar pergunta.
-    if (params.trecho) this.content = contentFromExcerpt(type, params.trecho, { hoje: hoje() });
+    if (params.trecho) {
+      const idioma = params.trecho.idioma || startLanguage();
+      this.content = contentFromExcerpt(type, { ...params.trecho, idioma }, { hoje: hoje() });
+    }
     this.saved = false;
     this.onBeforeUnload = (event) => {
       if (!this.dirty()) return;

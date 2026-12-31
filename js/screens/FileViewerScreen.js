@@ -72,6 +72,21 @@ const STUDY_ROUTES = Object.freeze({
 const ONE_BY_ONE = new Set([PART_KINDS.SECTION, PART_KINDS.PAGE, PART_KINDS.CHAPTER]);
 const RESIZE_WAIT = 200;
 
+/**
+ * A seleção é do conteúdo do arquivo? Um triplo clique no último parágrafo termina no começo do
+ * elemento seguinte: fora do conteúdo, mas sem mostrar nenhum texto de lá. Por isso compara o texto
+ * mostrado, e não as pontas (entre elas pode haver texto escondido, como a barra do celular).
+ */
+function isInside(view, range, shown) {
+  if (view.contains(range.commonAncestorContainer)) return true;
+  if (!range.intersectsNode(view)) return false;
+  const inside = range.cloneRange();
+  if (!view.contains(range.startContainer)) inside.setStart(view, 0);
+  if (!view.contains(range.endContainer)) inside.setEnd(view, view.childNodes.length);
+  const letters = (text) => text.replace(/\s+/g, '');
+  return letters(inside.toString()) === letters(shown);
+}
+
 export class FileViewerScreen {
   /**
    * @param {{file?: File, from?: string}} [params] o arquivo escolhido e a tela que o abriu. Sem
@@ -368,9 +383,10 @@ export class FileViewerScreen {
     const selection = document.getSelection();
     if (!selection.rangeCount || selection.isCollapsed) return;
     const range = selection.getRangeAt(0);
-    if (!view.contains(range.commonAncestorContainer)) return;
-    const free = contentBodyText(this.originalText(range) ?? selection.toString());
-    if (!free || free === this.free) return;
+    const shown = selection.toString();
+    if (!isInside(view, range, shown)) return;
+    const free = contentBodyText(this.originalText(range) ?? shown);
+    if (!free || (free === this.free && this.freePart === this.current)) return;
     this.free = free;
     this.freePart = this.current;
     this.updateUse();
@@ -497,7 +513,7 @@ export class FileViewerScreen {
   excerpt() {
     const { doc, material } = this.opened;
     const { text } = this;
-    if (!text.trim()) {
+    if (!normalizeText(text)) {
       toast.aviso(t.nothing);
       return null;
     }
@@ -550,11 +566,11 @@ export class FileViewerScreen {
   async createContent(type) {
     const excerpt = this.excerpt();
     if (!excerpt) return;
-    const { material, info } = this.opened;
+    const { info } = this.opened;
     const { texto, titulo, place } = excerpt;
     if (pendingDraft() && !(await this.mayLeave())) return;
     navigate(contentRoute(type), {
-      trecho: { titulo, texto, idioma: material.idioma, campos: excerptFields(info, place) },
+      trecho: { titulo, texto, idioma: info.language, campos: excerptFields(info, place) },
     });
   }
 

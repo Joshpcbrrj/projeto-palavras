@@ -46,6 +46,15 @@ describe('título do trecho', () => {
     expect(title(book(), { selected: set(1, 3) })).toBe('Livro — Cap. a, Cap. c');
   });
 
+  test('uma seção com as mesmas páginas do capítulo fica com o nome dela', () => {
+    const doc = pages(4, [
+      { title: 'Cap 2', page: 1, level: 0 },
+      { title: '2.1', page: 1, level: 1 },
+      { title: 'Cap 3', page: 2, level: 0 },
+    ]);
+    expect(title(doc, { selected: set(1) })).toBe('Livro — 2.1');
+  });
+
   test('falas, parágrafos e seções', () => {
     const cue = (n) => `${n}\n00:00:0${n},000 --> 00:00:0${n},500\nOi ${n}\n`;
     const srt = fileParts('srt', [1, 2, 3].map(cue).join('\n'));
@@ -129,6 +138,15 @@ describe('sugestão do destino', () => {
     expect(chordsOverLyrics('G7\nC7')).toBe(false);
     expect(chordsOverLyrics('G7\n\nTexto')).toBe(false);
     expect(chordsOverLyrics('Um texto comum.')).toBe(false);
+  });
+
+  test('uma linha solta parecida com acorde, num texto comum, não é cifra', () => {
+    expect(chordsOverLyrics('Texto.\n\nD3\npara mais detalhes, veja.')).toBe(false);
+    expect(chordsOverLyrics('Nota G7\n\nG7\n\nA\nábaco, 12')).toBe(false);
+    const prose = Array(40).fill('Uma linha comum de texto.').join('\n');
+    expect(chordsOverLyrics(`D3\nfigura um\n${prose}\nD4\nfigura dois`)).toBe(false);
+    // Uma música com um acorde só em cada linha.
+    expect(chordsOverLyrics('G7\nO sol entrou\nC7\nE acordou')).toBe(true);
   });
 
   test.each(['srt', 'vtt'])('%s sugere o estudo', (format) => {

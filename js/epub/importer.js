@@ -26,6 +26,7 @@ import { getFflate } from '../files/compression.js';
 import { EPUB_MIME_TYPE } from './exporter.js';
 
 const NS_DC = 'http://purl.org/dc/elements/1.1/';
+const NS_OPF = 'http://www.idpf.org/2007/opf';
 const NS_OPS = 'http://www.idpf.org/2007/ops';
 const TEXTUAL = /\.(xml|opf|ncx|x?html?)$/i;
 /** Cópia do JSON no EPUB do Caderno completo (P10), ao lado do OPF. */
@@ -261,6 +262,26 @@ export function isAppEpub(bytes, { unzipSync }) {
   return Boolean(readNotebookMarker(opf) || decodePackage(opf));
 }
 
+const oneLine = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
+
+/** Quem o livro diz que é autor: sem o papel ou com o de autor. Ilustrador e tradutor ficam fora. */
+function epubAuthor(opfDoc) {
+  const roles = new Map(
+    [...opfDoc.getElementsByTagName('meta')]
+      .filter((meta) => meta.getAttribute('property') === 'role')
+      .map((meta) => [meta.getAttribute('refines'), oneLine(meta.textContent)])
+  );
+  return [...opfDoc.getElementsByTagNameNS(NS_DC, 'creator')]
+    .filter((creator) => {
+      const role =
+        creator.getAttributeNS(NS_OPF, 'role') || roles.get(`#${creator.getAttribute('id')}`);
+      return !role || role === 'aut';
+    })
+    .map((creator) => oneLine(creator.textContent))
+    .filter(Boolean)
+    .join(', ');
+}
+
 /**
  * Lê um EPUB uma vez. Assíncrona por causa da soma de verificação do Caderno completo
  * (`crypto.subtle`). O de fora do app volta também com o que o visualizador usa (`source`, para o
@@ -330,11 +351,7 @@ export async function readEpub(bytes, fileName, { unzipSync }) {
 
   const material = parseText(text, fileName);
   if (material.origin !== ORIGINS.FREE_TEXT) return { material };
-  const title = opfDoc.getElementsByTagNameNS(NS_DC, 'title')[0]?.textContent.trim();
-  const author = [...opfDoc.getElementsByTagNameNS(NS_DC, 'creator')]
-    .map((creator) => creator.textContent.trim())
-    .filter(Boolean)
-    .join(', ');
+  const title = oneLine(opfDoc.getElementsByTagNameNS(NS_DC, 'title')[0]?.textContent);
   // O idioma declarado pode estar errado (ex.: "en" em livro em português convertido
   // pelo Calibre): quando o texto mostra claramente outro idioma, vale o do texto.
   const language = combineLanguages(
@@ -350,7 +367,7 @@ export async function readEpub(bytes, fileName, { unzipSync }) {
   const extract = (path) => unzipSync(bytes, { filter: (file) => file.name === path })[path];
   return {
     material: { ...adjusted, fileName, origin: ORIGINS.FREE_TEXT },
-    info: { title, author },
+    info: { title, author: epubAuthor(opfDoc), language },
     source: { files, opfPath, items: [...manifest.values()], chapters, extract },
   };
 }

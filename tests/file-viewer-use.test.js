@@ -102,6 +102,16 @@ describe('estudar o trecho', () => {
     });
   });
 
+  test('uma parte só com caracteres invisíveis avisa, sem erro', async () => {
+    const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
+    await show('Um texto.\n\n\u200b\n\nFim.', 'a.txt');
+    $('[data-select-all]').click();
+    check(1, true);
+    $('[data-study="texto"]').click();
+    expect(aviso).toHaveBeenCalledWith('Nada encontrado neste texto.');
+    expect(navigations).toEqual([]);
+  });
+
   test('um capítulo só com imagem avisa, em todos os destinos', async () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     const book = epubFile(
@@ -119,6 +129,30 @@ describe('estudar o trecho', () => {
 });
 
 describe('novo conteúdo', () => {
+  test('sem reconhecer o idioma do arquivo, ele não é informado ao editor', async () => {
+    await show('G       C\nLá lá', 'cifra.txt');
+    $('[data-new-content]').click();
+    expect(navigations.at(-1).params.trecho.idioma).toBe('');
+  });
+
+  test('uma legenda em português abre o editor em português', async () => {
+    const line = 'Você não sabe o que aconteceu ontem, mas eu vou contar para você agora. '.repeat(
+      3
+    );
+    await show(`1\n00:00:01,000 --> 00:00:02,000\n${line}\n`, 'filme.srt');
+    screen.createContent('anotacao');
+    expect(navigations.at(-1).params.trecho.idioma).toBe('pt-BR');
+  });
+
+  test('os nomes do EPUB em várias linhas ficam numa só, e só o autor é autor', async () => {
+    const meta = `<dc:creator id="a">Machado\n  de\n  Assis</dc:creator>
+      <dc:creator xmlns:opf="http://www.idpf.org/2007/opf" opf:role="ill">Ilustradora</dc:creator>
+      <dc:creator id="t">Tradutor</dc:creator><meta refines="#t" property="role">trl</meta>
+      <meta refines="#a" property="role"> aut </meta>`;
+    await show(epubFile({ 'a.xhtml': chapter('<p>Text.</p>') }, { meta }), 'a.epub');
+    expect(screen.opened.info.author).toBe('Machado de Assis');
+  });
+
   test('uma cifra sugere Letra e chega ao editor com os espaços iguais', async () => {
     await show(CHORDS, 'cifra.txt');
     expect(clean($('[data-destinations]'))).toContain('Há acordes sobre a letra.');
@@ -148,6 +182,15 @@ describe('novo conteúdo', () => {
       idioma: 'en-US',
       campos: { autor: 'Ana, Bia', livro: 'The Book', capitulo: 'Two' },
     });
+  });
+
+  test('um EPUB sem título nem autor não preenche o livro: o nome do arquivo não vale', async () => {
+    const opf =
+      '<package xmlns="http://www.idpf.org/2007/opf"><metadata/><manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>';
+    const files = { 'a.xhtml': chapter('<p>Text.</p>') };
+    await show(epubFile(files, { extra: { 'OPS/book.opf': opf } }), 'meu.epub');
+    $('[data-new-content]').click();
+    expect(navigations.at(-1).params.trecho).toMatchObject({ titulo: 'meu', campos: {} });
   });
 
   test('um PDF informa o autor, o título e as páginas; sem Caderno, sugere o estudo (D2)', async () => {
@@ -182,7 +225,7 @@ describe('novo conteúdo', () => {
     const opened = await readExternalFile(file(pdfFile([['Page one']]), 'v.pdf'), {
       loadPdfJs: async () => ({ ...pdfjsLib, getDocument: spy }),
     });
-    expect(opened.info).toEqual({ title: '', author: '' });
+    expect(opened.info).toEqual({ title: '', author: '', language: '' });
     opened.close();
   });
 
@@ -281,5 +324,38 @@ describe('seleção livre', () => {
     const view = $('[data-view]');
     select(view, 0, view, 1);
     expect(screen.free).toBe('');
+  });
+
+  test('um triplo clique no fim termina fora do arquivo e vale o parágrafo todo', async () => {
+    await show('Um dois.\n\nTrês quatro.', 'a.txt');
+    const outside = document.createElement('p');
+    outside.textContent = 'fora';
+    $('[data-view]').after(outside);
+    select(part(1), 0, outside, 0);
+    expect(screen.free).toBe('Três quatro.');
+    // Com texto de fora na seleção, ela não é do arquivo.
+    select(part(0), 0, outside.firstChild, 2);
+    expect(screen.free).toBe('Três quatro.');
+    const before = document.createElement('p');
+    before.textContent = 'antes';
+    $('[data-view]').before(before);
+    select(before.firstChild, 5, part(0), 2);
+    expect(screen.free).toBe('Um');
+    select(before.firstChild, 0, part(1), 4);
+    expect(screen.free).toBe('Um');
+    select(before.firstChild, 0, outside.firstChild, 2);
+    expect(screen.free).toBe('Um');
+  });
+
+  test('o mesmo texto em outra seção leva o nome da seção nova', async () => {
+    await show('# Um\nrefrão\n# Dois\nrefrão', 'aula.md');
+    const pick = () => {
+      const paragraph = $('[data-view] p').firstChild;
+      select(paragraph, 0, paragraph, 6);
+    };
+    pick();
+    $('[data-step="1"]').click();
+    pick();
+    expect(screen.excerpt().titulo).toBe('aula — Dois');
   });
 });

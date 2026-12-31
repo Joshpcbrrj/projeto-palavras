@@ -57,8 +57,9 @@ export function excerptPlace(doc, choice, language) {
   }
   const runs = runsOf(choice.free ? [choice.freePart] : choice.selected);
   const [[from, to]] = runs;
+  // Uma seção com as mesmas páginas do capítulo vale sobre ele, como no resto da lista.
   const row =
-    runs.length === 1 && doc.rows?.find((entry) => entry.from === from && entry.to === to);
+    runs.length === 1 && doc.rows?.findLast((entry) => entry.from === from && entry.to === to);
   const place = {
     ...(row && !row.unnamed ? { chapter: row.title } : {}),
     ...(kind === PART_KINDS.PAGE
@@ -114,14 +115,18 @@ export function excerptFields({ title, author }, { chapter, pages }) {
   );
 }
 
-/** Há uma linha só de acordes com um verso logo embaixo? */
+/**
+ * O texto é uma cifra? Pede acordes com um verso logo embaixo: dois ou mais na mesma linha ou, com um
+ * só em cada uma, que essas linhas sejam boa parte do texto. Num livro, "D3" pode ser uma figura.
+ */
 export function chordsOverLyrics(text) {
-  if (!hasChords(text)) return false;
   const lines = text.split('\n');
-  return lines.some((line, i) => {
+  const pairs = lines.filter((line, i) => {
     const next = lines[i + 1]?.trim();
-    return Boolean(next) && isChordLine(line) && !isChordLine(next);
+    return Boolean(next) && hasChords(line) && !isChordLine(next);
   });
+  if (pairs.some((line) => /\S\s+\S/.test(line))) return true;
+  return pairs.length > 1 && pairs.length * 4 >= lines.filter((line) => line.trim()).length;
 }
 
 /**

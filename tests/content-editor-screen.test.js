@@ -690,6 +690,14 @@ describe('conteúdo aberto com o trecho de um arquivo (Prompt 5, parte 2)', () =
     expect(confirmLeave).toHaveBeenCalledOnce();
   });
 
+  test('sem o idioma do arquivo, vale o de estudo', () => {
+    settings.set('idiomaOrigem', 'fr-FR');
+    const trecho = { titulo: 'x', texto: 'y', idioma: '' };
+    screen = new ContentEditorScreen('letra', { trecho }, { hoje: () => TODAY });
+    mountScreen(screen, root);
+    expect($('[data-content-language]').value).toBe('fr-FR');
+  });
+
   test('num texto muito grande, a prévia espera a pausa na digitação; num comum, não', () => {
     vi.useFakeTimers();
     try {

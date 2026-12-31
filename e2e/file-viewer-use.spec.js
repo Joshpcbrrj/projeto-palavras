@@ -118,6 +118,13 @@ test('uma seleção livre no PDF é copiada', async ({ page }) => {
   await expect(page.locator('#fileUseTitle')).toBeFocused();
 });
 
+test('um triplo clique no último parágrafo seleciona o parágrafo todo', async ({ page }) => {
+  await open(page);
+  await read(page, 'txt', upload('a.txt', 'Um dois três.\n\nQuatro cinco seis.'));
+  await page.locator('[data-view-part="1"]').click({ clickCount: 3 });
+  await expect(page.locator('[data-free-text]')).toHaveText('Quatro cinco seis.');
+});
+
 test('cópia recusada e escolha do tipo pelo teclado, em 320 px e nos 8 idiomas', async ({
   page,
 }) => {
