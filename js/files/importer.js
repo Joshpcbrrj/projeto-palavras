@@ -133,7 +133,13 @@ export function createMaterial(data, { fileName, origin }) {
 /** Material de uma legenda SRT ou VTT, com o texto das falas já extraído. */
 export const subtitleMaterial = (text, fileName) =>
   createMaterial(
-    { tipo: TYPES.TEXT, titulo: fileTitle(fileName), texto: text },
+    {
+      tipo: TYPES.TEXT,
+      titulo: fileTitle(fileName),
+      texto: text,
+      // Como no texto livre: o idioma vem das falas (sem certeza, o padrão).
+      idioma: detectLanguage(text) || undefined,
+    },
     { fileName, origin: ORIGINS.FREE_TEXT }
   );
 

@@ -32,6 +32,33 @@ test('uma legenda: as falas e o material com o texto delas', async () => {
   expect(opened.material).toMatchObject({ titulo: 'filme', texto: 'Oi, tudo bem?' });
 });
 
+const cues = (lines) =>
+  lines
+    .map((line, i) => `${i + 1}\n00:00:0${i + 1},000 --> 00:00:0${i + 1},900\n${line}\n`)
+    .join('\n');
+const PORTUGUESE = [
+  'Eu não sei o que você quer dizer com isso.',
+  'Ela está muito cansada, mas ainda não foi para casa.',
+  'Quando ele chegou, eu já tinha saído com os meus amigos.',
+];
+
+test.each([
+  ['em português', PORTUGUESE, 'pt-BR'],
+  ['em japonês', ['今日はとても寒いですね。', '明日、友達と映画を見に行きます。'], 'ja-JP'],
+  ['curta demais, com o idioma padrão', ['Olá!', 'Tudo bem?'], 'en-US'],
+])('uma legenda %s: o idioma vem das falas', async (_, lines, language) => {
+  const expected = { idioma: language, idiomaOrigem: language };
+  const vtt = `WEBVTT\n\n${cues(lines).replaceAll(',', '.')}`;
+  for (const [content, name] of [
+    [cues(lines), 'filme.srt'],
+    [vtt, 'filme.vtt'],
+  ]) {
+    expect((await readExternalFile(file(content, name))).material).toMatchObject(expected);
+    // Vários arquivos juntos vão para a tela Revisar por este leitor.
+    expect((await readFile(file(content, name)))[0]).toMatchObject(expected);
+  }
+});
+
 test('arquivo do app não entra no visualizador: pacote em TXT, .shn com outro nome e JSON', async () => {
   const pkg = createPackage({ tipo: 'palavras', titulo: 'A', idioma: 'en-US', itens: ['sun'] });
   expect(await readExternalFile(file(encodePackage(pkg), 'a.txt'))).toBeNull();
