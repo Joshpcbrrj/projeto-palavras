@@ -207,12 +207,13 @@ function editorHtml(notebook, note) {
  * @param {(caderno: object) => void} [options.onChange] recebe o Caderno depois de cada
  *   operação (nova nota, edição, apagar, ligar ou desligar a seção)
  * @param {(lessonId: string) => void} [options.onLesson] link da visualização para uma lição
+ * @param {() => HTMLElement|null} [options.returnFocus] o botão das notas no card redesenhado
  * @param {() => Date} [options.hoje]
  * @returns {{closed: Promise<string|null>}}
  */
 export function openNotesPanel(
   notebook,
-  { onChange, onLesson, hoje: today = () => new Date() } = {}
+  { onChange, onLesson, returnFocus, hoje: today = () => new Date() } = {}
 ) {
   let current = notebook;
   // Nota aberta no editor: `null` na lista, `{id: null}` numa nota nova.
@@ -355,6 +356,7 @@ export function openNotesPanel(
     titulo: t.botao,
     body: listHtml(current),
     focus: '[data-new-note]',
+    returnFocus,
     bind(dialog) {
       if (editing) bindEditor(dialog);
       else bindList(dialog);

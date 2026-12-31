@@ -33,13 +33,15 @@ Mostrar capturas do anel novo, no claro e no escuro, e aguardar aprovação.
 
 **Resultado:** anel único em `outline`, com o token `--foco`; também voltou na aba selecionada e no seletor de idioma. Exceção aprovada pelo dono: numa área de texto alta, a barra pode cobrir a base do campo. Testes em `e2e/focus.spec.js`. No Firefox, só o CSS não bastou: `js/ui/focusScroll.js` completa a rolagem depois do Tab.
 
-### 2. Foco que se perde
+### 2. Foco que se perde (feito, 3.57.4)
 
 - **MP3:** mudar predefinição, repetições, pausa ou caixas redesenha o diálogo (`draw`, em `js/ui/mp3Dialog.js`, e `update`, em `js/ui/dialog.js`), e o foco vai para o `body`.
 - **Card do Caderno redesenhado:** `openNotes`, `editOpenNotebook` (resultado `lesson`) e `editOpenLesson`, em `js/ui/openNotebooks/actions.js`; `compareOpenCopies` e `keepOpenCopy`, em `js/ui/openNotebooks/conflict.js`.
 - **"Refazer o Caderno":** o botão é desativado antes da confirmação, e o foco se perde ao confirmar ou cancelar (`rebuildJson`, em `js/ui/openNotebooks/actions.js`; o equivalente em `js/screens/manage/upload.js`; `openAppendLesson`, em `js/ui/notebookActions/append.js`).
 
 **Aceite:** o foco volta ao mesmo controle ou, se ele não existe mais, ao equivalente no card novo. Se a correção mexer na ordem do Tab, um grupo de rádios sem nenhum marcado continua alcançável, como em "Adicionar ao caderno".
+
+**Resultado:** os casos se reproduziram nos três navegadores. `update` de `js/ui/dialog.js` mantém o foco no controle de mesmo `id`, e `returnFocus` acha o botão redesenhado. Destinos aprovados pelo dono, quando o botão usado some: "Editar Caderno" (conflito e refazer, no card e no Gerenciar) e "Tipo do conteúdo" (refazer em "Incrementar ao Caderno"). A ordem do Tab não mudou. Testes em `e2e/focus-return.spec.js`.
 
 ### 3. Fala que continua na tela Texto
 

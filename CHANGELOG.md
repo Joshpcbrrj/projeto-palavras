@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.4] - 2026-12-30
+
+### Corrigido
+
+- O foco do teclado não se perde mais ao mudar uma opção do MP3, ao fechar as notas, ao salvar um conteúdo editado ou ao desistir de escolher um conteúdo em "Editar Caderno": ele volta ao mesmo controle.
+- Depois de comparar cópias, de continuar só com uma delas ou de refazer o Caderno, o foco segue para a próxima ação do mesmo Caderno. Ao cancelar "Refazer o Caderno", ele volta ao botão.
+
 ## [3.57.3] - 2026-12-30
 
 ### Corrigido

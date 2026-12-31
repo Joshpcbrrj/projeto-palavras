@@ -18,6 +18,16 @@ const listHtml = (title, items) =>
     : '';
 
 /**
+ * Reativa o botão desativado durante a leitura do arquivo, antes da confirmação: desativar tira o
+ * foco dele, e o diálogo não teria para onde voltar. Quem já foi para outro controle fica lá.
+ * @param {HTMLButtonElement} button
+ */
+export function reactivateButton(button) {
+  button.disabled = false;
+  if (document.activeElement === document.body) button.focus();
+}
+
+/**
  * @param {{summary: object, losses: string[], changed: string[]}} result de `rebuildNotebook`
  * @param {string} language
  * @returns {Promise<boolean>}

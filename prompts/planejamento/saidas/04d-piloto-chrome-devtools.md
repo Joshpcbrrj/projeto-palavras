@@ -119,7 +119,7 @@ Vieram dos relatórios e foram confirmados pelo revisor na leitura do código. N
 - O anel de foco some nos botões principais e no botão de tema, e é fraco nos outros controles. **Corrigido na 3.57.3**, também na aba selecionada de Texto e no seletor de idioma.
 - Com o diálogo de voz aberto durante o estudo, Esc encerra a sessão e as setas trocam a palavra por trás dele. **Corrigido na 3.57.2**, também no leitor de Texto.
 - Cancelar o seletor de arquivos fecha o diálogo de acrescentar a um Caderno. **Corrigido na 3.57.2.**
-- O foco se perde ao mudar opções do MP3, ao voltar para o card redesenhado e ao responder a "Refazer o Caderno".
+- O foco se perde ao mudar opções do MP3, ao voltar para o card redesenhado e ao responder a "Refazer o Caderno". **Corrigido na 3.57.4.**
 - Ao passar de Ouvir para Editar, a tradução, o teste de voz e a frase da lacuna continuam falando; ao sair com a lacuna tocando, aparece um aviso falso de falha de áudio.
 - A tradução da interface regrava espaços em branco e percorre a tela várias vezes, o que atrasa Cadernos grandes.
 - Em telas de até 400 px, o total do dia e os atrasados se sobrepõem no calendário; em 320 px e em francês, "Aujourd'hui" sai da tela.

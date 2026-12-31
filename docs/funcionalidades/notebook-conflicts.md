@@ -47,7 +47,7 @@ Tudo fica em memória até o download.
 
 ## Acessibilidade e idiomas
 
-Botões de rádio e caixas com rótulo, navegáveis pelo teclado. Cada grupo diz o que está sendo escolhido, e as cópias são identificadas pela letra e pelo nome, não pela cor.
+Botões de rádio e caixas com rótulo, navegáveis pelo teclado. Cada grupo diz o que está sendo escolhido, e as cópias são identificadas pela letra e pelo nome, não pela cor. Depois de combinar ou de ficar com uma cópia, o foco vai para "Editar Caderno" do mesmo Caderno.
 
 ## Evolução
 

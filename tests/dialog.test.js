@@ -188,6 +188,52 @@ describe('openDialog: conteúdo próprio', () => {
     expect(bind).toHaveBeenCalledTimes(2);
   });
 
+  test('atualizar mantém o foco no controle de mesmo id; se ele saiu, não força outro', () => {
+    const window = openDialog({ titulo: 'Áudio', body });
+    const field = document.activeElement;
+    expect(field.id).toBe('campoNome');
+    window.update({ body: html`<input id="outro" /><input id="campoNome" />` });
+    expect(document.activeElement).not.toBe(field);
+    expect(document.activeElement.id).toBe('campoNome');
+    window.update({ body: html`<input id="outro" />` });
+    expect(window.dialogo.contains(document.activeElement)).toBe(false);
+  });
+
+  test('atualizar não tira o foco de fora do diálogo nem de um controle sem id', () => {
+    const outside = document.createElement('button');
+    outside.id = 'campoNome';
+    document.body.append(outside);
+    const window = openDialog({ titulo: 'Áudio', body });
+    window.dialogo.querySelector('[data-close]').focus();
+    window.update({ message: 'Depois' });
+    expect(document.activeElement).toBe(document.body);
+    outside.focus();
+    window.update({ message: 'Depois de novo' });
+    expect(document.activeElement).toBe(outside);
+  });
+
+  test('ao fechar, quem abriu saiu da tela: o foco vai para o `returnFocus`', () => {
+    const [opener, redrawn] = [0, 1].map(() => {
+      const button = document.createElement('button');
+      document.body.append(button);
+      return button;
+    });
+    const returnFocus = vi.fn(() => redrawn);
+    opener.focus();
+    openDialog({ titulo: 'X', body, returnFocus }).fechar();
+    expect(document.activeElement).toBe(opener);
+    expect(returnFocus).not.toHaveBeenCalled();
+
+    const window = openDialog({ titulo: 'X', body, returnFocus });
+    opener.remove();
+    window.fechar();
+    expect(document.activeElement).toBe(redrawn);
+
+    const gone = openDialog({ titulo: 'X', body, returnFocus: () => null });
+    redrawn.remove();
+    expect(() => gone.fechar()).not.toThrow();
+  });
+
   test('nenhum outro arquivo do app cria um <dialog>', () => {
     const files = readdirSync('js', { recursive: true }).filter((f) => f.endsWith('.js'));
     const create = files.filter(

@@ -48,6 +48,10 @@ Recusas (`RecoveryError`): PDF gerado com a interface em japonês, chinês ou ru
 
 Tudo acontece no navegador. O arquivo não sai do aparelho.
 
+## Acessibilidade
+
+Ao cancelar, o foco volta ao botão "Refazer o Caderno". Ao confirmar, o botão sai da tela, e o foco segue para "Editar Caderno" (no card e no Gerenciar) ou para "Tipo do conteúdo" (em "Incrementar ao Caderno").
+
 ## Idiomas
 
 Com a interface em alfabeto latino, conteúdos em japonês, coreano, chinês ou russo perdem o texto no PDF (foi desenhado como imagem) e entram na lista de perdas.
