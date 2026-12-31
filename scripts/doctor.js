@@ -125,9 +125,9 @@ export function diagnose(full = false, system = local) {
   const major = Number(nodeVersion.split('.')[0]);
   check(
     'node',
-    major >= 22 && !(wsl && windows(node)),
+    major >= 24 && !(wsl && windows(node)),
     nodeVersion,
-    'Use Node.js 22+ nativo do ambiente.',
+    'Use Node.js 24+ nativo do ambiente.',
     'falha'
   );
   check(

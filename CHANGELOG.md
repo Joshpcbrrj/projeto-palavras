@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- O desenvolvimento e a CI passam a usar só o Node 24, com `>=24` no `package.json` (Decisão 120). O app, que roda no navegador, não muda.
+
 ## [3.57.5] - 2026-12-31
 
 ### Corrigido

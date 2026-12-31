@@ -63,6 +63,8 @@ export function quick(files, execute = run) {
   if (files.some((f) => f.endsWith('.md'))) execute('npm', ['run', 'docs:check']);
 }
 
+const NODE_MAJOR = 24;
+
 function nodeBin(major) {
   if (process.versions.node.split('.')[0] === String(major)) return resolve(process.execPath, '..');
   const root = join(process.env.NVM_DIR || join(process.env.HOME, '.nvm'), 'versions', 'node');
@@ -74,28 +76,24 @@ function nodeBin(major) {
   return join(root, version, 'bin');
 }
 
-export function matrix(find = nodeBin, execute = run) {
-  const environments = [22, 24].map((major) => {
-    const bin = find(major);
-    const env = { ...process.env, PATH: bin + ':' + process.env.PATH };
-    if (
-      !existsSync(join(bin, 'npm')) ||
-      execFileSync(join(bin, 'node'), ['-p', 'process.versions.node.split(".")[0]'], {
-        encoding: 'utf8',
-      }).trim() !== String(major)
-    )
-      throw new Error('Confira Node e npm ' + major);
-    return env;
-  });
-  validate(environments, execute);
+/** `check:pr`: o check e o `docs:impact` no Node da CI, mesmo com outro ativo no terminal. */
+export function prepare(find = nodeBin, execute = run) {
+  const bin = find(NODE_MAJOR);
+  const env = { ...process.env, PATH: bin + ':' + process.env.PATH };
+  if (
+    !existsSync(join(bin, 'npm')) ||
+    execFileSync(join(bin, 'node'), ['-p', 'process.versions.node.split(".")[0]'], {
+      encoding: 'utf8',
+    }).trim() !== String(NODE_MAJOR)
+  )
+    throw new Error('Confira Node e npm ' + NODE_MAJOR);
+  validate(env, execute);
 }
 
-export function validate(environments, execute) {
-  for (const env of environments) {
-    execute('node', ['-v'], env);
-    execute('npm', ['run', 'check'], env);
-  }
-  execute('npm', ['run', 'docs:impact'], environments[1]);
+export function validate(env, execute) {
+  execute('node', ['-v'], env);
+  execute('npm', ['run', 'check'], env);
+  execute('npm', ['run', 'docs:impact'], env);
 }
 
 export function cases(report, browser) {
@@ -212,7 +210,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const files = changes();
       for (const note of reminders(files)) console.log(note);
       if (mode === 'quick') quick(files);
-      else if (mode === 'pr') matrix();
+      else if (mode === 'pr') prepare();
       else throw new Error('Modo desconhecido');
     }
   } catch (error) {

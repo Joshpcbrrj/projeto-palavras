@@ -5,7 +5,7 @@ import {
   cases,
   changes,
   compare,
-  matrix,
+  prepare,
   quick,
   reminders,
   run,
@@ -61,7 +61,7 @@ test('propaga código, sinal e falta do executável', () => {
   expect(() => invoke({ error: new Error('ausente') })).toThrow('ausente');
   const execute = vi.fn();
   expect(() =>
-    matrix(() => {
+    prepare(() => {
       throw new Error('Node ausente');
     }, execute)
   ).toThrow('Node ausente');
@@ -89,18 +89,17 @@ test('compara só medições compatíveis', () => {
   expect(compare(current, { key: 'a', times: { vitest: 25 } })).toBe('vitest -3 ms');
 });
 
-test('valida em sequência e interrompe no primeiro erro', () => {
+test('valida no Node 24 e interrompe no primeiro erro', () => {
   const execute = vi.fn();
-  validate([22, 24], execute);
+  validate(24, execute);
   expect(execute.mock.calls.filter(([cmd]) => cmd === 'npm')).toEqual([
-    ['npm', ['run', 'check'], 22],
     ['npm', ['run', 'check'], 24],
     ['npm', ['run', 'docs:impact'], 24],
   ]);
   const fail = vi.fn(() => {
     throw new Error('falha');
   });
-  expect(() => validate([22, 24], fail)).toThrow('falha');
+  expect(() => validate(24, fail)).toThrow('falha');
   expect(fail).toHaveBeenCalledTimes(1);
 });
 
