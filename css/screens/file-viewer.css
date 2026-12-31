@@ -22,9 +22,32 @@
   color: var(--texto-2);
 }
 
-.file-viewer__subtitle {
-  margin-top: 1rem;
+.file-use {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.file-use__title {
   font-size: 1rem;
+}
+
+.file-use__free {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  margin-block: 0.5rem;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 3px solid var(--primaria);
+  overflow-wrap: anywhere;
+}
+
+.file-use__free[hidden] {
+  display: none;
 }
 
 .file-viewer__columns {

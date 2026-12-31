@@ -22,7 +22,7 @@ import {
 } from '../config.js';
 import { ROUTES } from '../core/nav.js';
 import { fileTimestamp, isoDate, slug } from '../core/utils.js';
-import { contentNoteText } from '../contracts/fields.js';
+import { contentBodyText, contentNoteText } from '../contracts/fields.js';
 import { createPackage, validatePackage } from '../contracts/package.js';
 import { NOTEBOOK_FORMAT } from './notebook.js';
 import { mergeFieldValues } from './lesson-details.js';
@@ -157,6 +157,23 @@ export function newContent(type, { idioma: language, hoje: today = new Date() })
 }
 
 /**
+ * Conteúdo novo com o trecho de um arquivo (Prompt 5, parte 2): o corpo com os espaços do original e
+ * os campos que o arquivo informa. Os campos de outros tipos esperam a troca do tipo.
+ * @param {string} type
+ * @param {{titulo: string, texto: string, idioma: string, campos?: object}} excerpt
+ * @param {{hoje?: Date}} [options]
+ */
+export function contentFromExcerpt(type, excerpt, { hoje: today } = {}) {
+  const content = newContent(type, { idioma: excerpt.idioma, hoje: today });
+  return {
+    ...content,
+    titulo: excerpt.titulo,
+    texto: contentBodyText(excerpt.texto),
+    campos: { ...excerpt.campos, ...content.campos },
+  };
+}
+
+/**
  * Troca o tipo: os campos escritos ficam guardados (como a Decisão 55d) e voltam se o tipo
  * voltar; os campos do tipo novo ganham os valores iniciais.
  */
@@ -214,7 +231,7 @@ export function contentPreview(content, uiLanguage) {
       { tipo: content.tipo, modo: TYPES.TEXT, campos: currentFields(content) },
       uiLanguage
     ),
-    texto: content.texto.replace(/\r\n?/g, '\n').trim(),
+    texto: contentBodyText(content.texto),
     notaConteudo: contentNoteText(content.notaConteudo),
   };
 }

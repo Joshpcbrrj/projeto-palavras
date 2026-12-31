@@ -243,7 +243,7 @@ flowchart LR
 | A1b | Avisar quando não há voz instalada para o idioma do material, com instruções | Concluída no app (Prompt 19 (feito), 3.27.0); falta conferir em aparelhos reais (Prompt 30) |
 | P11 | Fonética (IPA) no modo Palavras, com hiragana, katakana e rōmaji Hepburn no japonês | Planejada (Prompts 14 a 16, Decisões 18 e 35) |
 | P13 | Escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) e rōmaji como entrada (ler e digitar) | Planejada (Prompts 17 e 18, Decisões 18 e 36) |
-| P12 | Escolher o trecho de arquivos externos | Em andamento (Prompt 5, que substitui os antigos 32 e 33): TXT, MD, SRT e VTT (3.58.0) e PDF e EPUB (3.59.0) abrem no visualizador; falta o uso do trecho |
+| P12 | Escolher o trecho de arquivos externos | Feito no Prompt 5 (feito), que substitui os antigos 32 e 33: TXT, MD, SRT e VTT (3.58.0) e PDF e EPUB (3.59.0) no visualizador, e o uso do trecho (3.60.0) |
 | P14 | Materiais com origem (música, poema, livro, filme, série, vídeo, discurso, meu texto; letras sincronizadas .lrc): embaralhado e depois na ordem, campos no PDF e no EPUB, complementos e índice por tema; textos sagrados com referências (Prompt 25) | Planejada (Prompts 19 a 21 e 25; coleções e índice no Prompt 58; Decisões 37 e 38) |
 | P15 | Coreano com romanização revisada: leitura nos três modos, letras com a romanização linha a linha e respostas digitadas | Planejada (Prompt 22, Decisão 40) |
 | P16 | Idiomas novos: grego (com transliteração), latim, turco, indonésio e malaio | Planejada (Prompt 23, Decisão 41) |
@@ -348,7 +348,7 @@ flowchart LR
     - [ ] Visto na parte 2b do Prompt 3 (3.50.0), já existente nas notas do Caderno: no PDF, um parágrafo muito longo em escrita fora do alfabeto latino vira uma imagem só e pode passar da altura da página. Dividir a imagem por linhas.
 - [ ] **P11 — Fonética no modo Palavras (Prompts 14 a 16, Decisão 12).** IPA na tela, no PDF, no EPUB e no Caderno, com uma opção que liga e desliga no app todo. Dicionários abertos numa pasta do repositório, consultados no navegador; nenhuma palavra sai do aparelho. Em japonês (Decisão 18), a leitura também pode sair em hiragana ou katakana, do JMdict, ao lado da palavra (campo `leituraKana`). A opção fica na memória do app e nas preferências de estudo do arquivo gerado, sem nada gravado no navegador; o app começa com ela desligada, e abrir um arquivo aplica a escolha guardada nele (Decisão 20).
 - [ ] **P13 — Escrita da interface em japonês (Prompt 17, Decisão 18).** Com 日本語 na interface, escolher 漢字かな (padrão), ひらがな ou カタカナ; os rótulos do PDF e do EPUB seguem a escolha. Continuam os 8 idiomas de interface: a escrita é uma variante do japonês.
-- [ ] **P12 — Escolher o trecho de arquivos externos (Prompt 5, que substitui os antigos 32 e 33; Decisão 14).** TXT, MD, SRT e VTT no Prompt 32 (encerrado); EPUB e PDF, com os visualizadores, no Prompt 33 (encerrado). Ao abrir EPUB, PDF, TXT, MD, SRT ou VTT de fora, a pessoa vê o arquivo e escolhe capítulos, páginas, seções, falas ou um trecho.
+- [x] **P12 — Escolher o trecho de arquivos externos (Prompt 5 (feito), que substitui os antigos 32 e 33; Decisão 14).** TXT, MD, SRT e VTT no Prompt 32 (encerrado); EPUB e PDF, com os visualizadores, no Prompt 33 (encerrado). Ao abrir EPUB, PDF, TXT, MD, SRT ou VTT de fora, a pessoa vê o arquivo e escolhe capítulos, páginas, seções, falas ou um trecho.
 
 ## Fase Q — Identidade e padronização
 

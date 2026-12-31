@@ -1895,14 +1895,10 @@ export default {
   'Parte {n} de {total}': 'Parte {n} de {total}',
   'Conteúdo do arquivo': 'Contenido del archivo',
   'Usar o trecho': 'Usar el fragmento',
-  'Nenhuma parte selecionada': 'Ninguna parte seleccionada',
   'Partes selecionadas: {n}': 'Partes seleccionadas: {n}',
   'Seleção livre': 'Selección libre',
   'Marque as partes ou selecione direto no texto.':
     'Marca las partes o selecciona directamente en el texto.',
-  'Estudar o arquivo inteiro': 'Estudiar el archivo completo',
-  'O estudo usa o texto todo, e não só a seleção.':
-    'El estudio usa todo el texto, no solo la selección.',
   'Selecionar um intervalo': 'Seleccionar un intervalo',
   'Use o número da parte.': 'Usa el número de la parte.',
   'Use o número da fala ou o tempo, como 1:03.':
@@ -1912,6 +1908,36 @@ export default {
   Selecionar: 'Seleccionar',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'No hay partes en ese intervalo. Usa números del 1 al {total}.',
+
+  // Usar o trecho (Prompt 5, parte 2).
+  'Nada selecionado: vale o arquivo inteiro.': 'Nada seleccionado: se usa el archivo completo.',
+  Sugerido: 'Sugerido',
+  'Estudar como idioma': 'Estudiar como idioma',
+  'Novo conteúdo de {tipo}': 'Nuevo contenido: {tipo}',
+  'Abre no editor, para conferir antes de salvar.':
+    'Se abre en el editor, para revisar antes de guardar.',
+  'Há acordes sobre a letra.': 'Hay acordes sobre la letra.',
+  'Combina com o Caderno aberto.': 'Combina con el cuaderno abierto.',
+  'Bom para o trecho de um livro.': 'Bueno para el fragmento de un libro.',
+  'Outro tipo…': 'Otro tipo…',
+  'Escolher o tipo…': 'Elegir el tipo…',
+  'Abrir no editor': 'Abrir en el editor',
+  'Copiar o trecho': 'Copiar el fragmento',
+  'Para colar onde quiser.': 'Para pegar donde quieras.',
+  'Trecho copiado.': 'Fragmento copiado.',
+  'O navegador não deixou copiar': 'El navegador no permitió copiar',
+  'O trecho está selecionado abaixo: copie pelo teclado ou pelo menu do aparelho.':
+    'El fragmento está seleccionado abajo: cópialo con el teclado o con el menú del dispositivo.',
+  'Trecho para copiar': 'Fragmento para copiar',
+  'página {n}': 'página {n}',
+  'páginas {n}': 'páginas {n}',
+  'fala {n}': 'línea {n}',
+  'falas {n}': 'líneas {n}',
+  'parágrafo {n}': 'párrafo {n}',
+  'parágrafos {n}': 'párrafos {n}',
+  '{n} a {ate}': '{n} a {ate}',
+  'trechos escolhidos': 'fragmentos elegidos',
+  trecho: 'fragmento',
 
   // PDF e EPUB no visualizador (Prompt 5, parte 1b).
   'Páginas lidas': 'Páginas leídas',

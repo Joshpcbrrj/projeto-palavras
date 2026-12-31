@@ -15,8 +15,19 @@ import { getPdfJs } from '../pdf/libs.js';
 import { pdfBookmarks } from '../pdf/outline.js';
 import { PART_KINDS, documentText, fileParts, viewerFormat } from '../study/file-parts.js';
 import { pagesDoc } from '../study/page-parts.js';
+import { detectLanguage } from '../text/language.js';
 
 const fileBytes = async (file) => new Uint8Array(await readFileBytes(file));
+
+/** O título e o autor que o PDF informa; sem eles, vazio. */
+async function pdfInfo(pdf) {
+  const { info } = await pdf.getMetadata().catch(() => ({ info: null }));
+  const clean = (value) =>
+    String(value ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  return { title: clean(info?.Title), author: clean(info?.Author) };
+}
 
 async function openPdf(file, { loadPdfJs, onProgress, signal }) {
   const [bytes, pdfjsLib] = await Promise.all([fileBytes(file), loadPdfJs()]);
@@ -27,17 +38,19 @@ async function openPdf(file, { loadPdfJs, onProgress, signal }) {
     signal,
   });
   if (!pdf) return null;
-  const doc = pagesDoc(pages, await pdfBookmarks(pdf));
-  return { doc, material, pdf, close: () => pdf.destroy() };
+  const [bookmarks, info] = await Promise.all([pdfBookmarks(pdf), pdfInfo(pdf)]);
+  const doc = pagesDoc(pages, bookmarks);
+  const language = detectLanguage(material.texto);
+  return { doc, material, info: { ...info, language }, pdf, close: () => pdf.destroy() };
 }
 
 async function openEpub(file, { loadZip, signal }) {
   const [bytes, { unzipSync }] = await Promise.all([fileBytes(file), loadZip()]);
   stopIfAborted(signal);
-  const { material, source } = await readEpub(bytes, file.name, { unzipSync });
+  const { material, info, source } = await readEpub(bytes, file.name, { unzipSync });
   if (!source) return null;
   const book = openBook(source);
-  return { doc: book.doc, material, book, close() {} };
+  return { doc: book.doc, material, info, book, close() {} };
 }
 
 async function openText(file, format) {
@@ -48,7 +61,8 @@ async function openText(file, format) {
     doc.kind === PART_KINDS.CUE
       ? subtitleMaterial(documentText(doc), file.name)
       : parseText(content, file.name);
-  return material.origin === ORIGINS.FREE_TEXT ? { doc, material, close() {} } : null;
+  if (material.origin !== ORIGINS.FREE_TEXT) return null;
+  return { doc, material, info: { language: detectLanguage(material.texto) }, close() {} };
 }
 
 /**
@@ -58,8 +72,9 @@ async function openText(file, format) {
  * @param {AbortSignal} [options.signal] para a leitura e solta o documento
  * @param {Function} [options.loadPdfJs] carregador do pdf.js (injetável)
  * @param {Function} [options.loadZip] carregador do fflate (injetável)
- * @returns {Promise<{name: string, format: string, doc: object, material: object, pdf?: object,
- *   book?: object, close: () => void}|null>} null se o arquivo é do app ou de um formato que outro
+ * `info` traz só o que o arquivo diz de si; `language`, só o idioma reconhecido.
+ * @returns {Promise<{name: string, format: string, doc: object, material: object,
+ *   info: {title?: string, author?: string, language?: string}, pdf?: object, book?: object, close: () => void}|null>} null se o arquivo é do app ou de um formato que outro
  *   leitor abre. Quem recebe o arquivo o fecha com `close`
  * @throws {Error} arquivo sem texto, protegido ou quebrado, com a mensagem dos importadores
  */

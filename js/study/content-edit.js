@@ -11,6 +11,7 @@
 
 import { LANGUAGES, TYPES, baseLanguage } from '../config.js';
 import { isoDate } from '../core/utils.js';
+import { contentBodyText } from '../contracts/fields.js';
 import { createPackage } from '../contracts/package.js';
 import { splitForReading } from '../text/extract.js';
 import { LANGUAGE_TYPES, editorTypes, isEditorType } from './content-editor.js';
@@ -85,9 +86,6 @@ export function contentFromLesson(notebook, lessonId) {
 /** Chave de um trecho: o texto com os espaços juntados, para reconhecer o mesmo trecho. */
 const passageKey = (text) => text.replace(/\s+/g, ' ').trim();
 
-/** O corpo como o Caderno o grava (como a lição escrita no app). */
-const bodyText = (text) => text.replace(/\r\n?/g, '\n').trim();
-
 /**
  * Os trechos do corpo editado (D2): cada trecho que já existia (o mesmo texto, mesmo em outro
  * lugar) fica com a tradução e a marcação "Revisar" dele; o trecho novo ou alterado vem sem
@@ -107,7 +105,7 @@ export function passageRows(original, text, language, typed = {}) {
   });
   const marks = new Set(original.marcacoesTexto ?? []);
   const aligned = original.traducaoAlinhada ?? [];
-  return splitForReading(bodyText(text), { idioma: language }).map((passage) => {
+  return splitForReading(contentBodyText(text), { idioma: language }).map((passage) => {
     const key = passageKey(passage.texto);
     const old = queue.get(key)?.shift();
     const known = old !== undefined;

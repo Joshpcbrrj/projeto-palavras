@@ -670,3 +670,54 @@ describe.each(['pdf', 'epub'])('integridade do avulso %s', (format) => {
     expect(screen.dirty()).toBe(false);
   });
 });
+
+describe('conteúdo aberto com o trecho de um arquivo (Prompt 5, parte 2)', () => {
+  test('entra preenchido, e sair sem salvar pergunta', () => {
+    const confirmLeave = vi.fn(() => false);
+    const trecho = {
+      titulo: 'Livro — Um',
+      texto: 'Era uma vez.',
+      idioma: 'pt-BR',
+      campos: { autor: 'Ana', capitulo: 'Um' },
+    };
+    screen = new ContentEditorScreen('trecho', { trecho }, { hoje: () => TODAY, confirmLeave });
+    mountScreen(screen, root);
+    expect($('[data-content-title]').value).toBe('Livro — Um');
+    expect($('[data-content-text]').value).toBe('Era uma vez.');
+    expect($('[data-content-field="autor"]').value).toBe('Ana');
+    expect($('[data-content-field="livro"]').value).toBe('');
+    expect(screen.canLeave()).toBe(false);
+    expect(confirmLeave).toHaveBeenCalledOnce();
+  });
+
+  test('sem o idioma do arquivo, vale o de estudo', () => {
+    settings.set('idiomaOrigem', 'fr-FR');
+    const trecho = { titulo: 'x', texto: 'y', idioma: '' };
+    screen = new ContentEditorScreen('letra', { trecho }, { hoje: () => TODAY });
+    mountScreen(screen, root);
+    expect($('[data-content-language]').value).toBe('fr-FR');
+  });
+
+  test('num texto muito grande, a prévia espera a pausa na digitação; num comum, não', () => {
+    vi.useFakeTimers();
+    try {
+      mount('anotacao');
+      const body = () => $('.content-book__body').textContent;
+      fill('[data-content-text]', 'curto');
+      expect(body()).toBe('curto');
+      const long = 'a'.repeat(100_001);
+      fill('[data-content-text]', long);
+      vi.advanceTimersByTime(200);
+      fill('[data-content-text]', `${long}b`);
+      vi.advanceTimersByTime(200);
+      expect(body()).toBe('curto');
+      vi.advanceTimersByTime(100);
+      expect(body()).toBe(`${long}b`);
+      fill('[data-content-text]', long);
+      screen.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

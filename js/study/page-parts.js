@@ -1,7 +1,8 @@
 /**
  * Partes de um PDF ou EPUB de fora do app (Prompt 5, parte 1b). A unidade da seleção é a página, no
  * PDF, ou o trecho de uma entrada do sumário, no EPUB. A lista mostra os marcadores ou os
- * capítulos: cada linha cobre um intervalo de unidades, com o que estiver dentro dela.
+ * capítulos: cada linha cobre um intervalo de unidades, com o que estiver dentro dela. Uma linha
+ * `unnamed` não tem nome no arquivo: o dela é a primeira linha do texto.
  * Funções puras, sem DOM.
  */
 
@@ -53,6 +54,7 @@ export function pagesDoc(texts, bookmarks = []) {
       from: 0,
       to: rows[0].from - (marks[0].shared ? 0 : 1),
       level: 0,
+      unnamed: true,
     });
   }
   return { ...doc, rows, bookmarks: marks.length };
@@ -81,7 +83,7 @@ export function bookDoc(pieces, entries) {
     if (!names.length && !text && !image) continue;
     if (names.length || !hasNames || !units.length) {
       units.push({
-        names: names.length ? names : [{ title: firstLine(text), level: 0 }],
+        names: names.length ? names : [{ title: firstLine(text), level: 0, unnamed: true }],
         texts: [],
         pieces: [],
       });
@@ -97,12 +99,11 @@ export function bookDoc(pieces, entries) {
     source += text;
     return { title: names.at(-1).title, text, start, end: source.length, pieces: places };
   });
-  const marks = units.flatMap(({ names }, from) =>
-    names.map(({ title, level }) => ({ title, from, level }))
-  );
-  const rows = marks.map(({ title, from, level }, i) => {
+  const marks = units.flatMap(({ names }, from) => names.map((name) => ({ ...name, from })));
+  const rows = marks.map(({ title, from, level, unnamed }, i) => {
     const next = nextOf(marks, i);
-    return { title, from, to: Math.max(from, (next?.from ?? units.length) - 1), level };
+    const to = Math.max(from, (next?.from ?? units.length) - 1);
+    return { title, from, to, level, ...(unnamed ? { unnamed } : {}) };
   });
   return { kind: PART_KINDS.CHAPTER, source, parts, rows };
 }

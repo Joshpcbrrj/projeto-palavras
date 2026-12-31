@@ -1,6 +1,5 @@
 /** Desenho do visualizador de arquivos: cada função recebe a tela e devolve um template `html`. */
 
-import { TYPES } from '../../config.js';
 import { html } from '../../core/dom.js';
 import { markdownHtml, parseMarkdown } from '../../core/markdown.js';
 import { ROUTES } from '../../core/nav.js';
@@ -129,31 +128,16 @@ export const frameHtml = (screen) => html`<header class="card file-viewer__heade
     <section class="card" aria-labelledby="fileUseTitle">
       <h2 class="section__title" id="fileUseTitle" tabindex="-1">${text(screen, t.use)}</h2>
       <p data-selection-count aria-live="polite"></p>
+      <div class="file-use__free" data-free hidden>
+        <p data-free-text></p>
+        <button type="button" class="btn btn--ghost btn--small" data-clear-free>
+          ${text(screen, t.clear)}
+        </button>
+      </div>
       <p class="field__help">${text(screen, t.hint)}</p>
-      ${studyHtml(screen)}
+      <div data-destinations></div>
     </section>
   </div>`;
-
-function studyHtml(screen) {
-  const modes = [
-    [TYPES.TEXT, 'Texto', '🎧'],
-    [TYPES.SENTENCES, 'Frases', '💬'],
-    [TYPES.WORDS, 'Palavras', '📖'],
-  ];
-  return html`<h3 class="file-viewer__subtitle">${text(screen, t.study)}</h3>
-    <p class="field__help">${text(screen, t.studyHelp)}</p>
-    <div class="actions">
-      ${modes.map(
-        ([type, label, icon]) => html`<button
-          type="button"
-          class="btn btn--secondary"
-          data-study="${type}"
-        >
-          <span aria-hidden="true">${icon}</span> ${text(screen, label)}
-        </button>`
-      )}
-    </div>`;
-}
 
 /** Os botões de ir e voltar, da lista (páginas) ou do texto (seções). */
 const pagerHtml = (screen, { name, position, total, previous, next, label }) => html`<div

@@ -5,17 +5,18 @@ import { jsPDF } from 'jspdf';
 /**
  * Um PDF com uma linha por item de cada página.
  * @param {string[][]} pages
- * @param {{outline?: [string, number, [string, number][]?][], keywords?: string,
+ * @param {{outline?: [string, number, [string, number][]?][], keywords?: string, info?: {title?: string, author?: string},
  *   rotate?: number, fontSize?: number}} [options]
  *   marcadores: título, página (a partir de 1) e os de dentro; `fontSize` em pontos
  */
-export function pdfFile(pages, { outline = [], keywords, rotate, fontSize } = {}) {
+export function pdfFile(pages, { outline = [], keywords, info, rotate, fontSize } = {}) {
   const doc = new jsPDF();
   if (rotate) {
     doc.internal.events.subscribe('putPage', () => doc.internal.write(`/Rotate ${rotate}`));
   }
   if (fontSize) doc.setFontSize(fontSize);
   if (keywords) doc.setProperties({ keywords });
+  if (info) doc.setProperties(info);
   pages.forEach((lines, i) => {
     if (i) doc.addPage();
     lines.forEach((line, n) => doc.text(line, 20, 20 + n * 10));
