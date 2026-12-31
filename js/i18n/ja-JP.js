@@ -669,6 +669,8 @@ export default {
   '"{x}" não tem um formato reconhecido.': '「{x}」の形式を認識できません。',
   'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
     '「{x}」を開けませんでした。PDF が破損している可能性があります。',
+  'Não foi possível baixar a tabela de caracteres para ler "{x}". Verifique sua conexão e abra o arquivo de novo.':
+    '「{x}」を読むための文字テーブルをダウンロードできませんでした。接続を確認して、ファイルをもう一度開いてください。',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '「{x}」には選択できるテキストがありません（スキャン画像の PDF かもしれません）。',
   'Kit de estudo (PDF + MP3)': '学習セット (PDF + MP3)',

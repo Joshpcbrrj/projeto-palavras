@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.59.1] - 2026-12-31
+
+### Corrigido
+
+- PDFs em japonês, chinês e coreano que não trazem a fonte dentro do arquivo mostram o texto, em vez de serem recusados como digitalizados. O app baixa só as tabelas de caracteres que o PDF usa. Sem conexão na primeira vez, a mensagem pede para conferir a rede e abrir de novo.
+
 ## [3.59.0] - 2026-12-31
 
 ### Adicionado

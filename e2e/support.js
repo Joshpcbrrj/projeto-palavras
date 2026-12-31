@@ -10,7 +10,7 @@ import * as fflate from 'fflate';
 import { decodePackage } from '../js/contracts/package.js';
 import { notebookToShn, readShn } from '../js/files/shn.js';
 import { appendWrittenLesson, createWrittenNotebook } from '../js/study/written-lesson.js';
-import { LIBRARY_FILES, readLibrary } from '../scripts/cdn-check.js';
+import { CDN_COPIES, readLibrary } from '../scripts/cdn-check.js';
 
 export { expect };
 
@@ -27,7 +27,7 @@ const isCdn = (url) => /^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(url.
 async function serveLibraries(context) {
   await context.route(isCdn, async (route) => {
     const url = route.request().url();
-    if (!LIBRARY_FILES[url]) {
+    if (!CDN_COPIES[url]) {
       console.error(`Biblioteca sem cópia local em LIBRARY_FILES (scripts/cdn-check.js): ${url}`);
       return route.abort();
     }

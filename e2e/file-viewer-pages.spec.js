@@ -1,5 +1,11 @@
 import { UI_LANGUAGES } from '../js/config.js';
-import { chapter, epubFile, pdfFile } from '../tests/helpers/external-files.js';
+import {
+  CJK_PDFS,
+  cjkPdfFile,
+  chapter,
+  epubFile,
+  pdfFile,
+} from '../tests/helpers/external-files.js';
 import { checkAccessibility, expect, open, test } from './support.js';
 
 /**
@@ -171,6 +177,33 @@ test('numa página girada, o texto da seleção fica em cima do desenho', async 
   });
   expect(Math.abs(ink[0] - text[0])).toBeLessThan(12);
   expect(Math.abs(ink[1] - text[1])).toBeLessThan(12);
+});
+
+for (const [script, { pdf: options, text }] of Object.entries(CJK_PDFS)) {
+  test(`${script}, sem a fonte no arquivo: o PDF mostra o texto`, async ({ page }) => {
+    await open(page);
+    await read(page, 'pdf', upload('livro.pdf', cjkPdfFile(options)));
+    await expect(textLayer(page)).toHaveText(text);
+    await page.locator('.segmented__option', { hasText: 'Texto' }).click();
+    await expect(page.locator('[data-view]')).toContainText(text);
+  });
+}
+
+test.describe('sem conseguir baixar a tabela de caracteres', () => {
+  test.use({ expectedErrors: [/Failed to load resource|bcmap/] });
+
+  test('o app pede para conferir a conexão e a pessoa abre de novo', async ({ page, context }) => {
+    const file = upload('livro.pdf', cjkPdfFile(CJK_PDFS['japonês em Unicode'].pdf));
+    const maps = (url) => url.pathname.endsWith('.bcmap');
+    await context.route(maps, (route) => route.abort());
+    await open(page);
+    await read(page, 'pdf', file);
+    await expect(page.getByText('Não foi possível baixar a tabela de caracteres')).toBeVisible();
+    await context.unroute(maps);
+    await open(page);
+    await read(page, 'pdf', file);
+    await expect(textLayer(page)).toHaveText('日本語の本');
+  });
 });
 
 test('de Palavras e da tela Revisar: o PDF abre no visualizador e a volta funciona', async ({

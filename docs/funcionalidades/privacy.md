@@ -33,6 +33,7 @@ Os arquivos são da pessoa. Sem conta, sem anúncios, sem rastreio e sem guardar
 
 - Uma voz online pode enviar o texto falado ao fornecedor, só com autorização ([Autorização de vozes online](voice-consent.md)).
 - As bibliotecas (PDF, EPUB, MP3) e o modelo de voz vêm de CDN com versão fixa e SRI.
+- Um PDF em japonês, chinês ou coreano sem a fonte dentro dele faz o app pedir à CDN as tabelas de caracteres que ele usa. O pedido leva só o nome da tabela, que pode indicar o idioma do PDF; nada do arquivo é enviado.
 - Os links de dicionário e de pronúncia da tela Texto abrem o site externo só quando a pessoa clica.
 
 ## Evolução

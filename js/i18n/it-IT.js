@@ -672,6 +672,8 @@ export default {
   '"{x}" não tem um formato reconhecido.': '"{x}" non ha un formato riconosciuto.',
   'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
     'Impossibile aprire "{x}". Il PDF potrebbe essere danneggiato.',
+  'Não foi possível baixar a tabela de caracteres para ler "{x}". Verifique sua conexão e abra o arquivo de novo.':
+    'Impossibile scaricare la tabella dei caratteri per leggere "{x}". Controlla la connessione e riapri il file.',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '"{x}" non ha testo selezionabile (forse è un PDF scansionato).',
   'Kit de estudo (PDF + MP3)': 'Kit di studio (PDF + MP3)',

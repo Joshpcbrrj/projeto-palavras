@@ -22,6 +22,7 @@ import {
 } from '../files/importer.js';
 import { TYPES } from '../config.js';
 import { decodePackage, defaultTitle, validatePackage } from '../contracts/package.js';
+import { createCharacterMaps } from './character-maps.js';
 import { getPdfJs } from './libs.js';
 import { readFileBytes, readFileText } from '../core/dom.js';
 import { extractSubtitleText } from '../text/subtitles.js';
@@ -194,19 +195,25 @@ export function parseJson(content, fileName) {
   throw new ImportError(`"${fileName}" não tem um formato reconhecido.`);
 }
 
-/** Abre os bytes de um PDF, com a biblioteca do app ou a dos testes. */
+/**
+ * Abre os bytes de um PDF, com a biblioteca do app ou a dos testes. `maps` diz se faltou alguma
+ * tabela de caracteres.
+ */
 async function openPdf(binaryData, fileName, pdfjsLib) {
   const lib = pdfjsLib || (await getPdfJs());
+  const maps = createCharacterMaps();
   try {
     // `isEvalSupported: false` impede o pdf.js de gerar código a partir das fontes do
     // arquivo (CVE-2024-4367, que afeta a 2.16), e o XFA fica desligado. A CSP já bloqueia
     // `eval`: é uma terceira barreira, para PDFs de qualquer origem.
-    return await lib.getDocument({
+    const pdf = await lib.getDocument({
       data: binaryData,
       verbosity: 0,
       isEvalSupported: false,
       enableXfa: false,
+      CMapReaderFactory: maps.Reader,
     }).promise;
+    return { pdf, maps };
   } catch {
     throw new ImportError(`Não foi possível abrir "${fileName}". O PDF pode estar corrompido.`);
   }
@@ -225,7 +232,7 @@ async function embeddedData(pdf) {
 
 /** O PDF foi gerado pelo app? Lê só as propriedades, sem o texto. */
 export async function isAppPdf(binaryData, pdfjsLib) {
-  const pdf = await openPdf(binaryData, '', pdfjsLib);
+  const { pdf } = await openPdf(binaryData, '', pdfjsLib);
   try {
     const { marker, pkg } = await embeddedData(pdf);
     return Boolean(marker || pkg);
@@ -243,7 +250,7 @@ export async function isAppPdf(binaryData, pdfjsLib) {
  * @returns {Promise<{material: object, pdf?: object, pages?: string[]}>}
  */
 export async function readPdf(binaryData, fileName, { pdfjsLib, loadZip, onPage, signal } = {}) {
-  const pdf = await openPdf(binaryData, fileName, pdfjsLib);
+  const { pdf, maps } = await openPdf(binaryData, fileName, pdfjsLib);
   let external = false;
   try {
     stopIfAborted(signal);
@@ -252,6 +259,13 @@ export async function readPdf(binaryData, fileName, { pdfjsLib, loadZip, onPage,
     if (pkg) return { material: { ...pkg, fileName, origin: ORIGINS.PACKAGE } };
 
     const pages = await extractPdfPages(pdf, { onPage, signal });
+    // Mesmo com outros trechos legíveis: o material sairia com partes faltando, sem aviso. Não é um
+    // `ImportError`: o defeito é da conexão, e não do arquivo (o "Verificar arquivo" os separa).
+    if (maps.failed) {
+      throw new Error(
+        `Não foi possível baixar a tabela de caracteres para ler "${fileName}". Verifique sua conexão e abra o arquivo de novo.`
+      );
+    }
     const text = joinPages(pages);
     if (!text.trim()) {
       throw new ImportError(
