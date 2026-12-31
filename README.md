@@ -219,7 +219,7 @@ Consulte [SECURITY.md](SECURITY.md) para relatar vulnerabilidades.
 
 ## Executar localmente
 
-O aplicativo usa HTML, CSS e ES modules nativos; não há etapa de build. Node.js 22 ou superior é necessário para executar o servidor de desenvolvimento e os testes.
+O aplicativo usa HTML, CSS e ES modules nativos; não há etapa de build. Node.js 24 ou superior é necessário para executar o servidor de desenvolvimento e os testes.
 
 ```bash
 git clone https://github.com/Joshpcbrrj/projeto-palavras.git

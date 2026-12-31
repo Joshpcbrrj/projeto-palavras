@@ -10,8 +10,8 @@ export const IMPORTS_JSDOM = /^\s*import\s[^;]*?from\s+['"]jsdom['"]/m;
  * Node 22 não carrega pelo `require` do jsdom um módulo ESM de uma dependência dele
  * (`@exodus/bytes`: "SyntaxError: Unexpected token 'export'"); esses arquivos rodam fora da
  * VM, no pool `threads`. A lista é montada sozinha, lendo os imports de `tests/`: um teste
- * novo que importe o `jsdom` não precisa ser lembrado aqui. No Node 24 o erro não aparece,
- * então ele só surgia na CI (job do Node 22).
+ * novo que importe o `jsdom` não precisa ser lembrado aqui. No Node 24, o único validado desde
+ * a Decisão 120, o erro não aparece; a separação fica até uma medição própria.
  */
 export const DIRECT_JSDOM_TESTS = readdirSync('tests')
   .filter((name) => name.endsWith('.test.js'))

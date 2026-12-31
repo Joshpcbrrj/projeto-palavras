@@ -39,7 +39,7 @@ function fixture(overrides = {}) {
     platform: 'linux',
     kernel: 'microsoft-standard-WSL2',
     node: '/bin/node',
-    nodeVersion: '22.1.0',
+    nodeVersion: '24.1.0',
     file: vi.fn(() => true),
     read,
     run,
@@ -130,7 +130,7 @@ test('detecta Windows no WSL, clone montado e instalação persistente não conf
 });
 
 test('fora do WSL usa o cache local do EPUBCheck e ignora regras exclusivas', () => {
-  const { inspect, system } = fixture({ kernel: 'linux', env: {}, nodeVersion: '24.0.0' });
+  const { inspect, system } = fixture({ kernel: 'linux', env: {}, nodeVersion: '26.0.0' });
   const result = inspect(false);
   expect(result.code).toBe(0);
   expect(states(result)).toMatchObject({ PLAYWRIGHT_BROWSERS_PATH: 'n/a', node: 'ok' });
@@ -140,7 +140,7 @@ test('fora do WSL usa o cache local do EPUBCheck e ignora regras exclusivas', ()
 });
 
 test('instruções divergentes, Node antigo, dependências ausentes e hook desativado', () => {
-  const { files, inspect } = fixture({ nodeVersion: '20.0.0', env: { HUSKY: '0' } });
+  const { files, inspect } = fixture({ nodeVersion: '22.24.0', env: { HUSKY: '0' } });
   files['AGENTS.md'] = 'outra';
   delete files['node_modules/demo/package.json'];
   expect(states(inspect(false))).toMatchObject({

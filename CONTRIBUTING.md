@@ -36,11 +36,11 @@ npm install          # também instala o hook de pre-commit
 npm run dev          # http://localhost:5173
 ```
 
-Requisitos: Node.js 22 ou superior.
+Requisitos: Node.js 24 ou superior (Decisão 120).
 
 ### Diagnóstico do ambiente
 
-Na raiz, `nvm use` lê o padrão 24 de `.nvmrc` quando essa versão já está instalada. O Node 22 continua na matriz de validação. A troca de versão vale para o terminal atual. Confira também `npm -v` e use `npm ci` para instalar as versões travadas no lockfile quando necessário.
+Na raiz, `nvm use` lê o padrão 24 de `.nvmrc` quando essa versão já está instalada. O Node 24 é a única versão validada, aqui e na CI. A troca de versão vale para o terminal atual. Confira também `npm -v` e use `npm ci` para instalar as versões travadas no lockfile quando necessário.
 
 | Comando                             | O que verifica                                                                                                                         |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ O resumo mostra nome da branch e assunto do último commit, mas omite nomes de a
 
 No Windows, o ambiente padrão para testes locais é o WSL2 com Ubuntu. Abra o projeto no terminal do Ubuntu ou no VS Code conectado ao WSL. Os comandos e critérios de validação da CI continuam os mesmos.
 
-Mantenha o clone no sistema de arquivos Linux, como `~/projetos/projeto-SkillHNotes`; o acesso a `/mnt/c` ou `/mnt/d` atravessa a montagem do Windows e pode deixar operações com muitos arquivos mais lentas ([detalhes da Microsoft](https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop)). Use Node.js Linux 22 e 24, sem misturar o `node` ou o `npm` da instalação do Windows. Confirme com `command -v node npm` que ambos apontam para caminhos Linux e com `node -p "process.platform"` que o resultado é `linux`.
+Mantenha o clone no sistema de arquivos Linux, como `~/projetos/projeto-SkillHNotes`; o acesso a `/mnt/c` ou `/mnt/d` atravessa a montagem do Windows e pode deixar operações com muitos arquivos mais lentas ([detalhes da Microsoft](https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop)). Use o Node.js 24 do Linux, sem misturar o `node` ou o `npm` da instalação do Windows. Confirme com `command -v node npm` que ambos apontam para caminhos Linux e com `node -p "process.platform"` que o resultado é `linux`.
 
 No WSL, salve a linha `export` abaixo no `~/.bashrc` para os próximos terminais. Execute a sequência no terminal atual para instalar os navegadores fora do cache.
 
@@ -82,7 +82,7 @@ npm ci
 npx playwright install --with-deps chromium firefox webkit
 ```
 
-Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, siga a [rotina antes do push](#antes-do-push). A CI repete no WebKit cada arquivo `e2e/` alterado; para fazer o mesmo no computador, use `npm run test:e2e:changed` ([Repetição no WebKit](#repetição-no-webkit)).
+Rode `npm run check` sob o Node 24 do Linux. Para uma etapa que exige ponta a ponta, siga a [rotina antes do push](#antes-do-push). A CI repete no WebKit cada arquivo `e2e/` alterado; para fazer o mesmo no computador, use `npm run test:e2e:changed` ([Repetição no WebKit](#repetição-no-webkit)).
 
 Rode `npm run epubcheck` quando a mudança envolver o Caderno, PDF ou EPUB. O WebKit do Playwright no WSL2 é a versão Linux do mecanismo, não o Safari de macOS ou iOS; a validação em aparelhos e leitores reais continua seguindo o Prompt 30.
 
@@ -110,11 +110,11 @@ Nunca cole um token em issue, PR, log ou conversa com um agente.
 3. Rode `npm run check` (instruções, documentos, lint, formatação e testes) e o `npm run docs:impact`. Se a mudança mexe em telas ou arquivos, siga também a [rotina antes do push](#antes-do-push).
 4. Abra um pull request preenchendo o [modelo](.github/PULL_REQUEST_TEMPLATE.md), em inglês, com a seção "Documentation impact".
 
-A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar no Node 22 e no Node 24. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
+A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
 
 Em cada pull request, a CI confere:
 
-- **Lint, formatação e testes** com cobertura, no Node 22 e no Node 24 (`npm run check`), com as instruções e os documentos conferidos antes (ver "Conferência dos documentos").
+- **Lint, formatação e testes** com cobertura, no Node 24 (`npm run check`), com as instruções e os documentos conferidos antes (ver "Conferência dos documentos").
 - **Impacto nos documentos:** a seção "Documentation impact" do texto do PR está preenchida (`.github/workflows/docs-impact.yml`). Roda também quando o texto do PR é editado.
 - **Cobertura das linhas novas** (Codecov): um comentário no PR mostra a cobertura do código novo. A meta é 100% das linhas novas ou alteradas, e o total não pode cair mais que 0,5 ponto (`codecov.yml`).
 - **CodeQL:** análise de segurança do JavaScript e dos workflows (também no push para a `main` e toda semana).
@@ -178,7 +178,7 @@ Atualize a referência com `git fetch origin main`. Os dois atalhos de verifica�
 | -------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Durante a edição     | `npm run check:quick` | Vitest relacionado ao JavaScript alterado e conferência dos documentos quando há Markdown. Exclusão de JS ou mudança no manifesto npm, lockfile, configuração ou setup do Vitest dispara todos os testes unitários. |
 | Antes de commit e PR | `npm run check`       | Validação completa no Node ativo.                                                                                                                                                                                   |
-| Preparar PR no WSL   | `npm run check:pr`    | Executa o check no Node 22 e depois no 24, seguido de `docs:impact`. Instale os dois pelo NVM. Para a versão inativa usa a instalação mais recente daquele major.                                                   |
+| Preparar PR no WSL   | `npm run check:pr`    | Executa o check no Node 24, seguido de `docs:impact`. Se outra versão estiver ativa, usa o Node 24 mais recente instalado pelo NVM.                                                                                 |
 | Medir                | `npm run benchmark`   | Vitest sem cobertura. Acrescente `-- --e2e` para incluir cada navegador nas duas larguras em sequência.                                                                                                             |
 
 A seleção rápida depende dos imports que o Vitest consegue rastrear. CSS, recursos e imports dinâmicos podem ficar fora. Os lembretes por caminho ajudam a escolher as verificações adicionais de tela, formato e versão. Execute as aplicáveis separadamente e confira o modelo do PR. O hook continua verificando apenas o que foi preparado para commit.
@@ -223,7 +223,7 @@ SyntaxError: Unexpected token 'export'
 Module …/node_modules/@exodus/bytes/encoding-lite.js … seems to be an ES Module but shipped in a CommonJS package.
 ```
 
-O erro só aparece na CI, no job "Lint, formatação e testes (Node 22.x)": no Node 24 o mesmo arquivo passa. Para não depender de lembrar, a lista `DIRECT_JSDOM_TESTS` é montada sozinha a partir dos imports de `tests/`, e `tests/vitest-config.test.js` falha se um teste carregar o `jsdom` de outro jeito (`import()` ou `require`) sem entrar na lista. Se o erro voltar, confira se o teste importa o `jsdom` com um `import` estático no início da linha; se não der, ajuste `IMPORTS_JSDOM` no `vitest.config.js`. Para reproduzir com o Node 22 sem trocar o Node da máquina: `npx -y -p node@22 node node_modules/vitest/vitest.mjs run tests/<arquivo>.test.js`.
+No Node 24, o único validado desde a Decisão 120, o mesmo arquivo passa. A separação continua até uma medição própria mostrar que pode sair. A lista `DIRECT_JSDOM_TESTS` é montada sozinha a partir dos imports de `tests/`, e `tests/vitest-config.test.js` falha se um teste carregar o `jsdom` de outro jeito (`import()` ou `require`) sem entrar na lista. Se o erro aparecer, confira se o teste importa o `jsdom` com um `import` estático no início da linha; se não der, ajuste `IMPORTS_JSDOM` no `vitest.config.js`.
 
 ### Testes de ponta a ponta
 

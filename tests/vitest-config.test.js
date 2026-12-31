@@ -1,7 +1,7 @@
 /**
  * Pools do Vitest: todo teste que carrega o pacote `jsdom` direto roda fora da VM (pool
  * `threads`). Dentro da VM, o Node 22 falha com "SyntaxError: Unexpected token 'export'"
- * (`@exodus/bytes`), e o erro só aparece na CI, no job do Node 22. Ver `vitest.config.js` e
+ * (`@exodus/bytes`); no 24, o único validado, o erro não aparece. Ver `vitest.config.js` e
  * CONTRIBUTING.md ("Testes que usam o jsdom direto").
  */
 import { readdirSync, readFileSync } from 'node:fs';
