@@ -98,7 +98,7 @@ test('um MD com script, formulário e imagem externa: só texto, sem buscar nada
 }) => {
   const external = [];
   page.on('request', (request) => {
-    if (request.url().includes('example.com')) external.push(request.url());
+    if (new URL(request.url()).hostname === 'example.com') external.push(request.url());
   });
   await open(page);
   await read(
