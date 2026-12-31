@@ -5,10 +5,13 @@
 
 import { ShnError } from '../../contracts/shn.js';
 import { $ } from '../../core/dom.js';
+import { ROUTES } from '../../core/nav.js';
 import { NOTEBOOK_FILES } from '../../files/importer.js';
 import { isAudioFile, readFile } from '../../pdf/importer.js';
 import { isEpubFile, readEpubFile } from '../../epub/importer.js';
+import { viewerFormat } from '../../study/file-parts.js';
 import { NOTEBOOK_FORMAT } from '../../study/notebook.js';
+import { openInViewer } from '../../ui/fileViewerLink.js';
 import { notifyOpenNotebooks, registerNotebookFile } from '../../ui/openNotebooks.js';
 import { toast } from '../../ui/toast.js';
 import { addMaterial } from './state.js';
@@ -38,8 +41,15 @@ export function bind(screen) {
 
 /** Seleção por clique, teclado ou arrastar e soltar numa área de arquivos. */
 export function bindArea(screen, area, input, format) {
+  // Um arquivo de fora, escolhido sozinho, abre no visualizador; vários seguem para a lista, onde
+  // se combinam (D4 do Prompt 5).
+  const choose = (files) => {
+    if (files.length === 1 && viewerFormat(files[0])) {
+      openInViewer({ file: files[0], route: ROUTES.REVISAR, focus: `#${area.id}` });
+    } else screen.open(files, format);
+  };
   input.addEventListener('change', () => {
-    screen.open(Array.from(input.files || []), format);
+    choose(Array.from(input.files || []));
     input.value = '';
   });
   area.addEventListener('keydown', (e) => {
@@ -59,7 +69,7 @@ export function bindArea(screen, area, input, format) {
   );
   area.addEventListener('drop', (e) => {
     e.preventDefault();
-    screen.open(Array.from(e.dataTransfer?.files || []), format);
+    choose(Array.from(e.dataTransfer?.files || []));
   });
 }
 

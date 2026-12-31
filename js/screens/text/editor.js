@@ -2,15 +2,15 @@
  * Aba "Editar" da tela Texto: o texto, a tradução alinhada, o título, a fonte e o nível.
  */
 
-import { $, html, readFileText } from '../../core/dom.js';
+import { $, html } from '../../core/dom.js';
+import { ROUTES } from '../../core/nav.js';
 import { formatDuration } from '../../core/utils.js';
 import { speaker } from '../../audio/index.js';
 import { settings } from '../../services/settings.js';
-import { extractSubtitleText } from '../../text/subtitles.js';
 import { countWords, splitForReading, extractSentences } from '../../text/extract.js';
 import { languageSelect, voiceStatusBox } from '../../ui/components.js';
 import { updateTranslationToggle } from '../../ui/exportActions.js';
-import { toast } from '../../ui/toast.js';
+import { openInViewer } from '../../ui/fileViewerLink.js';
 
 export function editorHtml(screen) {
   return html`
@@ -79,6 +79,17 @@ ${screen.texto}</textarea
   `;
 }
 
+/** O que o editor precisa para voltar como estava, depois do visualizador de arquivos. */
+const editorDraft = (screen) => ({
+  titulo: screen.titulo,
+  texto: screen.texto,
+  idioma: screen.idioma,
+  idiomaDestino: screen.idiomaDestino,
+  alignedTranslationText: screen.alignedTranslationText,
+  marcacoesTexto: [...screen.marcacoesTexto],
+  pending: screen.pendingChanges,
+});
+
 export function bindEditor(screen) {
   const r = screen.root;
   const area = $('#textContent', r);
@@ -137,27 +148,11 @@ export function bindEditor(screen) {
     screen.setPendingChanges(Boolean(screen.texto.trim()));
     updateTranslationStatus();
   });
-  $('#textFileName', r).addEventListener('change', async (e) => {
+  // O arquivo abre no visualizador, e o texto volta para este editor (Prompt 5).
+  $('#textFileName', r).addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const content = await readFileText(file);
-    try {
-      screen.texto = /\.(?:srt|vtt)$/i.test(file.name) ? extractSubtitleText(content) : content;
-    } catch (error) {
-      toast.erro(error.message);
-      return;
-    }
-    area.value = screen.texto;
-    screen.marcacoesTexto.clear();
-    screen.alignedTranslations = [];
-    screen.alignedTranslationText = '';
-    $('#alignedTranslationText', r).value = '';
-    screen.setPendingChanges(Boolean(screen.texto.trim()));
-    if (!screen.titulo) {
-      screen.titulo = file.name.replace(/\.[^.]+$/, '');
-      $('#textTitle', r).value = screen.titulo;
-    }
-    stats();
+    openInViewer({ file, route: ROUTES.TEXT, focus: '#textContent', draft: editorDraft(screen) });
   });
   $('#btnClear', r).addEventListener('click', () => {
     screen.texto = '';

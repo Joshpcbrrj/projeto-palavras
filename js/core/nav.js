@@ -11,6 +11,8 @@ export const ROUTES = Object.freeze({
   REVISAR: 'revisar',
   MANAGE_PDF: 'gerenciar-pdf',
   MANAGE_EPUB: 'gerenciar-epub',
+  /** Visualizador de um arquivo de fora do app (Prompt 5, Decisão 74f). */
+  FILE: 'arquivo',
   /** Subpágina com os três modos de estudo de idiomas (E13, Decisão 74). */
   LANGUAGES: 'idiomas',
   /** Página "Apoie o projeto", aberta pela linha do rodapé (E13). */

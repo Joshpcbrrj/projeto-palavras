@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.58.0] - 2026-12-31
+
+### Adicionado
+
+- Visualizador de arquivos (Prompt 5, parte 1a): um TXT, MD, SRT ou VTT de fora do app abre numa tela própria, com as partes do arquivo (títulos, parágrafos ou falas com o tempo), o conteúdo, a seleção por caixas, por intervalo ou livre e a contagem de palavras. O estudo de Texto, Frases ou Palavras usa o arquivo inteiro.
+
+### Alterado
+
+- O cartão "Ler", a tela Revisar e o "Abrir arquivo" das telas de estudo levam esses arquivos ao visualizador. Vários arquivos escolhidos juntos continuam indo para a lista da tela Revisar.
+- Um `.shn` escolhido pelo cartão "Ler" abre em "Cadernos abertos", com um aviso.
+
 ### Documentação
 
 - Método de trabalho (Decisão 121): só os 2 ou 3 próximos prompts ficam detalhados, e uma correção pequena passa a ter plano curto, com os mesmos controles.

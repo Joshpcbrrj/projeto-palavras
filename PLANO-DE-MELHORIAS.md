@@ -243,7 +243,7 @@ flowchart LR
 | A1b | Avisar quando não há voz instalada para o idioma do material, com instruções | Concluída no app (Prompt 19 (feito), 3.27.0); falta conferir em aparelhos reais (Prompt 30) |
 | P11 | Fonética (IPA) no modo Palavras, com hiragana, katakana e rōmaji Hepburn no japonês | Planejada (Prompts 14 a 16, Decisões 18 e 35) |
 | P13 | Escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) e rōmaji como entrada (ler e digitar) | Planejada (Prompts 17 e 18, Decisões 18 e 36) |
-| P12 | Escolher o trecho de arquivos externos | Planejada (Prompt 5, que substitui os antigos 32 e 33) |
+| P12 | Escolher o trecho de arquivos externos | Em andamento (Prompt 5, que substitui os antigos 32 e 33): TXT, MD, SRT e VTT abrem no visualizador (3.58.0); faltam PDF, EPUB e o uso do trecho |
 | P14 | Materiais com origem (música, poema, livro, filme, série, vídeo, discurso, meu texto; letras sincronizadas .lrc): embaralhado e depois na ordem, campos no PDF e no EPUB, complementos e índice por tema; textos sagrados com referências (Prompt 25) | Planejada (Prompts 19 a 21 e 25; coleções e índice no Prompt 58; Decisões 37 e 38) |
 | P15 | Coreano com romanização revisada: leitura nos três modos, letras com a romanização linha a linha e respostas digitadas | Planejada (Prompt 22, Decisão 40) |
 | P16 | Idiomas novos: grego (com transliteração), latim, turco, indonésio e malaio | Planejada (Prompt 23, Decisão 41) |

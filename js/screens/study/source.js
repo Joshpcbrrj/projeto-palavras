@@ -4,10 +4,9 @@
  */
 
 import { TYPES } from '../../config.js';
-import { $, html, readFileText } from '../../core/dom.js';
+import { $, html } from '../../core/dom.js';
 import { ROUTES } from '../../core/nav.js';
-import { extractSubtitleText } from '../../text/subtitles.js';
-import { toast } from '../../ui/toast.js';
+import { openInViewer } from '../../ui/fileViewerLink.js';
 
 const EXAMPLES = {
   [TYPES.WORDS]: 'apple\nbridge\ncurious\nmorning\njourney',
@@ -90,17 +89,15 @@ export function bindText(screen) {
     update();
   });
 
-  $('#textFile', screen.root).addEventListener('change', async (e) => {
+  // O arquivo abre no visualizador, e o texto volta para este campo (Prompt 5).
+  $('#textFile', screen.root).addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const content = await readFileText(file);
-    try {
-      area.value = /\.(?:srt|vtt)$/i.test(file.name) ? extractSubtitleText(content) : content;
-    } catch (error) {
-      toast.erro(error.message);
-      return;
-    }
-    update();
+    openInViewer({
+      file,
+      route: screen.tipo === TYPES.WORDS ? ROUTES.WORDS : ROUTES.SENTENCES,
+      draft: { texto: area.value, idioma: screen.config.idioma },
+    });
   });
 
   resume.addEventListener('click', () => {

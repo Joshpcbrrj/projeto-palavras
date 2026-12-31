@@ -1,0 +1,45 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import * as fflate from 'fflate';
+import { readExternalFile } from '../js/services/external-file.js';
+import { SHN_MIMETYPE } from '../js/contracts/shn.js';
+import { createPackage, encodePackage } from '../js/contracts/package.js';
+import { ORIGINS } from '../js/files/importer.js';
+
+const file = (content, name, type = '') => new File([content], name, { type });
+afterEach(() => vi.restoreAllMocks());
+
+test('um TXT de fora: as partes, o material de hoje e uma leitura só', async () => {
+  const chosen = file('Hello there.\n\nGood   morning.', 'minha_nota.txt');
+  const read = vi.spyOn(chosen, 'text');
+  const opened = await readExternalFile(chosen);
+  expect(read).toHaveBeenCalledOnce();
+  expect(opened).toMatchObject({ name: 'minha_nota.txt', format: 'txt' });
+  expect(opened.doc.parts.map((part) => part.text)).toEqual(['Hello there.', 'Good   morning.']);
+  expect(opened.material).toMatchObject({
+    tipo: 'texto',
+    titulo: 'minha nota',
+    texto: 'Hello there.\n\nGood morning.',
+    origin: ORIGINS.FREE_TEXT,
+  });
+});
+
+test('uma legenda: as falas e o material com o texto delas', async () => {
+  const opened = await readExternalFile(
+    file('WEBVTT\n\n00:01.000 --> 00:02.000\nOi, tudo bem?\n', 'filme.vtt')
+  );
+  expect(opened.doc.parts).toHaveLength(1);
+  expect(opened.material).toMatchObject({ titulo: 'filme', texto: 'Oi, tudo bem?' });
+});
+
+test('arquivo do app não entra no visualizador: pacote em TXT, .shn com outro nome e JSON', async () => {
+  const pkg = createPackage({ tipo: 'palavras', titulo: 'A', idioma: 'en-US', itens: ['sun'] });
+  expect(await readExternalFile(file(encodePackage(pkg), 'a.txt'))).toBeNull();
+  const shn = fflate.zipSync({ mimetype: [fflate.strToU8(SHN_MIMETYPE), { level: 0 }] });
+  expect(await readExternalFile(file(shn, 'renomeado.txt'))).toBeNull();
+  expect(await readExternalFile(file('{}', 'caderno.json'))).toBeNull();
+});
+
+test('arquivo vazio e legenda sem tempo são recusados com a mensagem de hoje', async () => {
+  await expect(readExternalFile(file(' \n', 'vazio.txt'))).rejects.toThrow('texto legível');
+  await expect(readExternalFile(file('sem tempo', 'a.srt'))).rejects.toThrow('SRT/VTT');
+});

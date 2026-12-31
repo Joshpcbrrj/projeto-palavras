@@ -92,46 +92,19 @@ describe('Ler e ouvir um texto', () => {
     screen.unmount();
   });
 
-  test('abre arquivo de texto, preenche título e limpa todo o conteúdo editável', async () => {
-    const screen = new TextScreen();
+  test('na volta do visualizador, o arquivo preenche o editor, e "Limpar" esvazia tudo', () => {
+    const draft = { titulo: 'lesson', texto: 'A short lesson.', idioma: 'en-US', pending: true };
+    const screen = new TextScreen({ draft });
     mountScreen(screen, root);
-    const file = new File(['A short lesson.'], 'lesson.md', { type: 'text/markdown' });
-    const input = root.querySelector('#textFileName');
-    input.dispatchEvent(new Event('change'));
-    expect(root.querySelector('#textContent').value).toBe('');
-    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
-    input.dispatchEvent(new Event('change'));
-
-    await vi.waitFor(() =>
-      expect(root.querySelector('#textContent').value).toBe('A short lesson.')
-    );
+    expect(root.querySelector('#textContent').value).toBe('A short lesson.');
     expect(root.querySelector('#textTitle').value).toBe('lesson');
     expect(root.querySelector('#textStats').textContent).toContain('3 palavras');
+    expect(screen.pendingChanges).toBe(true);
 
     root.querySelector('#btnClear').click();
     expect(root.querySelector('#textContent').value).toBe('');
     expect(root.querySelector('#textTitle').value).toBe('');
     expect(root.querySelector('#textStats').textContent).toBe('');
-    screen.unmount();
-  });
-
-  test('importa WebVTT local e extrai apenas as falas', async () => {
-    const screen = new TextScreen();
-    mountScreen(screen, root);
-    const file = new File(
-      ['WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nA useful sentence.\n'],
-      'lesson.vtt',
-      { type: 'text/vtt' }
-    );
-    const input = root.querySelector('#textFileName');
-    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
-    input.dispatchEvent(new Event('change'));
-
-    await vi.waitFor(() =>
-      expect(root.querySelector('#textContent').value).toBe('A useful sentence.')
-    );
-    expect(root.querySelector('#textTitle').value).toBe('lesson');
-    expect(root.querySelector('#textStats').textContent).toContain('3 palavras');
     screen.unmount();
   });
 

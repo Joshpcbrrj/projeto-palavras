@@ -1854,4 +1854,50 @@ export default {
   Itens: '項目',
   'Dias de estudo': '学習日数',
   'Verificar outro': '別のファイルを確認',
+
+  // Visualizador de arquivos (Prompt 5).
+  'Ver arquivo': 'ファイルを見る',
+  'Lendo o arquivo…': 'ファイルを読み込んでいます…',
+  'Nenhum arquivo aberto. O arquivo fica só na memória desta visita.':
+    '開いているファイルはありません。ファイルはこの訪問中のメモリにだけ残ります。',
+  'Escolher arquivo': 'ファイルを選ぶ',
+  'Arquivo para ver': '表示するファイル',
+  'Este arquivo é do app e abriu no lugar próprio dele.':
+    'これはアプリのファイルなので、専用の場所で開きました。',
+  Partes: 'パート',
+  'Seções: {n}': 'セクション：{n}',
+  'Parágrafos: {n}': '段落：{n}',
+  'Falas: {n}': 'セリフ：{n}',
+  'Palavras: {n}': '単語：{n}',
+  'Fala {n}': 'セリフ {n}',
+  'Selecionar tudo': 'すべて選択',
+  'Limpar seleção': '選択を解除',
+  'Intervalo…': '範囲…',
+  'Selecionar: {titulo}': '選択：{titulo}',
+  Selecionada: '選択済み',
+  'Partes anteriores': '前のパート一覧',
+  'Próximas partes': '次のパート一覧',
+  'Página {n} de {total}': '{total}ページ中{n}ページ',
+  'Parte anterior': '前のパート',
+  'Próxima parte': '次のパート',
+  'Parte {n} de {total}': '{total}パート中{n}',
+  'Conteúdo do arquivo': 'ファイルの内容',
+  'Usar o trecho': '抜粋を使う',
+  'Nenhuma parte selecionada': 'パートが選択されていません',
+  'Partes selecionadas: {n}': '選択したパート：{n}',
+  'Seleção livre': '自由選択',
+  'Marque as partes ou selecione direto no texto.':
+    'パートにチェックを入れるか、本文を直接選択してください。',
+  'Estudar o arquivo inteiro': 'ファイル全体を学習',
+  'O estudo usa o texto todo, e não só a seleção.':
+    '学習には選択部分だけでなく、本文全体を使います。',
+  'Selecionar um intervalo': '範囲を選択',
+  'Use o número da parte.': 'パートの番号を使ってください。',
+  'Use o número da fala ou o tempo, como 1:03.':
+    'セリフの番号か、1:03 のような時間を使ってください。',
+  De: '開始',
+  Até: '終了',
+  Selecionar: '選択',
+  'Não há partes nesse intervalo. Use números de 1 a {total}.':
+    'この範囲にパートはありません。1 から {total} の番号を使ってください。',
 };

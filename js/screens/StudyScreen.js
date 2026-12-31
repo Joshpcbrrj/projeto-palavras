@@ -63,6 +63,8 @@ export class StudyScreen {
    * @param {string[]} [params.itens] itens prontos para estudar
    * @param {object} [params.material] pacote de origem (para manter id e revisão)
    * @param {string} [params.texto] texto para preencher a primeira etapa
+   * @param {{texto: string, idioma: string}} [params.draft] a volta do visualizador de arquivos: o
+   *   texto e o idioma da primeira etapa
    * @param {Map<string, string>} [params.conhecidas] traduções já existentes (PDFs combinados)
    * @param {object} [params.retomada] sessão de um progresso salvo (`js/study/progress.js`)
    * @param {object} [params.lessonReview] revisão de uma lição do Caderno (Prompt 22): a tela
@@ -74,7 +76,7 @@ export class StudyScreen {
     this.material = params.material || null;
     const studyPreferences = this.material?.preferenciasEstudo || {};
     this.known = params.known || new Map();
-    this.texto = params.texto || '';
+    this.texto = params.texto || params.draft?.texto || '';
     this.activeListening =
       type === TYPES.SENTENCES &&
       (Boolean(params.activeListening) ||
@@ -101,7 +103,7 @@ export class StudyScreen {
 
     const prefs = settings.carregar();
     this.config = {
-      idioma: this.material?.idioma || params.idioma || prefs.idiomaOrigem,
+      idioma: this.material?.idioma || params.idioma || params.draft?.idioma || prefs.idiomaOrigem,
       audioAutomatico: studyPreferences.audioAutomatico ?? prefs.audioAutomatico,
       repeticoes: studyPreferences.repeticoes ?? prefs.repeticoes,
       repetitionPauseMs: studyPreferences.repetitionPauseMs ?? 450,

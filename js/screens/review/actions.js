@@ -15,12 +15,12 @@ import {
   dueItems,
   groupMaterials,
   studyParams,
+  textStudyItems,
   weakItems,
 } from '../../study/open-materials.js';
 import { settings } from '../../services/settings.js';
 import { knownTranslations } from '../../services/export.js';
 import { generateAnkiTsv } from '../../services/tsv.js';
-import { extractSentences, extractWords } from '../../text/extract.js';
 import { confirmDialog } from '../../ui/dialog.js';
 import { exportEpubFromButton, exportPdfFromButton } from '../../ui/exportActions.js';
 import { openCreateNotebook } from '../../ui/notebookActions.js';
@@ -50,7 +50,6 @@ export function bindMaterials(screen) {
     // Um botão de uma lista já redesenhada não tem mais o seu material.
     const material = openMaterialsList()[Number(button.dataset.i ?? button.dataset.queueI)];
     if (!material) return;
-    const options = { idioma: material.idioma };
 
     switch (button.dataset.action) {
       case 'estudar':
@@ -74,13 +73,11 @@ export function bindMaterials(screen) {
         break;
       case 'palavras':
       case 'frases': {
-        const items =
-          button.dataset.action === 'frases'
-            ? extractSentences(material.texto, options)
-            : extractWords(material.texto, {
-                ...options,
-                ignorarComuns: settings.get('ignorarComuns'),
-              });
+        const items = textStudyItems(
+          material,
+          button.dataset.action === 'frases' ? TYPES.SENTENCES : TYPES.WORDS,
+          { skipCommonWords: settings.get('ignorarComuns') }
+        );
         if (!items.length) return toast.aviso('Nada encontrado neste texto.');
         navigate(button.dataset.action === 'frases' ? ROUTES.SENTENCES : ROUTES.WORDS, {
           itens: items,

@@ -7,6 +7,7 @@
 import { LESSON_TYPES, LESSON_TYPE_CATALOG } from '../config.js';
 import { REVIEW_AREAS, ROUTES } from '../core/nav.js';
 import { contentRoute, isEditorType } from './content-editor.js';
+import { viewerFormat } from './file-parts.js';
 import { lessonType, notebookType } from './notebook-types.js';
 
 /**
@@ -70,14 +71,16 @@ export const FILE_KINDS = Object.freeze([
 ]);
 
 /**
- * Para onde vão os arquivos do "Abrir arquivo" (o lugar único que a E15 troca pelo
- * visualizador): a tela Revisar, com o leitor do formato. Um Caderno vai para o card
- * "Cadernos abertos"; um material avulso, para a lista, como hoje.
+ * Para onde vai o arquivo do "Ler": o TXT, o MD e as legendas, para o visualizador (Prompt 5), que
+ * também reconhece um arquivo do app e o manda para o lugar dele (por isso o `.shn` passa por lá).
+ * O PDF e o EPUB, para a tela Revisar, com o leitor do formato.
  * @param {string} kind chave de `FILE_KINDS`
  * @param {File[]} files
- * @returns {{route: string, groups: {format: string, files: File[]}[]}}
+ * @returns {{route: string, file?: File, groups?: {format: string, files: File[]}[]}}
  */
 export function openFileTarget(kind, files) {
+  const [file] = files;
+  if (viewerFormat(file) || /\.shn$/i.test(file.name)) return { route: ROUTES.FILE, file };
   const epub = kind === 'epub';
   return {
     route: `${ROUTES.REVISAR}?area=${epub ? REVIEW_AREAS.EPUB : REVIEW_AREAS.PDF}`,

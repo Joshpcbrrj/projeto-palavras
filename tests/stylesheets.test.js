@@ -38,10 +38,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // regras. A parte 1 do Prompt 4e (3.57.3) troca a sombra de foco por um anel único em `outline`, com o
 // token `--foco`, e reserva na rolagem o espaço da barra do celular e do anel nos diálogos: de 780 para 781 regras.
 // A parte 4 (3.57.7) aumenta a célula do mês e compacta a barra dele até 400 px (screens/calendar.css) e
-// desenha a seta do seletor de idioma (layout/structure.css): 3 regras.
+// desenha a seta do seletor de idioma (layout/structure.css): 3 regras. A parte 1a do Prompt 5 (3.58.0)
+// acrescenta o visualizador de arquivos (screens/file-viewer.css): 33 regras.
 const REFERENCE = Object.freeze({
-  sha256: '4e9eb517e78ac7571b7f6a0da2faa0e09eb37bbed36265193fddf897ae605a68',
-  rules: 784,
+  sha256: 'eaf7aaa0a686922df6b598706c71eedeafddd6d255f05a231edbba199bd133f0',
+  rules: 817,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

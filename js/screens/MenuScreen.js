@@ -8,7 +8,7 @@
 
 import { DEFAULT_UI_LANGUAGE, MANUAL_GUIDES } from '../config.js';
 import { html, render } from '../core/dom.js';
-import { navigate } from '../core/nav.js';
+import { ROUTES, navigate } from '../core/nav.js';
 import { settings } from '../services/settings.js';
 import {
   CONTENT_CARDS,
@@ -30,6 +30,7 @@ import {
   progressButtonHtml,
   savedContentButtonHtml,
 } from '../ui/homeActions.js';
+import { openInViewer } from '../ui/fileViewerLink.js';
 import { bindFileCheckButton, fileCheckButtonHtml } from '../ui/fileCheck.js';
 import { calendarStripClick, calendarStripHtml, onNewDay } from '../ui/reviewCalendar.js';
 
@@ -286,8 +287,10 @@ export class MenuScreen {
     fileInput.addEventListener('change', () => {
       const files = chosen(fileInput);
       if (!files.length) return;
-      const { route, groups } = openFileTarget(this.fileKind, files);
-      navigate(route, { groups });
+      const { route, groups, file } = openFileTarget(this.fileKind, files);
+      if (file) {
+        openInViewer({ file, route: ROUTES.MENU, focus: 'button[data-content-card="ler"]' });
+      } else navigate(route, { groups });
     });
 
     root.querySelector('[data-home-calendar]').addEventListener('click', calendarStripClick);

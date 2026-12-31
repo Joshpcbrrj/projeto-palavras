@@ -27,6 +27,7 @@ import { settings } from '../js/services/settings.js';
 import { createPackage } from '../js/contracts/package.js';
 import { speaker } from '../js/audio/index.js';
 import { setNavigator } from '../js/core/nav.js';
+import { finishReturn, viewerDraft } from '../js/ui/fileViewerLink.js';
 import { toast } from '../js/ui/toast.js';
 
 let root;
@@ -80,24 +81,38 @@ async function startStudy(type, items, adjustments = {}) {
 }
 
 describe('Estudo: abrir arquivo de texto ou legenda', () => {
-  test('lê legendas SRT, textos simples e avisa quando a legenda é inválida', async () => {
-    const error = vi.spyOn(toast, 'erro').mockImplementation(() => {});
+  test('abre no visualizador, com o texto já escrito para a volta', () => {
+    const navigations = [];
+    setNavigator((route, params) => navigations.push({ route, params }));
     screen = new StudyScreen('frases');
     mountScreen(screen, root);
-    const area = $('#textInput');
-    const input = $('#textFile');
+    $('#textInput').value = 'Um texto meu.';
+    chooseFile($('#textFile'), 'aula.srt', 'x');
+    expect(navigations).toEqual([
+      { route: 'arquivo', params: { file: expect.any(File), from: 'frases' } },
+    ]);
+    expect(viewerDraft()).toEqual({ texto: 'Um texto meu.', idioma: screen.config.idioma });
+    finishReturn('', root);
+  });
 
-    chooseFile(input, 'aula.srt', '1\n00:00:01,000 --> 00:00:02,000\nHello there.\n');
-    await vi.waitFor(() => expect(area.value).toBe('Hello there.'));
-    await vi.waitFor(() => expect($('#btnContinue').disabled).toBe(false));
+  test('desistir da escolha fica na tela; em Palavras, a volta é para Palavras', () => {
+    const navigations = [];
+    setNavigator((route, params) => navigations.push({ route, params }));
+    screen = new StudyScreen('palavras');
+    mountScreen(screen, root);
+    $('#textFile').dispatchEvent(new Event('change'));
+    expect(navigations).toEqual([]);
+    chooseFile($('#textFile'), 'aula.txt', 'x');
+    expect(navigations[0].params.from).toBe('palavras');
+    finishReturn('', root);
+  });
 
-    chooseFile(input, 'notas.txt', 'Plain text. Second line.');
-    await vi.waitFor(() => expect(area.value).toBe('Plain text. Second line.'));
-
-    chooseFile(input, 'quebrada.vtt', 'sem tempo nenhum');
-    await vi.waitFor(() => expect(error).toHaveBeenCalledOnce());
-    expect(error.mock.calls[0][0]).toContain('SRT/VTT');
-    expect(area.value).toBe('Plain text. Second line.');
+  test('na volta, o campo tem o texto do rascunho e o idioma dele', () => {
+    screen = new StudyScreen('frases', { draft: { texto: 'Hello there.', idioma: 'fr-FR' } });
+    mountScreen(screen, root);
+    expect($('#textInput').value).toBe('Hello there.');
+    expect($('#btnContinue').disabled).toBe(false);
+    expect(screen.config.idioma).toBe('fr-FR');
   });
 });
 
