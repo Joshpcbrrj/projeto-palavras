@@ -36,7 +36,7 @@ O resultado da execução fica no PR, no CHANGELOG e no diário do `PLANO-EVOLUC
 
 ## Encerramento e conferência após o merge
 
-Fonte normativa desde a Estabilização 13b (antes, nas instruções `CLAUDE.md` = `AGENTS.md`, que guardam o gatilho).
+Fonte normativa desde a Estabilização 13b (antes, nas instruções `CLAUDE.md` = `AGENTS.md`, que guardam o gatilho). A skill `conferir-merge` põe estes passos em ordem, e a `preparar-pr` faz o mesmo com os que vêm antes do PR (Decisão 123). Se divergirem, vale este contrato.
 
 **Ao encerrar qualquer prompt**, informe o próximo passo, o nome do próximo prompt e termine com um bloco de texto contendo o comando exato para copiar na próxima sessão. Confira o caminho e a ordem vigente, inclusive partes e ciclos após o merge. **Quando a sessão abre um PR, o comando do próximo prompt só vem depois do merge:** a IA abre o PR (push só com autorização), o dono do projeto aprova e mescla, a IA confere o merge (a `main` atualizada e a CI) e só então entrega o comando. Antes disso, a resposta termina dizendo só o que falta (autorizar o push, aprovar ou mesclar o PR), sem o comando do próximo prompt. Se a execução estiver incompleta, dê o comando de retomada do ponto pendente. Se a fila terminou, diga isso e ofereça um comando de revisão. Não execute o próximo prompt automaticamente.
 
