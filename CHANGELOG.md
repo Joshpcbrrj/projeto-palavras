@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.60.1] - 2026-12-31
+
+### Corrigido
+
+- Uma legenda (SRT ou VTT) abre no idioma das falas, e não sempre em inglês, em Textos, Frases e Palavras. Com poucas palavras para reconhecer o idioma, continua o padrão.
+
 ## [3.60.0] - 2026-12-31
 
 ### Adicionado

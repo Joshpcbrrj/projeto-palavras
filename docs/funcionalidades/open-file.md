@@ -56,7 +56,7 @@ Abre um PDF, EPUB, TXT, MD, SRT ou VTT escolhido no cartão "Ler", na tela Revis
 
 ## Regras e limites
 
-- Legendas SRT e VTT viram texto simples, na ordem dos trechos. O resultado nunca é HTML.
+- Legendas SRT e VTT viram texto simples, na ordem dos trechos. O resultado nunca é HTML. O idioma é o reconhecido nas falas; com menos de 20 palavras em alfabeto latino, ou sem certeza, fica o inglês, como no TXT.
 - EPUB de outra fonte: o texto segue o `spine`, sem o sumário; o idioma declarado é conferido com o detectado no texto.
 - A área de PDF da tela Revisar aceita também TXT, MD, SRT, VTT, JSON e o `.shn` do Caderno, que vai para "Cadernos abertos" ([Abrir Caderno](notebook-open.md)). O cartão "Ler" não oferece o `.shn`, mas reconhece um escolhido por ele e o abre em "Cadernos abertos".
 - Na leitura, só os arquivos de texto do EPUB são descompactados; uma imagem, quando o capítulo dela aparece.
