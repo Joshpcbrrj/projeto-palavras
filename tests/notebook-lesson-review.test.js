@@ -51,6 +51,7 @@ const { readUploadedNotebook, uploadState } = await import('../js/services/uploa
 const { settings } = await import('../js/services/settings.js');
 const { applyUiLanguage, translate } = await import('../js/services/i18n.js');
 const { toast } = await import('../js/ui/toast.js');
+const { finishBack } = await import('../js/ui/backLink.js');
 const { fullEpubBytes, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 
 const T = LESSON_REVIEW_TEXTS;
@@ -636,4 +637,25 @@ test('a pendência continua protegida ao desmontar Revisar', async () => {
   const unload = new Event('beforeunload', { cancelable: true });
   window.dispatchEvent(unload);
   expect(unload.defaultPrevented).toBe(true);
+});
+
+describe('volta aos Cadernos abertos (Prompt 6)', () => {
+  test('sem concluir, a lista abre e o foco volta ao botão; concluída, o foco não vai a ele', async () => {
+    await openNotebook();
+    finishBack('revisar', root);
+    const review = startReview(1);
+    finishBack(review.route, document.createElement('div'));
+    mountReview();
+    expect(root.querySelector('[data-notebook-lessons]').open).toBe(false);
+    finishBack('revisar', root);
+    expect(root.querySelector('[data-notebook-lessons]').open).toBe(true);
+    expect(document.activeElement).toBe(lessonButton(1));
+
+    const again = startReview(1);
+    finishBack(again.route, document.createElement('div'));
+    studyWithMarks(mountStudy(again), ['entendi']);
+    await finish('lembrei');
+    finishBack('revisar', root);
+    expect(document.activeElement).not.toBe(lessonButton(1));
+  });
 });

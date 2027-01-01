@@ -15,7 +15,8 @@ export const STUDY_OUTPUT_TEXTS = Object.freeze({
   aviso: 'O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.',
   revisao: 'Para os arquivos e o marcador.',
   caderno: 'Guardar no Caderno',
-  levaItens: 'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.',
+  levaItens:
+    'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.',
   levaTexto: 'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.',
   baixar: 'Baixar',
   opcoes: 'Opções dos arquivos',

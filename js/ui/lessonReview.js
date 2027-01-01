@@ -101,9 +101,9 @@ export async function finishLessonReview(review, content, { hoje: today } = {}) 
     toast.erro(error.message);
     return false;
   }
+  // Com a revisão concluída, a volta não é ao botão que a abriu: cada tela mostra o registro.
+  forgetOrigin();
   if (review.returnTo) {
-    // A fila do dia mostra e anuncia o registro na própria tela, e cuida do foco.
-    forgetOrigin();
     navigate(review.returnTo, { concluded: review.lessonTitle });
     return true;
   }

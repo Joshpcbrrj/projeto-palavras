@@ -65,8 +65,9 @@ export function bindExport(screen) {
   };
 
   bindTranslationToggle(r);
+  const section = $('[data-study-outputs]', r);
   const t = STUDY_OUTPUT_TEXTS;
-  const options = bindMoreOptions($('[data-study-outputs]', r), (language) => [
+  const options = bindMoreOptions(section, (language) => [
     {
       rotulo: t.traducao,
       valor: translate($('#includeTranslation', r).checked ? t.sim : t.nao, language),
@@ -116,7 +117,11 @@ export function bindExport(screen) {
     if (requireText()) openMp3Export(exportData());
   });
   // Caderno (P5a e P5c): o texto atual vira uma lição.
-  bindNotebookButtons(r, () => (requireText() ? exportData() : null));
+  bindNotebookButtons(r, () => (requireText() ? exportData() : null), {
+    onSaved: ({ texto }) => {
+      if (screen.texto === texto && r.contains(section)) screen.setPendingChanges(false);
+    },
+  });
   $('#btnKit', r).addEventListener('click', () => {
     if (requireText()) openKit(exportData(), { onGeneratePdf: rememberTranslation });
   });

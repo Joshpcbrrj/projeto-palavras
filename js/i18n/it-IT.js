@@ -725,8 +725,8 @@ export default {
     'Questo segnalibro è stato salvato da un’altra versione dell’app e non può essere aperto.',
   'O Marcador está incompleto ou corrompido.': 'Il segnalibro è incompleto o danneggiato.',
   'Sair sem salvar o progresso?': 'Uscire senza salvare i progressi?',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'I progressi di questa sessione esistono solo in questa pagina. Salva il segnalibro o esporta un PDF o un EPUB prima di uscire, altrimenti andranno persi.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'I progressi di questa sessione esistono solo in questa pagina. Salva il segnalibro, conservali in un quaderno o esporta un PDF o un EPUB prima di uscire, altrimenti andranno persi.',
   'Sair sem salvar': 'Esci senza salvare',
   'Continuar aqui': 'Resta qui',
 
@@ -1945,8 +1945,8 @@ export default {
     'I progressi esistono solo in questa pagina. Conservali in un quaderno o in un file prima di uscire.',
   'Para os arquivos e o marcador.': 'Per i file e il segnalibro.',
   'Guardar no Caderno': 'Conserva in un quaderno',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
-    'Porta tutti gli elementi, con i progressi. Il prossimo ripasso segue la modalità del quaderno.',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Porta tutti gli elementi di questo studio, con i progressi. Il prossimo ripasso segue la modalità del quaderno.',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     'Porta il testo intero, con i progressi. Il prossimo ripasso segue la modalità del quaderno.',
   'Opções dos arquivos': 'Opzioni dei file',

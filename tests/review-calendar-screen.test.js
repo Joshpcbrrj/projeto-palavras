@@ -18,6 +18,7 @@ import {
   dayTitle,
   summaryText,
 } from '../js/study/review-calendar-texts.js';
+import { finishBack } from '../js/ui/backLink.js';
 import {
   clearNotebooks,
   notebookClick,
@@ -572,5 +573,49 @@ describe('textos', () => {
       '12 de dezembro, Sem revisões'
     );
     expect(dayTitle('2026-12-12', '2026-12-30', 'pt-BR')).toBe('sábado, 12 de dezembro');
+  });
+});
+
+describe('volta ao calendário (Prompt 6)', () => {
+  test('um conteúdo depois de "Mostrar mais" volta à vista, com o foco no botão dele', () => {
+    openNotebook('A', Array(8).fill('2026-12-30'));
+    const before = mountCalendar({}, narrow);
+    finishBack(ROUTES.CALENDAR, root);
+    const seventh = () => $('[data-calendar-review="A-7"]');
+    expect(seventh()).toBeNull();
+    $('[data-show-more]').click();
+    seventh().click();
+    before.unmount();
+    finishBack(last().route, document.createElement('div'));
+    mountCalendar({}, narrow);
+    expect(seventh()).toBeNull();
+    finishBack(ROUTES.CALENDAR, root);
+    expect(document.activeElement).toBe(seventh());
+  });
+
+  test('um conteúdo à vista recebe o foco direto; o que saiu de hoje não quebra a volta', () => {
+    const a = openNotebook('A', ['2026-12-30']);
+    const review = () => $('[data-calendar-review]');
+    const leave = () => {
+      const before = mountCalendar({}, narrow);
+      finishBack(ROUTES.CALENDAR, root);
+      review().click();
+      before.unmount();
+      finishBack(last().route, document.createElement('div'));
+    };
+    leave();
+    mountCalendar({}, narrow).unmount();
+    finishBack(ROUTES.CALENDAR, root);
+    expect(document.activeElement).toBe(review());
+
+    leave();
+    recordOpenLessonReview(a.id, 'A-1', {
+      remembered: true,
+      content: a.sessoes[0].conteudo,
+      hoje: TODAY,
+    });
+    mountCalendar({}, narrow);
+    expect(() => finishBack(ROUTES.CALENDAR, root)).not.toThrow();
+    expect(review()).toBeNull();
   });
 });

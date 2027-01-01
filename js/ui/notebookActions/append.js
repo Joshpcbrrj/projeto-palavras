@@ -138,7 +138,10 @@ export async function rebuildUploadedJson(light, today, button) {
  * @param {object} [options.leitores] `readPdf` e `readEpub`, injetáveis para testes
  * @returns {Promise<object|null>} o Caderno com a lição nova, ou null se cancelado
  */
-export function openAppendLesson(material, { hoje: today = () => new Date(), readers = {} } = {}) {
+export function openAppendLesson(
+  material,
+  { hoje: today = () => new Date(), readers = {}, onSaved } = {}
+) {
   const t = CREATE_NOTEBOOK_TEXTS;
   let state = emptyOpenNotebooksState();
   let errors = [];
@@ -261,6 +264,7 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
         const openedName = openedFileName(upload.openEntry);
         showNewVersion(result, {
           hoje: moment,
+          onSaved,
           downloadOptions: { nomeBase: downloadBaseName(result, { openedName }) },
         });
       });

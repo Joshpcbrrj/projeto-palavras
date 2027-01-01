@@ -724,8 +724,8 @@ export default {
     'This bookmark was saved by another version of the app and cannot be opened.',
   'O Marcador está incompleto ou corrompido.': 'The bookmark is incomplete or corrupted.',
   'Sair sem salvar o progresso?': 'Leave without saving your progress?',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'This session’s progress exists only on this page. Save the bookmark or export a PDF or EPUB before leaving, or it will be lost.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'This session’s progress exists only on this page. Save the bookmark, keep it in a notebook or export a PDF or EPUB before leaving, or it will be lost.',
   'Sair sem salvar': 'Leave without saving',
   'Continuar aqui': 'Stay here',
 
@@ -1927,8 +1927,8 @@ export default {
     'Your progress exists only on this page. Keep it in a notebook or a file before you leave.',
   'Para os arquivos e o marcador.': 'For the files and the bookmark.',
   'Guardar no Caderno': 'Keep in a notebook',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
-    'Takes every item, with your progress. The next review follows the notebook’s mode.',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Takes every item in this study, with your progress. The next review follows the notebook’s mode.',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     'Takes the whole text, with your progress. The next review follows the notebook’s mode.',
   'Opções dos arquivos': 'File options',

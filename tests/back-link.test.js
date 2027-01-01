@@ -8,6 +8,7 @@ import {
   NOTEBOOKS_ORIGIN,
   backLinkHtml,
   backOrigin,
+  buttonWith,
   finishBack,
   forgetOrigin,
   openFrom,
@@ -135,5 +136,24 @@ describe('volta das telas de estudo (Prompt 6, parte 3)', () => {
     forgetOrigin();
     finishBack(ROUTES.QUEUE, root);
     expect(document.activeElement).toBe(document.body);
+  });
+
+  test('acha o botão por dados com qualquer caractere e abre a parte recolhida em que ele está', () => {
+    root.innerHTML = `<details><summary>Conteúdos</summary>
+      <button data-lesson="x" data-notebook-id="1">A</button>
+      <button data-lesson="x" data-notebook-id="2">B</button></details>`;
+    const [, second] = root.querySelectorAll('button');
+    second.dataset.lesson = 'x"]\\';
+    const focus = buttonWith({ lesson: 'x"]\\', notebookId: 2 });
+    openFrom(ROUTES.WORDS, { from: NOTEBOOKS_ORIGIN, focus });
+    finishBack(ROUTES.WORDS, root);
+    finishBack(ROUTES.REVISAR, root);
+    expect(root.querySelector('details').open).toBe(true);
+    expect(document.activeElement).toBe(second);
+
+    openFrom(ROUTES.WORDS, { from: NOTEBOOKS_ORIGIN, focus });
+    finishBack(ROUTES.WORDS, root);
+    root.replaceChildren();
+    expect(() => finishBack(ROUTES.REVISAR, root)).not.toThrow();
   });
 });

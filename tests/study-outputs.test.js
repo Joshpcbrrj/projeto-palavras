@@ -95,6 +95,67 @@ describe('fim do estudo de Palavras e Frases', () => {
   });
 });
 
+describe('o aviso depois de guardar num Caderno', () => {
+  const dialog = () => [...document.querySelectorAll('dialog')].at(-1);
+
+  /** Cria o Caderno e baixa um arquivo dele. */
+  async function createAndDownload(format) {
+    $('#btnCreateNotebook').click();
+    dialog().querySelector('[data-create-notebook]').click();
+    const panel = dialog();
+    const button = panel.querySelector(`[data-download="${format}"]`);
+    button.click();
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+  }
+
+  beforeEach(() => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    URL.createObjectURL ??= () => 'blob:teste';
+    URL.revokeObjectURL ??= () => {};
+  });
+  afterEach(() => document.querySelectorAll('dialog').forEach((d) => d.remove()));
+
+  test('em Palavras, sai com o Caderno baixado e continua com ele só criado', async () => {
+    endWords();
+    $('#btnCreateNotebook').click();
+    dialog().querySelector('[data-create-notebook]').click();
+    expect($('#studyChangesNotice').hidden).toBe(false);
+    expect(screen.pendingChanges).toBe(true);
+    await createAndDownload('json');
+    expect($('#studyChangesNotice').hidden).toBe(true);
+    expect(screen.canLeave()).toBe(true);
+  });
+
+  test('em Palavras, um estudo novo começado antes do fim do download continua com o aviso', async () => {
+    endWords();
+    $('#btnCreateNotebook').click();
+    dialog().querySelector('[data-create-notebook]').click();
+    const button = dialog().querySelector('[data-download="json"]');
+    button.click();
+    $('#btnAgain').click();
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(screen.pendingChanges).toBe(true);
+  });
+
+  test('em Textos, só sai se o texto ainda é o que foi guardado', async () => {
+    mount(new TextScreen());
+    const write = (value) => {
+      $('#textContent').value = value;
+      $('#textContent').dispatchEvent(new Event('input'));
+    };
+    write('Good morning.');
+    $('#btnCreateNotebook').click();
+    dialog().querySelector('[data-create-notebook]').click();
+    const button = dialog().querySelector('[data-download="json"]');
+    write('Good evening.');
+    button.click();
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect($('#textChangesNotice').hidden).toBe(false);
+    await createAndDownload('json');
+    expect($('#textChangesNotice').hidden).toBe(true);
+  });
+});
+
 describe('Textos', () => {
   test('praticar vem antes de guardar, e o aviso só aparece com alterações', () => {
     mount(new TextScreen());

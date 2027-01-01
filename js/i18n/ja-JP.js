@@ -198,7 +198,7 @@ export default {
   'Preciso revisar novamente.': 'もう一度復習する必要がある。',
   'A lista abaixo contém apenas os itens marcados para revisão.':
     '以下のリストには復習対象としてマークした項目のみ表示されます。',
-  'Inclua todos os itens': 'すべての項目を含める',
+  'Inclua todos os itens': 'この学習のすべての項目を含める',
   'Inclua apenas os itens para revisar': '復習対象のみを含める',
   'Minhas marcações': 'マークした項目',
   'Não foi possível abrir o arquivo.': 'ファイルを開けませんでした。',
@@ -724,8 +724,8 @@ export default {
     'このしおりは別のバージョンのアプリで保存されたため、開けません。',
   'O Marcador está incompleto ou corrompido.': 'しおりが不完全か、壊れています。',
   'Sair sem salvar o progresso?': '進捗を保存せずに移動しますか？',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'このセッションの進捗はこのページにしかありません。離れる前にしおりを保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'このセッションの進捗はこのページにしかありません。離れる前にしおりかノートに保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
   'Sair sem salvar': '保存せずに移動',
   'Continuar aqui': 'このページに残る',
 
@@ -1931,7 +1931,7 @@ export default {
     '進捗はこのページにしかありません。離れる前に、ノートかファイルに保存してください。',
   'Para os arquivos e o marcador.': 'ファイルとしおりに使われます。',
   'Guardar no Caderno': 'ノートに残す',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
     'すべての項目を進捗と一緒に入れます。次回の復習はノートのモードに従います。',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     '文章全体を進捗と一緒に入れます。次回の復習はノートのモードに従います。',

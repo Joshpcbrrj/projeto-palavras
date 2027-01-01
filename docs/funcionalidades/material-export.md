@@ -18,7 +18,7 @@ Levar o material estudado num arquivo bonito, que a pessoa guarda e reabre no ap
 
 ## Comportamento
 
-- **Cartão "Guardar este estudo"** (Decisão 124d): primeiro "Guardar no Caderno", em destaque, depois "Baixar" e, por último, "Continuar depois", com o [Marcador](bookmark.md). O aviso de que o progresso só existe na página, o título e a próxima revisão ficam no topo.
+- **Cartão "Guardar este estudo"** (Decisão 124d): primeiro "Guardar no Caderno", em destaque, depois "Baixar" e, por último, "Continuar depois", com o [Marcador](bookmark.md). O aviso de que o progresso só existe na página, que some depois de salvar um arquivo ou um Caderno em `.shn`, JSON ou ZIP, o título e a próxima revisão ficam no topo.
 - **Opções dos arquivos:** recolhidas em "Baixar", com os valores atuais à vista. Em Palavras e Frases, os itens que vão no arquivo, as palavras importantes e a tradução no final; em Textos, só a tradução. Elas não mudam o que vai para o Caderno, que leva tudo.
 - **Arquivos:** PDF, EPUB, kit PDF + MP3, kit EPUB + MP3 ou só o MP3 ([MP3](mp3-export.md)).
 - O PDF e o EPUB saem do mesmo pacote (`prepareExportPackage`), com os mesmos dados e metadados. O pacote vai embutido (PDF: propriedades; EPUB: `ap:pacote`), e o app reabre o arquivo com fidelidade total.

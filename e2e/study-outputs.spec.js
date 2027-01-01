@@ -68,6 +68,13 @@ test('a revisão volta aos Cadernos abertos e à Fila do dia, com o foco no bot�
   await expect(page.locator('[data-lesson-review]')).toBeVisible();
   await goBack(page, 'Voltar aos Cadernos abertos', review);
 
+  // Da lista de conteúdos, que volta recolhida: ela abre para o botão receber o foco.
+  await page.locator('[data-notebook-lessons] > summary').click();
+  const listed = page.locator('[data-notebook-lessons] [data-review-lesson]').first();
+  await listed.click();
+  await expect(page.locator('[data-lesson-review]')).toBeVisible();
+  await goBack(page, 'Voltar aos Cadernos abertos', listed);
+
   await page.locator('[data-notebook-calendar-open]').click();
   await page.locator('[data-open-queue]').first().click();
   const queued = page.getByRole('button', { name: 'Revisar · 1. Viagem · Viagem' });

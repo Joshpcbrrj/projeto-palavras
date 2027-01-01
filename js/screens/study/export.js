@@ -150,7 +150,11 @@ export function bindExport(screen, { seen, understood, review }) {
   $('#btnExportMp3', r).addEventListener('click', () => openMp3Export(exportData()));
   // Caderno (P5a e P5c): o material atual inteiro, com o progresso de cada item, como o
   // "Salvar marcador"; a seleção de itens do cartão vale só para o PDF e o EPUB.
-  bindNotebookButtons(r, () => exportData('todos'));
+  bindNotebookButtons(r, () => exportData('todos'), {
+    onSaved: () => {
+      if (screen.sessao === session && r.contains(button)) screen.setPendingChanges(false);
+    },
+  });
   $('#btnSaveProgress', r).addEventListener('click', () => {
     // O progresso leva todos os itens do material e o estado da sessão.
     const s = screen.sessao;

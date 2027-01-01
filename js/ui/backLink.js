@@ -38,10 +38,29 @@ const origins = new Map();
 let lastRoute = ROUTES.MENU;
 
 /**
+ * Acha um botão pelos dados dele. Compara os valores, e não um seletor: o identificador de um conteúdo
+ * vem do arquivo e pode ter qualquer caractere.
+ * @param {Record<string, string>} data os valores esperados em `dataset`
+ * @returns {(root: HTMLElement) => HTMLButtonElement | undefined}
+ */
+export const buttonWith = (data) => (root) =>
+  [...root.querySelectorAll('button')].find((button) =>
+    Object.entries(data).every(([key, value]) => button.dataset[key] === String(value))
+  );
+
+/** Dá o foco a quem abriu a tela, abrindo a parte recolhida em que ele está. */
+function focusOpener(root, focus) {
+  const opener = typeof focus === 'function' ? focus(root) : root.querySelector(focus);
+  const panel = opener?.closest('details:not([open])');
+  if (panel) panel.open = true;
+  opener?.focus();
+}
+
+/**
  * Abre uma dessas telas, guardando de onde a pessoa veio.
  * @param {string} route o endereço dela (`ROUTES`)
- * @param {{from: string, focus: string, params?: object}} options `from`, uma chave de `LABELS`;
- *   `focus`, o seletor de quem recebe o foco na volta
+ * @param {{from: string, focus: string | ((root: HTMLElement) => HTMLElement | undefined), params?: object}} options `from`, uma chave de `LABELS`;
+ *   `focus`, o seletor de quem recebe o foco na volta, ou uma função que o acha (`buttonWith`)
  */
 export function openFrom(route, { from, focus, params }) {
   origins.set(route, { from, focus });
@@ -67,7 +86,7 @@ export function finishBack(route, root) {
   const origin = origins.get(lastRoute);
   if (origin && origin.from.split('?')[0] === route) {
     origins.delete(lastRoute);
-    root.querySelector(origin.focus)?.focus();
+    focusOpener(root, origin.focus);
   } else if (route === ROUTES.LANGUAGES && STUDY.has(lastRoute)) {
     root.querySelector(`a[href="#/${lastRoute}"]`)?.focus();
   }

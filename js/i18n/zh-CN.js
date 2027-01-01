@@ -689,8 +689,8 @@ export default {
     '此书签由其他版本的应用保存，无法打开。',
   'O Marcador está incompleto ou corrompido.': '书签不完整或已损坏。',
   'Sair sem salvar o progresso?': '不保存进度就离开吗？',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    '本次学习的进度只存在于此页面。离开前请保存书签或导出 PDF 或 EPUB，否则进度将会丢失。',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    '本次学习的进度只存在于此页面。离开前请保存书签、存入笔记本或导出 PDF 或 EPUB，否则进度将会丢失。',
   'Sair sem salvar': '不保存，直接离开',
   'Continuar aqui': '留在此页',
 
@@ -1828,8 +1828,8 @@ export default {
     '进度只存在于此页面。离开前，请把它保存到笔记本或文件中。',
   'Para os arquivos e o marcador.': '用于文件和书签。',
   'Guardar no Caderno': '存入笔记本',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
-    '包含所有项目和进度。下次复习按笔记本的模式安排。',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    '包含本次学习的所有项目和进度。下次复习按笔记本的模式安排。',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     '包含整篇文本和进度。下次复习按笔记本的模式安排。',
   'Opções dos arquivos': '文件选项',

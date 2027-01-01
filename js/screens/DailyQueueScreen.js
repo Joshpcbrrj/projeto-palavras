@@ -34,7 +34,7 @@ import { ERROR_SESSION_TEXTS, markedText } from '../study/error-session-texts.js
 import { lessonTypeName } from '../study/notebook-types.js';
 import { isKeepsake } from '../study/review-mode.js';
 import { CALENDAR_TEXTS, dayCountText, overdueDaysText } from '../study/review-calendar-texts.js';
-import { backLinkHtml } from '../ui/backLink.js';
+import { backLinkHtml, buttonWith } from '../ui/backLink.js';
 import { hasNotebookInUse, openNotebookEntries, startOpenReview } from '../ui/openNotebooks.js';
 import { calendarLanguage, calendarNoticesHtml, onNewDay } from '../ui/reviewCalendar.js';
 import { toast } from '../ui/toast.js';
@@ -352,7 +352,7 @@ export class DailyQueueScreen {
     if (queueReview !== undefined) {
       const origin = {
         from: ROUTES.QUEUE,
-        focus: `[data-queue-review="${queueReview}"]`,
+        focus: buttonWith({ queueReview, notebookId }),
         returnTo: ROUTES.QUEUE,
       };
       if (startOpenReview(notebookId, queueReview, origin)) return;

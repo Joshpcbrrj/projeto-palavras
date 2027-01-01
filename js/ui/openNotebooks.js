@@ -30,7 +30,7 @@ import {
 import { dueNotebook } from '../study/review-calendar.js';
 import { NOTEBOOK_ACTIONS } from '../study/home-actions.js';
 import { addContentToOpen } from '../study/content-editor.js';
-import { NOTEBOOKS_ORIGIN, openFrom } from './backLink.js';
+import { NOTEBOOKS_ORIGIN, buttonWith, openFrom } from './backLink.js';
 import { goToLesson } from './notebookActions.js';
 import { toast } from './toast.js';
 import { FULL_OPENED_NOTICE, cardHtml, updateCardLanguage } from './openNotebooks/card.js';
@@ -295,7 +295,7 @@ export function notebookClick(button, onChange) {
     const { notebook: index, reviewLesson: lessonId } = button.dataset;
     startLessonReview(Number(index), lessonId, {
       from: NOTEBOOKS_ORIGIN,
-      focus: `[data-review-lesson="${lessonId}"][data-notebook="${index}"]`,
+      focus: buttonWith({ reviewLesson: lessonId, notebook: index }),
     });
     return true;
   }

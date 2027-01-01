@@ -732,8 +732,8 @@ export default {
     'Ce marque-page a été enregistré par une autre version de l’app et ne peut pas être ouvert.',
   'O Marcador está incompleto ou corrompido.': 'Le marque-page est incomplet ou corrompu.',
   'Sair sem salvar o progresso?': 'Quitter sans enregistrer la progression ?',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'La progression de cette séance n’existe que sur cette page. Enregistrez le marque-page ou exportez un PDF ou un EPUB avant de partir, sinon elle sera perdue.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'La progression de cette séance n’existe que sur cette page. Enregistrez le marque-page, gardez-la dans un cahier ou exportez un PDF ou un EPUB avant de partir, sinon elle sera perdue.',
   'Sair sem salvar': 'Quitter sans enregistrer',
   'Continuar aqui': 'Rester ici',
 
@@ -1957,8 +1957,8 @@ export default {
     'La progression n’existe que sur cette page. Gardez-la dans un cahier ou dans un fichier avant de quitter.',
   'Para os arquivos e o marcador.': 'Pour les fichiers et le marque-page.',
   'Guardar no Caderno': 'Garder dans un cahier',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
-    'Emporte tous les éléments, avec la progression. La prochaine révision suit le mode du cahier.',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Emporte tous les éléments de cette étude, avec la progression. La prochaine révision suit le mode du cahier.',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     'Emporte le texte entier, avec la progression. La prochaine révision suit le mode du cahier.',
   'Opções dos arquivos': 'Options des fichiers',

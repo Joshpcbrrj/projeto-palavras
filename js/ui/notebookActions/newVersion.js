@@ -8,7 +8,7 @@ import { notebookForDownload } from '../../services/notebook-files.js';
 import { translate } from '../../services/i18n.js';
 import { pendingBrokenCopyNotice } from '../../study/notebook.js';
 import { newVersionState } from '../../study/notebook-material.js';
-import { downloadFromPanel, notebookDownloadHtml } from '../notebookDownload.js';
+import { downloadFromPanel, keepsNotebook, notebookDownloadHtml } from '../notebookDownload.js';
 import { openDialog } from '../dialog.js';
 import { CREATE_NOTEBOOK_TEXTS, baseName, currentLanguage } from './common.js';
 import { goToLesson, lessonListHtml } from './lessonList.js';
@@ -41,13 +41,13 @@ function repeatedSummaryHtml(summary) {
  * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
  * editada (Prompt 13).
  * @param {object} notebook Caderno novo (criado, com a lição nova ou com a lição editada)
- * @param {{hoje?: Date, evento?: string, downloadOptions?: object}} [options]
+ * @param {{hoje?: Date, evento?: string, downloadOptions?: object, onSaved?: () => void}} [options]
  *   `downloadOptions` vai para `downloadFromPanel` (carregadores e `baixar`, injetáveis para
- *   testes)
+ *   testes); `onSaved` é chamada depois de baixar um arquivo que guarda o Caderno
  */
 export function showNewVersion(
   notebook,
-  { hoje: today = new Date(), evento: event, downloadOptions = {} } = {}
+  { hoje: today = new Date(), evento: event, downloadOptions = {}, onSaved } = {}
 ) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const state = newVersionState(notebook, { hoje: today, ...(event ? { evento: event } : {}) });
@@ -98,6 +98,8 @@ export function showNewVersion(
           idiomaInterface: currentLanguage(),
           evento: state.evento,
           ...downloadOptions,
+        }).then((saved) => {
+          if (saved && keepsNotebook(button)) onSaved?.();
         });
       });
     },

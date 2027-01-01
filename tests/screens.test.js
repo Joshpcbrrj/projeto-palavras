@@ -22,9 +22,9 @@ vi.mock('../js/ui/notebookActions.js', async (importOriginal) => {
   const original = await importOriginal();
   return {
     ...original,
-    bindNotebookButtons: (root, get) => {
+    bindNotebookButtons: (root, get, options) => {
       mocks.notebookMaterial = get;
-      return original.bindNotebookButtons(root, get);
+      return original.bindNotebookButtons(root, get, options);
     },
   };
 });

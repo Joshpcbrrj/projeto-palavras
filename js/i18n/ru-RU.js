@@ -723,8 +723,8 @@ export default {
     'Эта закладка сохранена другой версией приложения и не может быть открыта.',
   'O Marcador está incompleto ou corrompido.': 'Закладка неполная или повреждена.',
   'Sair sem salvar o progresso?': 'Уйти, не сохранив прогресс?',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'Прогресс этой сессии есть только на этой странице. Сохраните закладку или экспортируйте PDF или EPUB перед уходом, иначе он будет потерян.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'Прогресс этой сессии есть только на этой странице. Сохраните закладку, добавьте его в тетрадь или экспортируйте PDF или EPUB перед уходом, иначе он будет потерян.',
   'Sair sem salvar': 'Уйти без сохранения',
   'Continuar aqui': 'Остаться здесь',
 
@@ -1930,8 +1930,8 @@ export default {
     'Прогресс есть только на этой странице. Сохраните его в тетради или в файле, прежде чем уйти.',
   'Para os arquivos e o marcador.': 'Для файлов и закладки.',
   'Guardar no Caderno': 'Сохранить в тетради',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
-    'Переносит все элементы вместе с прогрессом. Следующее повторение — по режиму тетради.',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Переносит все элементы этого занятия вместе с прогрессом. Следующее повторение — по режиму тетради.',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     'Переносит весь текст вместе с прогрессом. Следующее повторение — по режиму тетради.',
   'Opções dos arquivos': 'Параметры файлов',

@@ -16,6 +16,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Corrigido
 
+- O aviso de progresso não guardado sai depois de baixar um Caderno criado ou incrementado com o estudo. Antes, só os outros arquivos o tiravam.
 - No celular estreito, a palavra da lista do resultado não fica mais espremida em uma letra por linha.
 
 ## [3.63.1] - 2027-01-01

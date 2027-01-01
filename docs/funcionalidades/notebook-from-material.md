@@ -18,7 +18,7 @@ Guardar num Caderno o material que a pessoa está estudando, com o progresso.
 
 ## Comportamento
 
-- **Criar:** o material aberto para estudo, inteiro e com o progresso, vira o primeiro conteúdo de um Caderno novo.
+- **Criar:** o material aberto para estudo, com todos os itens do estudo e o progresso, vira o primeiro conteúdo de um Caderno novo.
 - **Converter:** um PDF ou EPUB de material avulso no formato atual (pacote v3) vira o primeiro conteúdo de um Caderno novo, com o progresso preservado.
 - **Incrementar:** a pessoa envia o `.shn`, o JSON, o PDF ou o EPUB de um Caderno, e o material entra como conteúdo novo no fim. O app baixa a versão nova; o arquivo enviado não muda.
 - **Diálogo de criar e converter:** na mesma ordem do [Criar Caderno](notebook-create.md) da tela inicial, com "Mais opções" (Decisão 124c).

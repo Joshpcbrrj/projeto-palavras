@@ -729,8 +729,8 @@ export default {
     'Este marcapáginas se guardó con otra versión de la app y no se puede abrir.',
   'O Marcador está incompleto ou corrompido.': 'El marcapáginas está incompleto o dañado.',
   'Sair sem salvar o progresso?': '¿Salir sin guardar el progreso?',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'El progreso de esta sesión solo existe en esta página. Guarda el marcapáginas o exporta un PDF o EPUB antes de salir, o se perderá.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'El progreso de esta sesión solo existe en esta página. Guarda el marcapáginas, llévalo a un cuaderno o exporta un PDF o EPUB antes de salir, o se perderá.',
   'Sair sem salvar': 'Salir sin guardar',
   'Continuar aqui': 'Seguir aquí',
 
@@ -1946,8 +1946,8 @@ export default {
     'El progreso existe solo en esta página. Guárdalo en un cuaderno o en un archivo antes de salir.',
   'Para os arquivos e o marcador.': 'Para los archivos y el marcapáginas.',
   'Guardar no Caderno': 'Guardar en un cuaderno',
-  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
-    'Lleva todos los elementos, con el progreso. El próximo repaso sigue el modo del cuaderno.',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Lleva todos los elementos de este estudio, con el progreso. El próximo repaso sigue el modo del cuaderno.',
   'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
     'Lleva el texto completo, con el progreso. El próximo repaso sigue el modo del cuaderno.',
   'Opções dos arquivos': 'Opciones de los archivos',
