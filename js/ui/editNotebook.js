@@ -1,6 +1,6 @@
 /**
  * Diálogo "Editar Caderno" (etapa E12, Decisão 73), aberto pelo card "Cadernos abertos" da tela
- * Revisar e pelo Gerenciar Caderno (PDF e EPUB), no lugar do "Renomear" da E10: título, criador
+ * Revisar e pelo Gerenciar Caderno, no lugar do "Renomear" da E10: título, criador
  * e tipo do Caderno. Trocar para um tipo que não aceita lições do Caderno é aceito, e as lições
  * ficam (com a marca " · Misto"); o diálogo avisa quantas. Com o tipo anterior do "Tornar
  * Misto" (só na visita), o botão "Desfazer" volta a ele.

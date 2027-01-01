@@ -1,5 +1,5 @@
 /**
- * Tela "Gerenciar Caderno (EPUB)" (Prompt 26, fase P8c): envio validado, visualizador com os
+ * Gerenciar Caderno com a vista do EPUB (Prompt 26, fase P8c): envio validado, visualizador com os
  * capítulos do EPUB gerado pelo app (navegação por capítulo e pelo sumário, sem execução de
  * nada do arquivo), seções iguais às páginas do PDF, as mesmas ações do PDF, "Desfazer", aviso
  * ao sair, download com a versão somada uma vez, ida e volta e paridade com o PDF.
@@ -30,12 +30,10 @@ vi.mock('../js/ui/notebookActions.js', async (importOriginal) => ({
 }));
 
 const { TYPES } = await import('../js/config.js');
-const {
-  ManageEpubScreen,
-  MANAGE_EPUB_TEXTS: T,
-  buildEpubPreview,
-} = await import('../js/screens/ManageEpubScreen.js');
-const { ManagePdfScreen } = await import('../js/screens/ManagePdfScreen.js');
+const { MANAGE_VIEWS, ManageNotebookScreen } =
+  await import('../js/screens/ManageNotebookScreen.js');
+const { MANAGE_EPUB_TEXTS: T, buildEpubPreview } =
+  await import('../js/screens/manage/epub-view.js');
 const { generateNotebookEpubFile } = await import('../js/epub/notebook.js');
 const { generateNotebookPdf } = await import('../js/pdf/notebook.js');
 const { parseEpub } = await import('../js/epub/importer.js');
@@ -105,8 +103,8 @@ function mount(deps = {}) {
   root = document.getElementById('app');
   downloads = [];
   build = vi.fn(preview);
-  screen = new ManageEpubScreen(
-    {},
+  screen = new ManageNotebookScreen(
+    { view: MANAGE_VIEWS.EPUB },
     {
       readEpub,
       buildEpubPreview: build,
@@ -175,7 +173,7 @@ describe('envio do Caderno', () => {
     mount();
     expect($('#manageWorkspace').children).toHaveLength(0);
     expect(text('#manageUpload')).toBe(T.semArquivo);
-    expect($('#manageFiles').accept).toBe(acceptFor('epub', 'shn', 'json'));
+    expect($('#manageFiles').accept).toBe(acceptFor('shn', 'json', 'pdf', 'epub'));
     expect(text('h2, h1')).toContain(T.titulo);
 
     await upload(new File(['{ quebrado'], 'ruim.json', { type: 'application/json' }));
@@ -186,17 +184,6 @@ describe('envio do Caderno', () => {
     expect(mocks.toast.erro).toHaveBeenCalledTimes(2);
   });
 
-  test('o PDF é recusado com o pedido do EPUB ou do JSON', async () => {
-    mount();
-    await upload(new File(['x'], 'caderno.pdf', { type: 'application/pdf' }));
-    await upload(new File(['x'], 'outro.bin', { type: 'application/pdf' }));
-    const message =
-      '"caderno.pdf" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.';
-    expect(mocks.toast.erro).toHaveBeenCalledWith(message);
-    expect(mocks.toast.erro).toHaveBeenCalledWith(message.replace('caderno.pdf', 'outro.bin'));
-    expect($('#manageWorkspace').children).toHaveLength(0);
-  });
-
   test('o EPUB leve sozinho pede o JSON; o JSON enviado depois abre a sessão', async () => {
     const notebook = makeNotebook();
     mount();
@@ -205,7 +192,7 @@ describe('envio do Caderno', () => {
     expect($('#manageWorkspace').children).toHaveLength(0);
     await upload(jsonFile(notebook));
     await previewReady();
-    expect(text('[data-manage-notebook]')).toContain('Caderno grande');
+    expect(text('#manageTitle')).toContain('Caderno grande');
   });
 
   test('o EPUB completo sem o JSON abre com o aviso da Decisão 11', async () => {
@@ -256,7 +243,7 @@ describe('visualizador', () => {
     expect($('#manageEpubPage').innerHTML).not.toMatch(/<script|<iframe|onclick|onerror|href=/);
   });
 
-  test('navegação pelo sumário e pelo "Ver no EPUB" de cada lição', async () => {
+  test('navegação pelo sumário e pelo "Ver na prévia" de cada lição', async () => {
     mount();
     const notebook = await openNotebook();
     change($('#manageChapter'), 'nav.xhtml');
@@ -265,12 +252,12 @@ describe('visualizador', () => {
     expect(text('[data-page-info]')).toBe('Conteúdo 2 · seção 1');
     action('goto', notebook.sessoes[0].id).click();
     expect(chapterFile()).toBe('sessao-1.xhtml');
-    expect($('[data-action="goto"]').textContent.trim()).toBe(T.verNoPdf);
+    expect($('[data-action="goto"]').textContent.trim()).toBe(T.verNaPrevia);
     // Sem a lição na prévia, o aviso.
-    screen.gotoLesson('outra');
+    screen.view.gotoLesson('outra');
     expect(mocks.toast.aviso).toHaveBeenCalledWith(T.desatualizada);
     // Capítulo que não existe não muda nada.
-    screen.showChapter('nada.xhtml');
+    screen.view.showChapter('nada.xhtml');
     expect(chapterFile()).toBe('sessao-1.xhtml');
   });
 
@@ -345,14 +332,14 @@ describe('visualizador', () => {
 
   test('a seleção de texto do capítulo é lida pela tela', async () => {
     mount();
-    expect(screen.selectedText()).toBe('');
+    expect(screen.view.selectedText()).toBe('');
     const notebook = await openNotebook();
     action('goto', notebook.sessoes[1].id).click();
     const range = document.createRange();
     range.selectNodeContents($('#manageEpubPage [data-item="1"] .item'));
     document.getSelection().removeAllRanges();
     document.getSelection().addRange(range);
-    expect(screen.selectedText()).toBe('Bye now.');
+    expect(screen.view.selectedText()).toBe('Bye now.');
     document.getSelection().removeAllRanges();
   });
 
@@ -409,7 +396,7 @@ describe('visualizador', () => {
     release();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect($('#manageChapter')).toBeNull();
-    expect(screen.viewer).toBeNull();
+    expect(screen.view.viewer).toBeNull();
   });
 });
 
@@ -470,13 +457,13 @@ describe('ações', () => {
     await screen.updatePreview();
     action('goto', notebook.sessoes[0].id).click();
     change(boxes()[0], true);
-    screen.showSection(1);
-    screen.showChapter('sessao-1.xhtml', 1);
+    screen.view.showSection(1);
+    screen.view.showChapter('sessao-1.xhtml', 1);
     expect(screen.selected.size).toBe(1);
-    screen.showSection(2);
+    screen.view.showSection(2);
     expect(screen.selected.size).toBe(0);
     change(boxes()[0], true);
-    screen.showChapter('sessao-2.xhtml');
+    screen.view.showChapter('sessao-2.xhtml');
     expect(screen.selected.size).toBe(0);
     $('[data-level="forte"]').click();
     expect(mocks.toast.aviso).toHaveBeenCalledTimes(2);
@@ -625,7 +612,7 @@ describe('paridade com o Gerenciar Caderno (PDF)', () => {
     document.body.innerHTML = '<main id="app"></main>';
     root = document.getElementById('app');
     downloads = [];
-    screen = new ManagePdfScreen(
+    screen = new ManageNotebookScreen(
       {},
       {
         readPdf: readFile,

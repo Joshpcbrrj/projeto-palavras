@@ -20,6 +20,7 @@ const { clearNotebooks, openCreatedNotebook, openNotebookEntries, runNotebookAct
   await import('../js/ui/openNotebooks.js');
 const { createWrittenNotebook } = await import('../js/study/written-lesson.js');
 const { setNavigator } = await import('../js/core/nav.js');
+const { backLinkHtml } = await import('../js/ui/backLink.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
 
@@ -300,6 +301,24 @@ test('Gerenciar mantém a identidade, as pendências e a versão baixada na visi
     pendingDownload: true,
     caderno: { titulo: 'Mais novas' },
   });
+});
+
+test('a volta do Gerenciar leva ao card ou à tela inicial, de onde a pessoa veio', async () => {
+  openCreatedNotebook(music());
+  const manage = async () => {
+    const done = runNotebookAction('edit', 0);
+    dialog().querySelector('[data-manage-notebook]').click();
+    await done;
+    const host = document.createElement('div');
+    host.innerHTML = String(backLinkHtml('gerenciar-pdf', 'pt-BR'));
+    return host.querySelector('a').getAttribute('href');
+  };
+  expect(await manage()).toBe('#/');
+  const button = document.createElement('button');
+  button.dataset.editNotebook = '0';
+  document.body.append(button);
+  expect(await manage()).toBe('#/revisar?area=cadernos');
+  button.remove();
 });
 
 test('título inválido impede a passagem ao Gerenciar', async () => {

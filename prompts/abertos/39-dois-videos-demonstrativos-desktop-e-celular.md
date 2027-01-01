@@ -18,7 +18,7 @@ Tarefa: produzir dois vídeos com o título "Learn languages your way" na imagem
 ## 1. Roteiro
 Criar `demo/storyboard-desktop.toml` e `demo/storyboard-mobile.toml` a partir de `demo/storyboard.toml`.
 - Vídeo desktop: apresentação, tela inicial, modo Texto com destaque, modo Frases, modo Palavras, exportação PDF e EPUB (incluindo o kit EPUB + MP3), reabertura de um EPUB na tela Revisar, progresso JSON e, por último, o Caderno: criar, incrementar enviando o EPUB do Caderno, revisar uma lição pelos modos de estudo ("Concluir revisão" e "Lembrei"), gerenciar o Caderno em PDF (ver as páginas, apagar uma página, mudar a ordem e marcar itens como "Entendi" ou "Revisar") e baixar o novo JSON, PDF e EPUB.
-- Vídeo celular: os mesmos fluxos principais adaptados à tela pequena, incluindo a exportação EPUB e o Caderno no final, com o Gerenciar Caderno (EPUB). Se possível, mostrar o EPUB baixado aberto num leitor do celular.
+- Vídeo celular: os mesmos fluxos principais adaptados à tela pequena, incluindo a exportação EPUB e o Caderno no final, com o Gerenciar Caderno visto como EPUB. Se possível, mostrar o EPUB baixado aberto num leitor do celular.
 - Ambos começam com o título "Learn languages your way" e terminam com a frase "Your content. Your pace. Your study materials."
 - Se o Reshoot não suportar captura de celular, gravar no aparelho real ou no emulador e registrar a ferramenta usada.
 - Legendas em inglês, português e espanhol (Decisão 7), sincronizadas com o mesmo vídeo.

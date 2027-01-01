@@ -342,7 +342,7 @@ Num conteúdo de Palavras ou Frases, o pacote guarda listas paralelas a `itens`,
 
 ## Gerenciar Caderno (Prompt 24 (feito), fase P8a)
 
-As operações do Gerenciar ficam em `js/study/notebook-manage.js`, sem tela; as telas são as dos Prompts 25 (feito) (PDF, `#/gerenciar-pdf`) e 26 (EPUB, `#/gerenciar-epub`), que fazem as mesmas ações e geram o mesmo JSON. Cada operação recebe um Caderno e devolve um Caderno novo, validado, sem mudar o original. Nenhuma mexe em `versaoConteudo`, `dataAtualizacao` ou `diasEstudo`: o Gerenciar não conta como dia de estudo (Decisão 9), e a versão nova sai uma vez por download, com `newNotebookVersion`. As operações mantêm os campos opcionais (`copiaQuebradaEm`, `avisosCopiaQuebrada`, `recuperadoEm`, `revisao` e `estudar`) e não trocam o idioma do Caderno nem a variante dos conteúdos (Decisão 22).
+As operações do Gerenciar ficam em `js/study/notebook-manage.js`, sem tela; a tela é uma só, com as vistas do PDF (`#/gerenciar-pdf`) e do EPUB (`#/gerenciar-epub`), que fazem as mesmas ações e geram o mesmo JSON. Cada operação recebe um Caderno e devolve um Caderno novo, validado, sem mudar o original. Nenhuma mexe em `versaoConteudo`, `dataAtualizacao` ou `diasEstudo`: o Gerenciar não conta como dia de estudo (Decisão 9), e a versão nova sai uma vez por download, com `newNotebookVersion`. As operações mantêm os campos opcionais (`copiaQuebradaEm`, `avisosCopiaQuebrada`, `recuperadoEm`, `revisao` e `estudar`) e não trocam o idioma do Caderno nem a variante dos conteúdos (Decisão 22).
 
 | Operação                                      | O que faz                                                                                                                                               |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -383,7 +383,7 @@ O status do caderno, a situação das revisões, o sumário e as palavras repeti
 
 ### Seções no EPUB (Prompt 26, feito)
 
-O EPUB não tem página fixa. No Gerenciar Caderno (EPUB), cada página do mapa vira uma seção numerada dentro do capítulo do conteúdo ("Seção 1", "Seção 2"…), com os mesmos itens; "Apagar seção" chama o mesmo `removePage`, com o mesmo mapa. A marca "Seção N" entra antes do primeiro item da seção que ainda não apareceu numa seção anterior (`sectionStarts`, em `js/study/manage-session.js`); uma seção sem item novo (tradução, favoritos ou o resto de um parágrafo longo) fica sem marca no texto, mas tem o botão dela, e `locateSection` dá os itens de cada uma. As seções existem só no visualizador: o EPUB baixado não muda, sem marcas nem seções (ver [`FORMATO-EPUB.md`](FORMATO-EPUB.md)).
+O EPUB não tem página fixa. Na vista do EPUB do Gerenciar Caderno, cada página do mapa vira uma seção numerada dentro do capítulo do conteúdo ("Seção 1", "Seção 2"…), com os mesmos itens; "Apagar seção" chama o mesmo `removePage`, com o mesmo mapa. A marca "Seção N" entra antes do primeiro item da seção que ainda não apareceu numa seção anterior (`sectionStarts`, em `js/study/manage-session.js`); uma seção sem item novo (tradução, favoritos ou o resto de um parágrafo longo) fica sem marca no texto, mas tem o botão dela, e `locateSection` dá os itens de cada uma. As seções existem só no visualizador: o EPUB baixado não muda, sem marcas nem seções (ver [`FORMATO-EPUB.md`](FORMATO-EPUB.md)).
 
 ## Reabrir
 

@@ -1,24 +1,68 @@
-/* Gerenciar Caderno (PDF e EPUB).
+/* Gerenciar Caderno, com as vistas do PDF e do EPUB.
    CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
 
-/* Gerenciar Caderno (PDF), Prompt 25: o visualizador e, ao lado, as lições, as alterações e
-   o download. No celular, uma coluna. A página fica sempre branca, como no papel. */
+/* Os conteúdos e os dados do Caderno e, ao lado, a prévia. No celular, uma coluna, com os
+   conteúdos antes da prévia. A página fica sempre branca, como no papel. */
 .manage {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 1rem;
   align-items: start;
+  margin: 1rem 0;
 }
 
 @media (max-width: 900px) {
   .manage {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  /* O visualizador PDF compensa o crescimento da prévia em coluna única. */
-  .manage--anchored {
-    overflow-anchor: none;
-  }
+#managePending:not(:empty) {
+  margin-bottom: 0.5rem;
+}
+
+#manageDownload .btn--small {
+  min-height: 2.75rem;
+}
+
+#manageTitle:focus,
+#managePagePanel:focus {
+  outline: none;
+}
+
+.manage__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.manage__view {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.35rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manage__view:has(input:checked) {
+  border-color: var(--primaria);
+}
+
+.manage__open > summary {
+  color: var(--primaria-texto);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manage__open > .file-area {
+  margin-top: 0.5rem;
 }
 
 .manage__side {
@@ -132,7 +176,7 @@
   padding-left: 1.25rem;
 }
 
-/* Gerenciar Caderno (EPUB), Prompt 26: o capítulo desenhado na página, branco como o papel nos
+/* Vista EPUB (Prompt 26): o capítulo desenhado na página, branco como o papel nos
    dois temas, com o estilo do próprio EPUB restrito a `.epub-page`. */
 .manage__page--epub {
   max-height: 75vh;
@@ -147,6 +191,14 @@
   font-family: serif;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* O EPUB também usa a classe `material`: sem o cartão do app, que é escuro no tema escuro. */
+.epub-page .material {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
 }
 
 .epub-page a[data-chapter] {

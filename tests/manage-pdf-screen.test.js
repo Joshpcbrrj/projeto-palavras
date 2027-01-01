@@ -1,5 +1,5 @@
 /**
- * Tela "Gerenciar Caderno (PDF)" (Prompt 25, fase P8b): envio validado, visualizador com o
+ * Gerenciar Caderno com a vista do PDF (Prompt 25, fase P8b): envio validado, visualizador com o
  * PDF gerado pelo app, ações por lição, página e item, "Desfazer", alterações pendentes,
  * prévia sob demanda, aviso ao sair e download com a versão somada uma vez.
  *
@@ -30,7 +30,8 @@ vi.mock('../js/ui/notebookActions.js', async (importOriginal) => ({
 }));
 
 const { TYPES } = await import('../js/config.js');
-const { ManagePdfScreen, MANAGE_PDF_TEXTS: T } = await import('../js/screens/ManagePdfScreen.js');
+const { ManageNotebookScreen } = await import('../js/screens/ManageNotebookScreen.js');
+const { MANAGE_PDF_TEXTS: T } = await import('../js/screens/manage/pdf-view.js');
 const { generateNotebookPdf } = await import('../js/pdf/notebook.js');
 const { parsePdf, readFile, notebookEntry } = await import('../js/pdf/importer.js');
 const { createNotebookFromMaterial, appendLessonFromMaterial } =
@@ -121,7 +122,7 @@ function mount(deps = {}, params = {}) {
   generate = vi.fn((notebook, options) =>
     generateNotebookPdf(notebook, { ...options, rasterize: null, loadJsPdf: async () => jsPDF })
   );
-  screen = new ManagePdfScreen(params, {
+  screen = new ManageNotebookScreen(params, {
     readPdf,
     generatePdf: generate,
     loadPdfJs: async () => viewerLib(rendered),
@@ -187,7 +188,7 @@ describe('envio do Caderno', () => {
     mount();
     expect($('#manageWorkspace').children).toHaveLength(0);
     expect(text('#manageUpload')).toBe(T.semArquivo);
-    expect($('#manageFiles').accept).toBe(acceptFor('pdf', 'shn', 'json'));
+    expect($('#manageFiles').accept).toBe(acceptFor('shn', 'json', 'pdf', 'epub'));
 
     await upload(new File(['{ quebrado'], 'ruim.json', { type: 'application/json' }));
     expect($('#manageWorkspace').children).toHaveLength(0);
@@ -200,17 +201,6 @@ describe('envio do Caderno', () => {
     await upload(new File(['texto solto'], 'nota.txt', { type: 'text/plain' }));
     expect($('#manageInfo').innerHTML).toBe(before);
     expect(changes()).toEqual([]);
-  });
-
-  test('o EPUB é recusado com o pedido do PDF ou do JSON', async () => {
-    mount();
-    await upload(new File(['x'], 'caderno.epub', { type: 'application/epub+zip' }));
-    const message =
-      '"caderno.epub" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.';
-    expect(mocks.toast.erro).toHaveBeenCalledWith(message);
-    expect(text('#manageUpload')).toContain(message);
-    expect($('#manageWorkspace').children).toHaveLength(0);
-    await upload();
   });
 
   test('o Caderno leve sozinho pede o JSON; o JSON enviado depois abre a sessão', async () => {
@@ -226,7 +216,7 @@ describe('envio do Caderno', () => {
 
     await upload(jsonFile(notebook));
     await previewReady();
-    expect(text('[data-manage-notebook]')).toContain('Caderno grande');
+    expect(text('#manageTitle')).toContain('Caderno grande');
     expect($('[data-waiting-json]')).toBeNull();
   });
 
@@ -243,7 +233,22 @@ describe('envio do Caderno', () => {
     click('[data-rebuild-json]');
     await previewReady();
     expect(mocks.rebuild.mock.calls[1][1]).toBe(TODAY);
-    expect(document.activeElement).toBe($('[data-action="edit-notebook"]'));
+    expect(document.activeElement).toBe($('#manageTitle'));
+  });
+
+  test('"Refazer" e depois desistir de trocar de Caderno leva o foco à área de arquivos', async () => {
+    const notebook = makeNotebook();
+    mount({ previewDelay: 60_000 });
+    const current = await openNotebook();
+    change($(`[data-study="${current.sessoes[0].id}"]`), false);
+    await upload(await pdfFile(notebook, 'leve'));
+    mocks.rebuild.mockResolvedValueOnce(notebookEntry(notebook, 'caderno.json'));
+    mocks.confirmDialog.mockResolvedValueOnce(false);
+    $('[data-rebuild-json]').focus();
+    click('[data-rebuild-json]');
+    await vi.waitFor(() => expect($('[data-rebuild-json]')).toBeNull());
+    expect(document.activeElement).toBe($('#manageFileArea'));
+    expect(changes()).toHaveLength(1);
   });
 
   test('o Caderno completo sem o JSON abre com o aviso da Decisão 11', async () => {
@@ -321,11 +326,11 @@ describe('envio do Caderno', () => {
     expect(mocks.confirmDialog).toHaveBeenCalledWith(
       expect.objectContaining({ titulo: T.trocarTitulo, perigo: true })
     );
-    expect(text('[data-manage-notebook]')).toContain('Caderno grande');
+    expect(text('#manageTitle')).toContain('Caderno grande');
 
     await upload(jsonFile(other));
     await previewReady();
-    expect(text('[data-manage-notebook]')).toContain('Outro Caderno');
+    expect(text('#manageTitle')).toContain('Outro Caderno');
     expect(changes()).toEqual([]);
   });
 });
@@ -354,7 +359,7 @@ describe('visualizador', () => {
     change($('#managePageNumber'), 'abc');
     await vi.waitFor(() => expect(Number($('#managePageNumber').value)).toBe(1));
 
-    // "Ver no PDF" leva à primeira página da lição.
+    // "Ver na prévia" leva à primeira página da lição.
     action('goto', notebook.sessoes[1].id).click();
     await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 2 · página 1'));
     expect($$('[data-item]').map((box) => box.closest('label').textContent.trim())).toEqual([
@@ -405,7 +410,7 @@ describe('visualizador', () => {
 
     action('down', notebook.sessoes[0].id).click();
     expect(changes()).toEqual(['Conteúdo 1 movido para a posição 2']);
-    // Sem prévia, "Ver no PDF" avisa.
+    // Sem prévia, "Ver na prévia" avisa.
     action('goto', notebook.sessoes[0].id).click();
     expect(mocks.toast.aviso).toHaveBeenCalledWith(T.desatualizada);
 
@@ -417,7 +422,7 @@ describe('visualizador', () => {
   test('erro ao desenhar uma página é avisado', async () => {
     mount();
     await openNotebook();
-    screen.viewer.show = vi.fn().mockRejectedValue(new Error('canvas'));
+    screen.view.viewer.show = vi.fn().mockRejectedValue(new Error('canvas'));
     click('[data-action="next"]');
     await vi.waitFor(() => expect(mocks.toast.erro).toHaveBeenCalledWith(T.falhou));
   });
@@ -898,7 +903,8 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     };
     mount({}, { entry, fullWithoutJson: false, onSaved });
     expect(screen.notebook).toBe(book);
-    expect(text('#manageInfo')).toContain('Caderno já aberto');
+    expect(text('#manageTitle')).toBe('Caderno grande');
+    expect($('#manageOpen').open).toBe(false);
     expect(text('#manageUpload')).toBe('');
     expect($('[data-pending]').dataset.pending).toBe('sim');
     expect(onSaved).not.toHaveBeenCalled();
@@ -948,7 +954,7 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     // A alteração entra depois que o diálogo fecha (o WebKit recusa o foco no que foi
     // redesenhado com o modal aberto).
     await vi.waitFor(() => expect(changes()).toEqual(['Caderno renomeado: Inglês — Trabalho']));
-    expect(text('[data-manage-notebook] strong')).toBe('Inglês — Trabalho');
+    expect(text('#manageTitle')).toBe('Inglês — Trabalho');
     await vi.waitFor(() => expect(document.activeElement).toBe(action('edit-notebook')));
 
     const saved = await downloadJson(1);
@@ -1013,56 +1019,12 @@ test('sair do Gerenciar durante o desenho não mostra erro de uma prévia descar
   mount();
   await openNotebook();
   const pending = Promise.withResolvers();
-  vi.spyOn(screen.viewer, 'show').mockReturnValueOnce(pending.promise);
-  const drawing = screen.showPage(1);
+  vi.spyOn(screen.view.viewer, 'show').mockReturnValueOnce(pending.promise);
+  const drawing = screen.view.showPage(1);
   screen.unmount();
   const error = new Error('Transport destroyed');
   pending.reject(error);
   await drawing;
   expect(console.error).not.toHaveBeenCalledWith(error);
   expect(mocks.toast.erro).not.toHaveBeenCalledWith(T.falhou);
-});
-
-test('a prévia lenta compensa apenas o deslocamento acima da janela e deixa de observar ao sair', async () => {
-  const disconnect = vi.fn();
-  const observe = vi.fn();
-  const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  let resize;
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(callback) {
-        resize = callback;
-      }
-      observe = observe;
-      disconnect = disconnect;
-    }
-  );
-  try {
-    mount();
-    await openNotebook();
-    expect(observe).toHaveBeenCalledWith($('.manage__viewer'));
-    const controls = $('.manage__side');
-    const position = vi.spyOn(controls, 'getBoundingClientRect');
-    const viewer = vi.spyOn($('.manage__viewer'), 'getBoundingClientRect');
-    viewer.mockReturnValue({ top: 0 });
-    position.mockReturnValue({ top: 400 });
-    resize();
-    expect(scroll).not.toHaveBeenCalled();
-    viewer.mockReturnValue({ top: -1200 });
-    position.mockReturnValue({ top: -388 });
-    resize();
-    expect(scroll).toHaveBeenCalledWith({ top: 412, behavior: 'instant' });
-    position.mockReturnValue({ top: -388 });
-    resize();
-    expect(scroll).toHaveBeenCalledTimes(1);
-    viewer.mockReturnValue({ top: 0 });
-    position.mockReturnValue({ top: 700 });
-    resize();
-    expect(scroll).toHaveBeenCalledTimes(1);
-    screen.unmount();
-    expect(disconnect).toHaveBeenCalled();
-  } finally {
-    vi.unstubAllGlobals();
-  }
 });

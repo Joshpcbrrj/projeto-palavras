@@ -19,8 +19,7 @@ const mocks = vi.hoisted(() => {
     StudyScreen: vi.fn(function () {}),
     TextScreen: vi.fn(function () {}),
     ReviewScreen: vi.fn(function () {}),
-    ManagePdfScreen: vi.fn(function () {}),
-    ManageEpubScreen: vi.fn(function () {}),
+    ManageNotebookScreen: vi.fn(function () {}),
     LanguagesScreen: vi.fn(function () {}),
     CalendarScreen: vi.fn(function () {}),
     FileViewerScreen: vi.fn(function () {}),
@@ -54,8 +53,10 @@ vi.mock('../js/screens/MenuScreen.js', () => ({ MenuScreen: mocks.MenuScreen }))
 vi.mock('../js/screens/StudyScreen.js', () => ({ StudyScreen: mocks.StudyScreen }));
 vi.mock('../js/screens/TextScreen.js', () => ({ TextScreen: mocks.TextScreen }));
 vi.mock('../js/screens/ReviewScreen.js', () => ({ ReviewScreen: mocks.ReviewScreen }));
-vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.ManagePdfScreen }));
-vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.ManageEpubScreen }));
+vi.mock('../js/screens/ManageNotebookScreen.js', () => ({
+  MANAGE_VIEWS: { PDF: 'pdf', EPUB: 'epub' },
+  ManageNotebookScreen: mocks.ManageNotebookScreen,
+}));
 vi.mock('../js/screens/LanguagesScreen.js', () => ({ LanguagesScreen: mocks.LanguagesScreen }));
 vi.mock('../js/screens/CalendarScreen.js', () => ({ CalendarScreen: mocks.CalendarScreen }));
 vi.mock('../js/screens/FileViewerScreen.js', () => ({ FileViewerScreen: mocks.FileViewerScreen }));
@@ -106,8 +107,7 @@ beforeEach(() => {
     mocks.StudyScreen,
     mocks.TextScreen,
     mocks.ReviewScreen,
-    mocks.ManagePdfScreen,
-    mocks.ManageEpubScreen,
+    mocks.ManageNotebookScreen,
     mocks.LanguagesScreen,
     mocks.CalendarScreen,
     mocks.DailyQueueScreen,
@@ -180,9 +180,9 @@ describe('inicialização do aplicativo', () => {
     routes.erros(params);
     expect(mocks.ErrorSessionScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-pdf'](params);
-    expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
+    expect(mocks.ManageNotebookScreen).toHaveBeenLastCalledWith({ ...params, view: 'pdf' });
     routes['gerenciar-epub'](params);
-    expect(mocks.ManageEpubScreen).toHaveBeenCalledWith(params);
+    expect(mocks.ManageNotebookScreen).toHaveBeenLastCalledWith({ ...params, view: 'epub' });
     // Uma rota do editor geral por tipo do catálogo (D15).
     expect(routes['conteudo/diario'](params)).toBeInstanceOf(mocks.ContentEditorScreen);
     expect(mocks.ContentEditorScreen).toHaveBeenCalledWith('diario', params);
@@ -207,9 +207,9 @@ describe('inicialização do aplicativo', () => {
     document.dispatchEvent(new Event(SCREEN_TITLE_EVENT));
     expect(document.title).toBe('Abrir arquivo · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('gerenciar-pdf');
-    expect(document.title).toBe('Gerenciar Caderno (PDF) · Aprendendo Palavras');
+    expect(document.title).toBe('Gerenciar Caderno · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('gerenciar-epub');
-    expect(document.title).toBe('Gerenciar Caderno (EPUB) · Aprendendo Palavras');
+    expect(document.title).toBe('Gerenciar Caderno · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('idiomas');
     expect(document.title).toBe('Idiomas · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('apoie');

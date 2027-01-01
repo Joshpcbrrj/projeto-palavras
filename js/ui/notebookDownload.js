@@ -92,6 +92,50 @@ export function exportSummaryHtml(notebook) {
     <p class="field__help">${t.marcador}</p>`;
 }
 
+/** O botão "Salvar meu Caderno (.shn)", a ação principal dos dois desenhos do painel. */
+export const mainDownloadButtonHtml = () =>
+  button(
+    SHN_FILE,
+    html`<span>💾 ${DOWNLOAD_PANEL_TEXTS.salvar}</span> <span data-i18n-ignore>(.shn)</span>`,
+    { primary: true }
+  );
+
+/** O PDF e o EPUB, o ZIP e o resumo do que vai em cada arquivo. */
+function readingDownloadsHtml(key, notebook) {
+  const t = DOWNLOAD_PANEL_TEXTS;
+  return html`<div
+      class="notebook-download__section"
+      role="group"
+      aria-labelledby="download-read-${key}"
+    >
+      <p class="notebook-download__label" id="download-read-${key}">${t.ler}</p>
+      <div class="actions" data-download-read>
+        ${button(NOTEBOOK_FORMATS.PDF, html`⬇ ${t.pdf}`)}
+        ${button(NOTEBOOK_FORMATS.EPUB, html`⬇ ${t.epub}`)}
+      </div>
+    </div>
+    <div class="notebook-download__section">
+      <div class="actions">${button('zip', html`📦 ${t.zip}`)}</div>
+      <p class="field__help">${t.zipHelp}</p>
+    </div>
+    <details class="notebook-download__more" data-export-summary>
+      <summary>${EXPORT_SUMMARY_TEXTS.titulo}</summary>
+      <div class="notebook-download__summary" data-export-summary-table>
+        ${exportSummaryHtml(notebook)}
+      </div>
+    </details>`;
+}
+
+/** Os outros arquivos do Caderno, sem o botão principal (o Gerenciar o mostra no topo). */
+export function otherDownloadsHtml(key, notebook) {
+  const t = DOWNLOAD_PANEL_TEXTS;
+  return html`<div>
+      ${button(JSON_FILE, html`⬇ ${t.json}`)}
+      <p class="field__help">${t.jsonHelp}</p>
+    </div>
+    ${readingDownloadsHtml(key, notebook)}`;
+}
+
 /**
  * Painel de download de um Caderno.
  * @param {string|number} key identifica o painel (`data-notebook-download`)
@@ -121,30 +165,12 @@ export function notebookDownloadHtml(
         : ''
     }
     <div class="notebook-download__main" data-download-main>
-      ${button(SHN_FILE, html`<span>💾 ${t.salvar}</span> <span data-i18n-ignore>(.shn)</span>`, {
-        primary: true,
-      })}
+      ${mainDownloadButtonHtml()}
       <p class="field__help">${t.salvarHelp}</p>
       ${button(JSON_FILE, html`⬇ ${t.json}`)}
       <p class="field__help">${t.jsonHelp}</p>
     </div>
-    <div class="notebook-download__section" role="group" aria-labelledby="download-read-${key}">
-      <p class="notebook-download__label" id="download-read-${key}">${t.ler}</p>
-      <div class="actions" data-download-read>
-        ${button(NOTEBOOK_FORMATS.PDF, html`⬇ ${t.pdf}`)}
-        ${button(NOTEBOOK_FORMATS.EPUB, html`⬇ ${t.epub}`)}
-      </div>
-    </div>
-    <div class="notebook-download__section">
-      <div class="actions">${button('zip', html`📦 ${t.zip}`)}</div>
-      <p class="field__help">${t.zipHelp}</p>
-    </div>
-    <details class="notebook-download__more" data-export-summary>
-      <summary>${EXPORT_SUMMARY_TEXTS.titulo}</summary>
-      <div class="notebook-download__summary" data-export-summary-table>
-        ${exportSummaryHtml(notebook)}
-      </div>
-    </details>
+    ${readingDownloadsHtml(key, notebook)}
     <div data-download-status>${saveStatusHtml(status)}</div>
   </details>`;
 }

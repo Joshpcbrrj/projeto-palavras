@@ -4,6 +4,7 @@
  */
 
 import { $, html, render } from '../../core/dom.js';
+import { isEpubFile } from '../../epub/importer.js';
 import {
   UPLOAD_STATES,
   readUploadedNotebook,
@@ -19,7 +20,7 @@ import {
   uploadStateHtml,
 } from '../../ui/notebookActions.js';
 import { toast } from '../../ui/toast.js';
-import { fill } from './texts.js';
+import { MANAGE_VIEWS } from './texts.js';
 
 export function uploadHtml(screen) {
   const { state, errors } = screen.upload;
@@ -70,46 +71,51 @@ export function bind(screen) {
   workspace.addEventListener('change', (e) => screen.onChange(e));
 }
 
+/** A vista do arquivo enviado: a do formato dele ou, no `.shn` e no JSON, nenhuma. */
+function viewFor(files) {
+  if (files.some(isEpubFile)) return MANAGE_VIEWS.EPUB;
+  const isPdf = (file) => /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+  return files.some(isPdf) ? MANAGE_VIEWS.PDF : null;
+}
+
 /**
- * Lê os arquivos enviados. O arquivo do outro formato vai para a outra tela (o aviso diz
- * qual). Um Caderno pronto abre a sessão; o leve ou o quebrado sozinho fica aguardando o
- * JSON, e o envio seguinte se junta a ele.
+ * Lê os arquivos enviados, de qualquer formato do Caderno. Um Caderno pronto abre a sessão; o leve
+ * ou o quebrado sozinho fica aguardando o JSON, e o envio seguinte se junta a ele.
  */
 export async function open(screen, files) {
   if (!files.length) return;
-  const wrong = files.filter((file) => screen.isWrongFormat(file));
-  const others = files.filter((file) => !screen.isWrongFormat(file));
   const waiting = uploadState(screen.upload.state).state === UPLOAD_STATES.WAITING;
-  let state = waiting ? screen.upload.state : emptyOpenNotebooksState();
-  let errors = wrong.map((file) => fill(screen.outroFormato, { arquivo: file.name }));
-  if (others.length) {
-    render(
-      $('#manageUpload', screen.root),
-      html`<p class="field__help">${CREATE_NOTEBOOK_TEXTS.lendo}</p>`
-    );
-    const read = await readUploadedNotebook(others, {
-      state,
-      readPdf: screen.deps.readPdf,
-      readEpub: screen.deps.readEpub,
-      hoje: screen.deps.hoje(),
-    });
-    state = read.state;
-    errors = [...errors, ...read.errors];
-  }
+  const view = viewFor(files) ?? (waiting ? screen.upload.view : null);
+  render(
+    $('#manageUpload', screen.root),
+    html`<p class="field__help">${CREATE_NOTEBOOK_TEXTS.lendo}</p>`
+  );
+  const { state, errors } = await readUploadedNotebook(files, {
+    state: waiting ? screen.upload.state : emptyOpenNotebooksState(),
+    readPdf: screen.deps.readPdf,
+    readEpub: screen.deps.readEpub,
+    hoje: screen.deps.hoje(),
+  });
   errors.forEach((message) => toast.erro(message));
-  await screen.settle(state, errors);
+  await screen.settle(state, errors, view);
 }
 
 /** Abre a sessão com o Caderno pronto ou mostra a situação do envio. */
-export async function settle(screen, state, errors) {
+export async function settle(screen, state, errors, view) {
   const upload = uploadState(state);
   if (upload.state === UPLOAD_STATES.READY) {
-    const started = await screen.startSession(upload.openEntry, upload.completo);
+    const started = await screen.startSession(upload.openEntry, upload.completo, view);
     screen.upload = { state: emptyOpenNotebooksState(), errors: started ? [] : errors };
+    // A área de arquivos se recolhe no fim da tela: a pessoa vai para o Caderno aberto.
+    if (started) screen.showNotebook();
   } else {
-    screen.upload = { state, errors };
+    screen.upload = { state, errors, view };
   }
+  const area = $('#manageUpload', screen.root);
+  const focused = area.contains(document.activeElement);
   screen.renderUpload();
+  // "Refazer" seguido da desistência de trocar de Caderno: o botão usado saiu da tela.
+  if (focused && !area.contains(document.activeElement)) $('#manageFileArea', screen.root).focus();
 }
 
 /** "Refazer o Caderno a partir dos conteúdos" (Prompt 11), com o Caderno leve ou quebrado. */
@@ -117,17 +123,16 @@ export async function rebuild(screen, button) {
   const { leve: light } = uploadState(screen.upload.state);
   const entry = await rebuildUploadedJson(light, screen.deps.hoje(), button);
   if (!entry) return;
-  await screen.settle(registerOpenNotebook(screen.upload.state, entry), []);
-  // O botão saiu com o aviso do envio: o foco segue para a área de trabalho.
-  $('[data-action="edit-notebook"]', screen.root)?.focus();
+  await screen.settle(registerOpenNotebook(screen.upload.state, entry), [], screen.upload.view);
 }
 
 /**
  * Começa a sessão com o Caderno enviado. Com alterações não baixadas de outro Caderno,
  * pergunta antes.
+ * @param {string|null} [view] a vista do arquivo enviado; sem ela, vale a do endereço
  * @returns {Promise<boolean>} a sessão começou
  */
-export async function startSession(screen, openEntry, fullWithoutJson) {
+export async function startSession(screen, openEntry, fullWithoutJson, view = null) {
   if (screen.session && hasPendingChanges(screen.session)) {
     const ok = await confirmDialog({
       titulo: screen.T.trocarTitulo,
@@ -137,14 +142,15 @@ export async function startSession(screen, openEntry, fullWithoutJson) {
     });
     if (!ok) return false;
   }
+  screen.closeView();
+  screen.useView(view ?? screen.initialView);
   screen.shared = openEntry === screen.selection.entry ? screen.selection : null;
   screen.session = startManage(openEntry.caderno, screen.shared?.entry);
   // O nome do arquivo enviado fica só nesta sessão da tela (E10), nunca no JSON.
   screen.openedName = openedFileName(openEntry);
+  screen.fileName = openEntry.fileName;
   screen.fullWithoutJson = fullWithoutJson;
-  screen.preview = null;
   screen.previewSeconds = 0;
-  screen.resetLocation();
   screen.selected.clear();
   screen.renderWorkspace();
   screen.updatePreview();

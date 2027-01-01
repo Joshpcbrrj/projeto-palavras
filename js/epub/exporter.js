@@ -196,7 +196,7 @@ function itemDetails(pkg, index) {
 }
 
 /**
- * Marca de item para o visualizador do Gerenciar Caderno (EPUB), Prompt 26: `data-item` nas
+ * Marca de item para o visualizador do Gerenciar Caderno, Prompt 26: `data-item` nas
  * palavras e frases e `data-paragrafo` no primeiro elemento de cada parágrafo do Texto (os
  * índices do mapa de páginas). Só sai com `marcarItens`; o EPUB baixado não tem as marcas.
  */

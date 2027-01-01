@@ -1004,9 +1004,6 @@ export default {
   'A data já passou: o conteúdo fica com a revisão atrasada.':
     '日期已经过去：此内容的复习将会逾期。',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
-  'Gerenciar Caderno (PDF)': '管理笔记本（PDF）',
-  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    '查看笔记本的页面，删除页面和内容，调整顺序和复习日期，并标记项目。上传的文件不会改变：应用会生成新版本供下载。',
   'Abrir outro Caderno?': '打开另一个笔记本？',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     '此笔记本的更改尚未下载，将会丢失。',
@@ -1034,8 +1031,6 @@ export default {
   'Apagar esta página?': '删除此页？',
   'Estes itens saem do conteúdo:': '以下项目将从内容中删除：',
   Apagar: '删除',
-  'Ver no PDF': '在 PDF 中查看',
-  'Ver no PDF · Conteúdo {n}': '在 PDF 中查看 · 内容 {n}',
   'Mover o Conteúdo {n} para cima': '将内容 {n} 上移',
   'Mover o Conteúdo {n} para baixo': '将内容 {n} 下移',
   'Apagar conteúdo': '删除内容',
@@ -1073,9 +1068,6 @@ export default {
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '笔记本较大：只有在点击“更新预览”时才会生成预览。',
   // Gerenciar Caderno (EPUB) (Prompt 26).
-  'Gerenciar Caderno (EPUB)': '管理笔记本 (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    '查看笔记本的章节,删除小节和内容,调整顺序和复习日期,并标记条目。上传的文件不会改变:应用会生成新版本供下载。',
   'Capítulos do Caderno': '笔记本章节',
   Capítulo: '章节',
   'Capítulo {n} de {total}': '第 {n} 章,共 {total} 章',
@@ -1093,8 +1085,6 @@ export default {
   'Itens desta seção': '本小节的条目',
   'Apagar seção': '删除小节',
   'Apagar esta seção?': '删除这个小节?',
-  'Ver no EPUB': '在 EPUB 中查看',
-  'Ver no EPUB · Conteúdo {n}': '在 EPUB 中查看 · 内容 {n}',
   'Conteúdo {n}: seção {total} apagada': '内容 {n}:第 {total} 节已删除',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': '笔记 {n}',
@@ -1274,7 +1264,6 @@ export default {
   'Novo, ainda não baixado': '新建，尚未下载',
   'Escolha o conteúdo': '选择内容',
   'Qual conteúdo você quer editar?': '要编辑哪项内容？',
-  'Caderno já aberto': '笔记本已打开',
   'Gerenciar páginas e conteúdos': '管理页面与内容',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: '文档',
@@ -1570,18 +1559,6 @@ export default {
   'Só refazendo, com perdas': '只能通过重建，且会有丢失',
   'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
     '你学习时停下的位置不会包含在任何文件中：请使用书签。',
-  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    '将笔记本的 EPUB、.shn 或 JSON 拖到这里，或点击选择',
-  'EPUB, .shn ou JSON do Caderno': '笔记本的 EPUB、.shn 或 JSON',
-  'Envie o EPUB, o .shn ou o JSON do Caderno.': '请上传笔记本的 EPUB、.shn 或 JSON。',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
-    '“{arquivo}”是 PDF。PDF 请使用“管理笔记本 (PDF)”。这里请上传笔记本的 EPUB、.shn 或 JSON。',
-  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    '将笔记本的 PDF、.shn 或 JSON 拖到这里，或点击选择',
-  'PDF, .shn ou JSON do Caderno': '笔记本的 PDF、.shn 或 JSON',
-  'Envie o PDF, o .shn ou o JSON do Caderno.': '请上传笔记本的 PDF、.shn 或 JSON。',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
-    '“{arquivo}”是 EPUB。EPUB 请使用“管理笔记本 (EPUB)”。这里请上传笔记本的 PDF、.shn 或 JSON。',
   'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     '提醒：.shn 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
@@ -1830,4 +1807,20 @@ export default {
   '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
     '已忽略 {n} 个音频文件：套件中的文件已包含内容和复习信息。',
   Baixar: '下载',
+
+  // Gerenciar Caderno numa tela só (Prompt 6, parte 2).
+  'Voltar aos Cadernos abertos': '返回已打开的笔记本',
+  'Gerenciar Caderno': '管理笔记本',
+  'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    '调整顺序和复习日期，标记项目，并删除不再需要的内容。上传的文件不会改变：应用会生成新版本供下载。',
+  'Arraste o Caderno aqui ou clique para escolher': '将笔记本拖到这里，或点击选择',
+  '.shn, JSON, PDF ou EPUB do Caderno': '笔记本的 .shn、JSON、PDF 或 EPUB',
+  'O arquivo que você abriu não muda. Salve para baixar a versão nova.':
+    '你打开的文件不会改变。保存即可下载新版本。',
+  'Baixar em outros formatos': '下载其他格式',
+  'Dados do Caderno': '笔记本信息',
+  'Prévia do Caderno': '笔记本预览',
+  'Ver como': '查看方式',
+  'Ver na prévia': '在预览中查看',
+  'Ver na prévia · Conteúdo {n}': '在预览中查看 · 内容 {n}',
 };

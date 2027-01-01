@@ -1,8 +1,8 @@
 /**
  * Sessão do Gerenciar Caderno (Prompt 25, fase P8b): o Caderno enviado, o histórico do
  * "Desfazer" (Prompt 24), a lista de alterações pendentes e o que já foi baixado. Funções
- * puras, sem tela e sem DOM; as telas ficam em `js/screens/ManagePdfScreen.js` e
- * `js/screens/ManageEpubScreen.js` (Prompt 26), com a base comum em `ManageNotebookScreen.js`.
+ * puras, sem tela e sem DOM; a tela fica em `js/screens/ManageNotebookScreen.js`, com as vistas
+ * do PDF e do EPUB em `js/screens/manage/`.
  *
  * Cada alteração guarda a descrição em português, com os valores já colocados ("Lição 2
  * apagada"): a tela a traduz pelos modelos do catálogo, como os outros textos com números.

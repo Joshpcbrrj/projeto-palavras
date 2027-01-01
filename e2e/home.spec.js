@@ -113,7 +113,7 @@ test('"Editar Caderno", "Editar um conteúdo" e o Gerenciar pela tela inicial', 
   await dialog.locator('[data-manage-notebook]').click();
   await expect(page.locator('#manageWorkspace')).toContainText('Minhas músicas novas');
   await expect(page.locator('[data-pending]')).toHaveAttribute('data-pending', 'sim');
-  await expect(page.locator('#manageWorkspace')).toContainText('Caderno já aberto');
+  await expect(page.locator('#manageTitle')).toHaveText('Minhas músicas novas');
   await expect(page.locator('#manageLessons .manage-lesson')).toHaveCount(1);
   const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
   const book = await readNotebook(saved);
@@ -182,8 +182,8 @@ test('os endereços antigos continuam abrindo as mesmas telas', async ({ page })
     ['texto', () => page.getByRole('heading', { name: 'Cole seu texto aqui' })],
     ['frases', () => page.getByRole('heading', { name: 'Estudar frases' })],
     ['palavras', () => page.getByRole('heading', { name: 'Estudar palavras' })],
-    ['gerenciar-pdf', () => page.getByRole('heading', { name: 'Gerenciar Caderno (PDF)' })],
-    ['gerenciar-epub', () => page.getByRole('heading', { name: 'Gerenciar Caderno (EPUB)' })],
+    ['gerenciar-pdf', () => page.getByRole('heading', { name: 'Gerenciar Caderno' })],
+    ['gerenciar-epub', () => page.getByRole('heading', { name: 'Gerenciar Caderno' })],
   ]) {
     await open(page, route);
     await expect(check()).toBeVisible();
@@ -226,7 +226,8 @@ for (const format of ['pdf', 'epub']) {
     });
     await page.locator('dialog [data-manage-notebook]').click();
     await expect(page).toHaveURL(new RegExp(`gerenciar-${format}$`));
-    await expect(page.locator('#manageInfo')).toContainText('Caderno já aberto');
+    await expect(page.locator('#manageInfo')).toContainText(`caderno.${format}`);
+    await expect(page.locator(`[name="manageView"][value="${format}"]`)).toBeChecked();
     const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
     expect((await readNotebook(saved)).id).toBe('caderno-completo-3-55-0');
   });

@@ -10,8 +10,9 @@ const FOCUS_ATTRIBUTES = [
 
 /**
  * O controle com o foco, para devolver o foco depois do redesenho: o seletor dele e a lição
- * a que pertence. Fora da área de trabalho, nada.
- * @returns {{selector: string, lesson: string|null}|null}
+ * a que pertence. Se o controle sumir, `fallback` diz para onde ir: o painel da prévia, no que é dela,
+ * para a tela não pular ao topo, ou o "Desfazer". Fora da área de trabalho, nada.
+ * @returns {{selector: string, lesson: string|null, fallback: string}|null}
  */
 export function focusTarget(element, root) {
   const workspace = root.querySelector('#manageWorkspace');
@@ -24,37 +25,12 @@ export function focusTarget(element, root) {
     : FOCUS_ATTRIBUTES.filter((name) => element.hasAttribute(name))
         .map(attribute)
         .join('');
+  const fallback = element.closest('#managePagePanel')
+    ? '#managePagePanel'
+    : '[data-action="undo"]';
   return {
-    selector: selector || '[data-action="undo"]',
+    selector: selector || fallback,
     lesson: element.closest('[data-lesson]')?.dataset.lesson ?? null,
+    fallback,
   };
-}
-
-/**
- * Na coluna única, a prévia pode crescer entre pressionar e soltar "Salvar".
- * Compensar só a altura que mudou acima da janela. A diferença entre as posições
- * das duas colunas exclui a rolagem da pessoa e a animação de entrada da tela.
- */
-export function anchorManageControls(root) {
-  if (!globalThis.ResizeObserver) return;
-  const viewer = root.querySelector('.manage__viewer');
-  const controls = root.querySelector('.manage__side');
-  viewer.parentElement.classList.add('manage--anchored');
-  const distance = () => controls.getBoundingClientRect().top - viewer.getBoundingClientRect().top;
-  let previous = distance();
-  const observer = new ResizeObserver(() => {
-    const next = distance();
-    const delta = next - previous;
-    if (
-      previous > 0 &&
-      next > 0 &&
-      Math.abs(delta) >= 0.5 &&
-      controls.getBoundingClientRect().top <= delta
-    ) {
-      window.scrollBy({ top: delta, behavior: 'instant' });
-    }
-    previous = next;
-  });
-  observer.observe(viewer);
-  return observer;
 }

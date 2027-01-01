@@ -159,7 +159,7 @@ const REBUILD = {
       await uploadFile(page, '#manageFiles', lightFile());
     },
     button: '[data-rebuild-json]',
-    after: '[data-action="edit-notebook"]',
+    after: '#manageTitle',
   },
   'ao incrementar': {
     prepare: async (page) => {

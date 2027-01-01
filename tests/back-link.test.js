@@ -27,7 +27,7 @@ function link(route) {
 }
 
 const HOME = ['#/', '← Voltar ao início'];
-const NOTEBOOKS = ['#/revisar?area=cadernos', '← Cadernos abertos'];
+const NOTEBOOKS = ['#/revisar?area=cadernos', '← Voltar aos Cadernos abertos'];
 const fromCard = () =>
   openFrom(ROUTES.CALENDAR, {
     from: NOTEBOOKS_ORIGIN,

@@ -1,6 +1,6 @@
 /**
- * Volta do Calendário de revisões e da Fila do dia à tela que os abriu (Prompt 6, parte 1): o link
- * do topo leva à origem, e o foco volta ao botão usado, também pelo "voltar" do navegador. A
+ * Volta do Calendário de revisões, da Fila do dia e do Gerenciar Caderno à tela que os abriu (Prompt
+ * 6): o link do topo leva à origem, e o foco volta ao botão usado, também pelo "voltar" do navegador. A
  * origem fica só na memória da visita. Pelo endereço direto, a volta é para o início.
  */
 
@@ -13,7 +13,7 @@ export const NOTEBOOKS_ORIGIN = `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS
 
 const LABELS = Object.freeze({
   [ROUTES.MENU]: 'Voltar ao início',
-  [NOTEBOOKS_ORIGIN]: 'Cadernos abertos',
+  [NOTEBOOKS_ORIGIN]: 'Voltar aos Cadernos abertos',
   [ROUTES.CALENDAR]: 'Calendário de revisões',
 });
 
@@ -25,14 +25,16 @@ const KEEPS_ORIGIN = new Set([
   ROUTES.WORDS,
   ROUTES.SENTENCES,
   ROUTES.TEXT,
+  ROUTES.MANAGE_PDF,
+  ROUTES.MANAGE_EPUB,
 ]);
 
 const origins = new Map();
 let lastRoute = ROUTES.MENU;
 
 /**
- * Abre o Calendário ou a Fila do dia, guardando de onde a pessoa veio.
- * @param {string} route `ROUTES.CALENDAR` ou `ROUTES.QUEUE`
+ * Abre uma dessas telas, guardando de onde a pessoa veio.
+ * @param {string} route o endereço dela (`ROUTES`)
  * @param {{from: string, focus: string, params?: object}} options `from`, uma chave de `LABELS`;
  *   `focus`, o seletor de quem recebe o foco na volta
  */
