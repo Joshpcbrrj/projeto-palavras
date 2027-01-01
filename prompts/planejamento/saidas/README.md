@@ -6,6 +6,7 @@ Cada prompt de [../](../README.md) grava aqui o seu relatório, e o prompt segui
 - `02-decisoes.md`: decisões do dono do projeto e o que ficou adiado (prompt 02).
 - `03-arquitetura.md`: resumo da arquitetura e o que o 04 precisa saber (prompt 03).
 - `04-etapas.md`: etapas escolhidas, posição na fila e ajustes nos prompts existentes (prompt 04).
+- `06-subtelas-inventario.md`: as subtelas e os diálogos abertos pela tela inicial, cada ação antes e depois e as demos aprovadas dos Prompts 6 e 7, em `telas/` (Prompt 6, parte 1; Decisão 124).
 - `80-analise-da-fila.md`: a análise de adequação de cada prompt pendente sob a Decisão 80 (f), com as questões do dono em [../../decisoes/](../../decisoes/README.md).
 - `estabilizacao-12a-linha-de-base.md` e `estabilizacao-12a-inventario.md`: o commit de referência, os cenários e a medida das leituras, e o inventário das obrigações com gatilho, destino e evidência (Estabilização 12a, Decisão 96).
 - `estabilizacao-12c-fontes-e-leituras.md`: a fonte normativa de cada assunto, os caminhos de leitura e a simulação a partir de cada agente (Estabilização 12c).

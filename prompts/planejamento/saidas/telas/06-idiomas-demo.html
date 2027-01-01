@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Demo: Idiomas e o fim do estudo (Prompt 6)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        width: 1350px;
+        background: #dfe3ea;
+        color: #0f172a;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      .frames {
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+      }
+      .column {
+        display: grid;
+        gap: 28px;
+      }
+      .frame h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frames">
+      <div class="column">
+        <div class="frame">
+          <h2>1. Idiomas (computador)</h2>
+          <iframe title="1" width="930" data-parts="idiomas"></iframe>
+        </div>
+        <div class="frame">
+          <h2>2. Fim do estudo de Palavras</h2>
+          <iframe title="2" width="930" data-parts="topopalavras resultado saidas"></iframe>
+        </div>
+        <div class="frame">
+          <h2>3. O mesmo, com "Opções dos arquivos" aberto</h2>
+          <iframe title="3" width="930" data-open data-parts="saidas"></iframe>
+        </div>
+        <div class="frame">
+          <h2>4. Textos, com as saídas embaixo do texto</h2>
+          <iframe title="4" width="930" data-parts="textos"></iframe>
+        </div>
+        <div class="frame">
+          <h2>5. Revisão de um conteúdo, aberta pelo Caderno</h2>
+          <iframe title="5" width="930" data-parts="revisao"></iframe>
+        </div>
+      </div>
+      <div class="column">
+        <div class="frame">
+          <h2>6. Fim do estudo, no celular</h2>
+          <iframe title="6" width="390" data-parts="topopalavras resultado saidas"></iframe>
+        </div>
+        <div class="frame">
+          <h2>7. Tema escuro, em 320 px</h2>
+          <iframe title="7" width="320" data-theme="dark" data-parts="idiomas"></iframe>
+        </div>
+        <div class="frame">
+          <h2>8. Saídas, tema escuro, em 320 px</h2>
+          <iframe title="8" width="320" data-theme="dark" data-parts="saidas"></iframe>
+        </div>
+      </div>
+    </div>
+    <template id="idiomas"
+      ><p class="back-link">
+        <a href="#"><span aria-hidden="true">←</span> Voltar ao início</a>
+      </p>
+      <h1 class="demo-title">Idiomas</h1>
+      <p class="text-soft">Estude textos, frases e palavras com áudio.</p>
+      <div class="mode-grid">
+        <a class="mode mode--blue" href="#"
+          ><span class="mode__icon" aria-hidden="true">🎧</span
+          ><span class="mode__title">Textos</span
+          ><span class="mode__description">Cole um texto para ouvir frase a frase</span></a
+        ><a class="mode mode--pink" href="#"
+          ><span class="mode__icon" aria-hidden="true">💬</span
+          ><span class="mode__title">Frases</span
+          ><span class="mode__description">Cole um texto com frases para praticar</span></a
+        ><a class="mode mode--violet" href="#"
+          ><span class="mode__icon" aria-hidden="true">📖</span
+          ><span class="mode__title">Palavras</span
+          ><span class="mode__description">Cole palavras soltas, uma por linha</span></a
+        >
+      </div>
+      <div class="demo-two">
+        <section class="card">
+          <h2 class="demo-heading">Caderno</h2>
+          <button class="btn btn--secondary">📓 Criar Caderno de Idiomas</button>
+          <p class="field__help">Para juntar os conteúdos que você estuda, com revisão.</p>
+        </section>
+        <section class="card">
+          <h2 class="demo-heading">Continuar</h2>
+          <button class="btn btn--secondary">🔖 Abrir marcador</button>
+          <p class="field__help">
+            O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.
+          </p>
+        </section>
+      </div></template
+    >
+    <template id="topopalavras"
+      ><p class="back-link">
+        <a href="#"><span aria-hidden="true">←</span> Voltar a Idiomas</a>
+      </p>
+      <h1 class="demo-title">Idiomas · Palavras</h1></template
+    >
+    <template id="resultado"
+      ><div class="card result">
+        <div class="result__emoji" aria-hidden="true">🎉</div>
+        <h2 class="result__title">Estudo concluído!</h2>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__value">24</span><span class="stat__label">Palavras estudadas</span>
+          </div>
+          <div class="stat">
+            <span class="stat__value">6min</span><span class="stat__label">de estudo</span>
+          </div>
+          <div class="stat">
+            <span class="stat__value">🇺🇸</span><span class="stat__label">Inglês (EUA)</span>
+          </div>
+        </div>
+        <div class="actions actions--center">
+          <button class="btn btn--success">🔄 Estudar de novo</button
+          ><button class="btn btn--secondary">📋 Ver Palavras</button
+          ><button class="btn btn--secondary">✨ Novo estudo</button
+          ><a class="btn btn--ghost" href="#">🏠 Início</a>
+        </div>
+      </div></template
+    >
+    <template id="saidas"
+      ><div class="card">
+        <h2 class="section__title">Guardar este estudo</h2>
+        <p class="notebook-reminder demo-reminder">
+          O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.
+        </p>
+        <div class="demo-pair">
+          <label class="field"
+            ><span class="field__label">Título</span
+            ><input class="input" value="Na cozinha" /></label
+          ><label class="field"
+            ><span class="field__label">Próxima revisão</span
+            ><select class="input">
+              <option>Amanhã (recomendado)</option></select
+            ><span class="field__help">Para os arquivos e o marcador.</span></label
+          >
+        </div>
+        <section class="demo-group demo-group--study">
+          <h3 class="demo-heading">Guardar no Caderno</h3>
+          <div class="actions">
+            <button class="btn btn--primary">📓 Criar Caderno</button
+            ><button class="btn btn--secondary">➕ Adicionar ao caderno</button>
+          </div>
+          <p class="field__help">
+            Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.
+          </p>
+        </section>
+        <section class="demo-group">
+          <h3 class="demo-heading">Baixar</h3>
+          <details class="demo-more" data-can-open>
+            <summary>
+              <strong>Opções dos arquivos</strong
+              ><span class="text-soft text-small"
+                >Itens (5 para revisar), palavras importantes e tradução</span
+              >
+            </summary>
+            <div class="field">
+              <span class="field__label">Itens</span>
+              <div class="segmented">
+                <label class="segmented__option"
+                  ><input type="radio" name="i" checked /><span>Para revisar (5)</span></label
+                ><label class="segmented__option"
+                  ><input type="radio" name="i" /><span>Entendi (19)</span></label
+                ><label class="segmented__option"
+                  ><input type="radio" name="i" /><span>Estudadas (24)</span></label
+                ><label class="segmented__option"
+                  ><input type="radio" name="i" /><span>Todas (24)</span></label
+                >
+              </div>
+            </div>
+            <label class="toggle"
+              ><input type="checkbox" class="toggle__input" /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Incluir seção “Minhas palavras importantes”</span
+                ><span class="toggle__help"
+                  >Marque palavras ou frases importantes na lista de estudo.</span
+                ></span
+              ></label
+            ><label class="toggle"
+              ><input type="checkbox" class="toggle__input" /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Incluir a tradução no final</span
+                ><span class="toggle__help"
+                  >Uma página extra com o texto traduzido para o português. Depende do tradutor
+                  nativo estar disponível neste navegador.</span
+                ></span
+              ></label
+            >
+          </details>
+          <div class="actions">
+            <button class="btn btn--secondary btn--small">📦 Kit (PDF + MP3)</button
+            ><button class="btn btn--secondary btn--small">📦 Kit (EPUB + MP3)</button>
+          </div>
+          <div class="actions">
+            <button class="btn btn--secondary btn--small">⬇ Baixar PDF</button
+            ><button class="btn btn--secondary btn--small">⬇ Baixar EPUB</button
+            ><button class="btn btn--secondary btn--small">⬇ Baixar MP3</button
+            ><button class="btn btn--secondary btn--small">⬇ Baixar TSV para Anki</button>
+          </div>
+          <p class="field__help">
+            O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira
+            utilização.
+          </p>
+        </section>
+        <section class="demo-group">
+          <h3 class="demo-heading">Continuar depois</h3>
+          <button class="btn btn--secondary">🔖 Salvar marcador</button>
+          <p class="field__help">
+            O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.
+          </p>
+        </section>
+      </div></template
+    >
+    <template id="textos"
+      ><p class="back-link">
+        <a href="#"><span aria-hidden="true">←</span> Voltar a Idiomas</a>
+      </p>
+      <h1 class="demo-title">Idiomas · Textos</h1>
+      <p class="text-soft">Digite, cole ou abra um texto. Depois ouça e pratique.</p>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tabs__tab" aria-selected="true">✏️ Editar</button
+          ><button role="tab" class="tabs__tab" aria-selected="false">🎧 Ouvir</button>
+        </div>
+        <label class="field"
+          ><span class="field__label">Texto</span
+          ><textarea class="input textarea" rows="3">Good morning. How are you?</textarea>
+        </label>
+        <div class="actions">
+          <button class="btn btn--ghost">📎 Abrir arquivo</button
+          ><button class="btn btn--ghost">🧹 Limpar</button
+          ><button class="btn btn--primary">🎧 Ouvir texto</button>
+        </div>
+        <p class="field__help">O editor continua como hoje; aqui ele aparece resumido.</p>
+      </div>
+      <div class="card">
+        <h2 class="section__title">Praticar este texto</h2>
+        <div class="actions">
+          <button class="btn btn--secondary">📖 Estudar as palavras</button
+          ><button class="btn btn--secondary">💬 Estudar as frases</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="section__title">Guardar este estudo</h2>
+        <p class="notebook-reminder demo-reminder">
+          O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.
+        </p>
+        <div class="demo-pair">
+          <label class="field"
+            ><span class="field__label">Próxima revisão</span
+            ><select class="input">
+              <option>Amanhã (recomendado)</option></select
+            ><span class="field__help">Para os arquivos e o marcador.</span></label
+          >
+        </div>
+        <section class="demo-group demo-group--study">
+          <h3 class="demo-heading">Guardar no Caderno</h3>
+          <div class="actions">
+            <button class="btn btn--primary">📓 Criar Caderno</button
+            ><button class="btn btn--secondary">➕ Adicionar ao caderno</button>
+          </div>
+          <p class="field__help">
+            Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.
+          </p>
+        </section>
+        <section class="demo-group">
+          <h3 class="demo-heading">Baixar</h3>
+          <details class="demo-more" data-can-open>
+            <summary>
+              <strong>Opções dos arquivos</strong
+              ><span class="text-soft text-small">Tradução no final</span>
+            </summary>
+            <label class="toggle"
+              ><input type="checkbox" class="toggle__input" /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Incluir a tradução no final</span
+                ><span class="toggle__help"
+                  >Uma página extra com o texto traduzido para o português. Depende do tradutor
+                  nativo estar disponível neste navegador.</span
+                ></span
+              ></label
+            >
+          </details>
+          <div class="actions">
+            <button class="btn btn--secondary btn--small">📦 Kit (PDF + MP3)</button
+            ><button class="btn btn--secondary btn--small">📦 Kit (EPUB + MP3)</button>
+          </div>
+          <div class="actions">
+            <button class="btn btn--secondary btn--small">⬇ Baixar PDF</button
+            ><button class="btn btn--secondary btn--small">⬇ Baixar EPUB</button
+            ><button class="btn btn--secondary btn--small">⬇ Baixar MP3</button>
+          </div>
+          <p class="field__help">
+            O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira
+            utilização.
+          </p>
+        </section>
+        <section class="demo-group">
+          <h3 class="demo-heading">Continuar depois</h3>
+          <button class="btn btn--secondary">🔖 Salvar marcador</button>
+          <p class="field__help">
+            O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.
+          </p>
+        </section>
+      </div></template
+    >
+    <template id="revisao"
+      ><p class="back-link">
+        <a href="#"><span aria-hidden="true">←</span> Voltar aos Cadernos abertos</a>
+      </p>
+      <h1 class="demo-title">Idiomas · Palavras</h1>
+      <div class="card card--info lesson-review-banner">
+        <p class="lesson-review-banner__text">
+          <span>Revisando o Conteúdo 1 de</span> <strong>Inglês para viagem</strong>
+        </p>
+        <button class="btn btn--success">Concluir revisão</button>
+      </div>
+      <p class="field__help">
+        Aberta pela Fila do dia, a volta é "← Voltar à Fila do dia".
+      </p></template
+    >
+    <template id="estilo">
+      <style>
+        body {
+          min-height: 0;
+        }
+        .demo-title {
+          margin: 0;
+          font-size: 1.6rem;
+        }
+        .demo-head {
+          flex-wrap: wrap;
+          margin: 0.5rem 0;
+        }
+        .demo-reminder {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.88rem;
+          font-weight: 400;
+        }
+        .demo-name {
+          margin: 0;
+          font-size: 1.25rem;
+          overflow-wrap: anywhere;
+        }
+        .demo-group {
+          margin-top: 1rem;
+          padding-top: 0.9rem;
+          border-top: 1px solid var(--borda);
+        }
+        .demo-group .actions {
+          margin-top: 0.5rem;
+        }
+        .demo-group--study {
+          padding: 0.9rem;
+          border: 2px solid var(--primaria);
+          border-radius: var(--raio);
+        }
+        .demo-group .notebook-lessons__panel {
+          margin-top: 0.4rem;
+        }
+        .demo-group summary {
+          color: var(--primaria-texto);
+        }
+        /* As ações do arquivo avulso vão para baixo do nome, como já é no celular. */
+        .material {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .material__actions {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+        .demo-label {
+          margin: 0;
+          font-size: 0.95rem;
+          color: var(--texto-2);
+        }
+        .demo-area {
+          margin-top: 0.75rem;
+          padding: 1rem;
+        }
+        .demo-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+        .demo-two .card { margin: 0; }
+        .demo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
+        .demo-heading { margin: 0 0 0.6rem; font-size: 1.05rem; }
+        .demo-more { margin: 0 0 0.75rem; padding: 0.75rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); }
+        .demo-more summary { cursor: pointer; }
+        .demo-more summary .text-soft { display: block; }
+        .demo-more[open] summary { margin-bottom: 0.75rem; }
+        @media (max-width: 480px) { .demo-two, .demo-pair { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 480px) {
+          .demo-group--study .btn {
+            width: 100%;
+          }
+        }
+      </style>
+    </template>
+
+    <script>
+      for (const frame of document.querySelectorAll('iframe')) {
+        const part = (id) => document.getElementById(id).innerHTML;
+        frame.addEventListener('load', () => {
+          const page = frame.contentDocument;
+          if ('open' in frame.dataset) {
+            page.querySelectorAll('[data-can-open]').forEach((panel) => (panel.open = true));
+          }
+          const fit = () => (frame.height = page.body.scrollHeight);
+          fit();
+          new ResizeObserver(fit).observe(page.body);
+          page.addEventListener('toggle', fit, true);
+        });
+        frame.srcdoc = `<!doctype html><html lang="pt-BR" data-theme="${frame.dataset.theme || 'light'}">
+          <head><link rel="stylesheet" href="06-subtelas-demo.css" />${part('estilo')}</head>
+          <body><main class="content"><section class="screen">
+          ${frame.dataset.parts.split(' ').map(part).join('')}</section></main></body></html>`;
+      }
+    </script>
+  </body>
+</html>

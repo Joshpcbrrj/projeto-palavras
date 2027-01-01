@@ -25,7 +25,7 @@ A E13 organizou a tela inicial pelo Caderno, e o Prompt 3 (feito) trocou a parte
 ## Decisões
 
 - **Em vigor:** 8, 50, 53, 67, 68, 71, 73, 74c, 80, 81, 94, 102n e 119. Os nomes "Marcador com imagens" e "Marcador sem imagens" só mudam no 28 (119e).
-- **Abertas, para o quadro da primeira entrega:** as quatro propostas de "Analisar e propor no plano", respondidas com as demos.
+- **Respondidas com as demos:** as quatro propostas de "Analisar e propor no plano" e o "Adicionar ao caderno" do fim do estudo ([Decisão 124](../../DECISOES.md)).
 
 ## Leitura específica
 
@@ -38,14 +38,14 @@ A E13 organizou a tela inicial pelo Caderno, e o Prompt 3 (feito) trocou a parte
 
 Entra a organização: título, volta, ação principal, agrupamento das secundárias e nomes. Ficam fora:
 
-- Funcionalidade nova em qualquer tela.
+- Funcionalidade nova em qualquer tela, menos a da Decisão 124 (e): no fim do estudo, "Adicionar ao caderno" lista os Cadernos abertos, e "Criar Caderno" deixa o novo entre eles. Entra na parte 3/3, com testes próprios.
 - O visual definitivo e os ícones (28) e o nome SkillHNotes (32).
 - Os dois níveis do "Editar caderno" (7). O inventário só registra onde eles vão entrar.
 - O estudo avulso em `.shn` ([27c](27c-estudo-avulso-em-shn.md)). O inventário registra onde o "Salvar marcador" fica.
 
 ## Partes
 
-1. **Inventário e demos**, só documentação, com parada para a aprovação. Na mesma sessão saem as demos do [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md), cada uma aprovada antes do código do seu prompt (102n).
+1. **Inventário e demos (feito em 31/12/2026)**, só documentação, com parada para a aprovação. Na mesma sessão saem as demos do [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md), cada uma aprovada antes do código do seu prompt (102n).
 2. **Código**, com o plano feito a partir das demos aprovadas, cada parte num PR com a própria versão. Sugestão:
    - 1/3: Revisar e Cadernos abertos.
    - 2/3: Gerenciar e os diálogos do Caderno e do conteúdo.
@@ -103,7 +103,7 @@ ID 6 da matriz. Critério da revisão de qualidade (Decisão 94): cobrir links a
 
 ## Pendências e retomada
 
-As questões abertas são respondidas com as demos. Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
+A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. Próximo passo: o plano da parte 1/3 do código (Revisar e Cadernos abertos). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
 
 ## Encerramento
 

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Demo: opções de estudo, dois níveis, limite e contagem (Prompt 7)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        width: 1350px;
+        background: #dfe3ea;
+        color: #0f172a;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      .frames {
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+      }
+      .column {
+        display: grid;
+        gap: 28px;
+      }
+      .frame h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frames">
+      <div class="column">
+        <div class="frame">
+          <h2>1. Editor de um conteúdo do Caderno (computador)</h2>
+          <iframe title="1" width="930" data-parts="editor"></iframe>
+        </div>
+        <div class="frame">
+          <h2>2. Editar Caderno em dois níveis, com "Mais opções" aberto</h2>
+          <iframe title="2" width="930" data-open data-parts="caderno"></iframe>
+        </div>
+        <div class="frame">
+          <h2>3. Conteúdos no card do Caderno</h2>
+          <iframe title="3" width="930" data-parts="lista"></iframe>
+        </div>
+        <div class="frame">
+          <h2>4. Limite cheio, ao acrescentar um conteúdo</h2>
+          <iframe title="4" width="930" data-parts="limite"></iframe>
+        </div>
+      </div>
+      <div class="column">
+        <div class="frame">
+          <h2>5. Editar conteúdo de Idiomas, no celular</h2>
+          <iframe title="5" width="390" data-open data-parts="texto"></iframe>
+        </div>
+        <div class="frame">
+          <h2>6. Editar Caderno, tema escuro, em 320 px</h2>
+          <iframe title="6" width="320" data-theme="dark" data-parts="caderno"></iframe>
+        </div>
+      </div>
+    </div>
+    <template id="editor"
+      ><div class="content-bar">
+        <p class="back-link content-bar__back">
+          <a href="#"><span aria-hidden="true">←</span> Voltar aos Cadernos abertos</a>
+        </p>
+        <h1 class="content-bar__title">Editar conteúdo · Conteúdo 3 · Receitas da vó</h1>
+        <div class="content-bar__actions">
+          <button class="btn btn--secondary">Salvar avulso ▾</button
+          ><button class="btn btn--primary">Salvar no Caderno</button>
+        </div>
+      </div>
+      <div class="content-editor">
+        <form class="content-editor__form">
+          <div class="content-editor__row">
+            <label class="field"
+              ><span class="field__label">Tipo</span
+              ><select class="input">
+                <option>Receita</option>
+              </select></label
+            ><label class="field"
+              ><span class="field__label">Idioma do conteúdo</span
+              ><select class="input">
+                <option>🇧🇷 Português (Brasil)</option>
+              </select></label
+            >
+          </div>
+          <label class="field"
+            ><span class="field__label">Título</span
+            ><input class="input" value="Bolo de fubá" /></label
+          ><label class="field"
+            ><span class="field__label">Conteúdo</span
+            ><textarea class="input textarea" rows="5">
+3 ovos, 2 xícaras de fubá, 1 de açúcar.
+Bater tudo e assar por 40 minutos.</textarea>
+          </label>
+          <fieldset class="demo-study">
+            <legend class="field__label">Opções de estudo</legend>
+            <label class="toggle"
+              ><input type="checkbox" class="toggle__input" checked /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Estudar este conteúdo</span
+                ><span class="toggle__help"
+                  >Desligado, ele sai da revisão, e as datas ficam guardadas.</span
+                ></span
+              ></label
+            >
+            <div class="demo-pair">
+              <label class="field"
+                ><span class="field__label">Modo de revisão</span
+                ><select class="input">
+                  <option>Intervalo fixo</option>
+                </select></label
+              ><label class="field"
+                ><span class="field__label">Dias entre as revisões</span
+                ><input class="input" value="30" type="number"
+              /></label>
+            </div>
+            <p class="field__help">Revisado 3 vezes · Aberto 12 vezes</p>
+          </fieldset>
+          <div class="field">
+            <p class="field__label">Etiquetas</p>
+            <p class="demo-tags">
+              <span class="badge badge--neutral">#bolos</span>
+              <span class="badge badge--neutral">#café-da-tarde</span>
+              <button class="btn btn--secondary btn--small">Acrescentar etiqueta</button>
+            </p>
+            <span class="field__help">Para organizar e encontrar. Não mudam o estudo.</span>
+          </div>
+          <p class="field__help">
+            Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.
+          </p>
+        </form>
+        <aside class="content-book">
+          <h2 class="content-book__title">Como aparece no livro</h2>
+          <div class="content-book__page">
+            <p class="content-book__line"><strong>Título:</strong> Bolo de fubá</p>
+            <p class="content-book__line"><strong>Tipo:</strong> Receita</p>
+            <p class="content-book__line"><strong>Estudo:</strong> revisão a cada 30 dias</p>
+            <p class="content-book__line"><strong>Etiquetas:</strong> #bolos #café-da-tarde</p>
+            <hr class="content-book__rule" />
+            <p class="content-book__body demo-body">
+              3 ovos, 2 xícaras de fubá, 1 de açúcar.<br />Bater tudo e assar por 40 minutos.
+            </p>
+          </div>
+        </aside>
+      </div></template
+    >
+    <template id="caderno"
+      ><div class="dialog dialog--wide demo-dialog">
+        <div class="dialog__content">
+          <h2 class="dialog__title">Editar Caderno</h2>
+          <h3 class="demo-heading">Dados do Caderno</h3>
+          <label class="field"
+            ><span class="field__label">Título do Caderno</span
+            ><input class="input" value="Inglês para viagem"
+          /></label>
+          <div class="demo-pair">
+            <label class="field"
+              ><span class="field__label">Tipo do Caderno</span
+              ><select class="input">
+                <option>Idiomas</option>
+              </select></label
+            ><label class="field"
+              ><span class="field__label">Criado por (opcional)</span
+              ><input class="input" value="Ana"
+            /></label>
+          </div>
+          <details class="demo-more" data-can-open>
+            <summary>
+              <strong>Mais opções</strong
+              ><span class="text-soft text-small"
+                >Limite (500) e padrão dos conteúdos novos (Escada, tradução embaixo)</span
+              >
+            </summary>
+            <label class="field"
+              ><span class="field__label">Limite de conteúdos</span
+              ><input class="input" value="500" type="number" /><span class="field__help"
+                >De 12 (os que o Caderno já tem) a 500.</span
+              ></label
+            >
+            <h4 class="demo-heading">Padrão dos conteúdos novos</h4>
+            <p class="field__help">
+              Vale só para os próximos. Os conteúdos que já existem ficam como estão.
+            </p>
+            <div class="demo-pair">
+              <label class="field"
+                ><span class="field__label">Modo de revisão</span
+                ><select class="input">
+                  <option>Escada</option>
+                </select></label
+              ><label class="field"
+                ><span class="field__label">Tradução</span
+                ><select class="input">
+                  <option>Embaixo de cada linha</option>
+                </select></label
+              >
+            </div>
+            <label class="toggle"
+              ><input type="checkbox" class="toggle__input" /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Shadowing nos Textos</span></span
+              ></label
+            >
+          </details>
+          <section class="demo-group">
+            <h3 class="demo-heading">Conteúdos do Caderno (12)</h3>
+            <label class="field"
+              ><span class="field__label">Buscar pelo título ou pela etiqueta</span
+              ><input class="input" value=""
+            /></label>
+            <ol class="demo-list">
+              <li>
+                <span
+                  ><strong>1.</strong> Na cozinha
+                  <span class="text-soft text-small">· Palavras</span></span
+                ><button class="btn btn--secondary btn--small" aria-label="Editar · Conteúdo 1">
+                  ✏️ Editar
+                </button>
+              </li>
+              <li>
+                <span
+                  ><strong>2.</strong> No aeroporto
+                  <span class="text-soft text-small">· Frases</span></span
+                ><button class="btn btn--secondary btn--small" aria-label="Editar · Conteúdo 2">
+                  ✏️ Editar
+                </button>
+              </li>
+              <li>
+                <span
+                  ><strong>3.</strong> A day in London
+                  <span class="text-soft text-small">· Texto</span></span
+                ><button class="btn btn--secondary btn--small" aria-label="Editar · Conteúdo 3">
+                  ✏️ Editar
+                </button>
+              </li>
+              <li>
+                <span
+                  ><strong>4.</strong> Roupas
+                  <span class="text-soft text-small">· Palavras</span></span
+                ><button class="btn btn--secondary btn--small" aria-label="Editar · Conteúdo 4">
+                  ✏️ Editar
+                </button>
+              </li>
+            </ol>
+            <p class="field__help">
+              Role a lista para ver os 12. O que você mudou acima é salvo antes de abrir um
+              conteúdo.
+            </p>
+            <p>
+              <a class="menu__review" href="#"
+                >🗂️ Gerenciar páginas e conteúdos <span aria-hidden="true">→</span></a
+              >
+            </p>
+          </section>
+          <div class="dialog__actions">
+            <button class="btn btn--ghost">Cancelar</button
+            ><button class="btn btn--primary">Salvar</button>
+          </div>
+        </div>
+      </div></template
+    >
+    <template id="lista"
+      ><article class="card">
+        <h2 class="demo-name">Inglês para viagem</h2>
+        <p class="material__meta">4 conteúdos · Versão 7 · Inglês · viagem.shn</p>
+        <section class="demo-group">
+          <details class="notebook-lessons__panel" open>
+            <summary><strong>Conteúdos (4)</strong></summary>
+            <ol class="notebook-lessons">
+              <li>
+                <strong>Conteúdo 1</strong> · <span class="notebook-lessons__type">Palavras</span> ·
+                Na cozinha
+                <span class="notebook-lessons__tags"
+                  ><span class="badge badge--neutral">#casa</span></span
+                ><span class="text-soft text-small"
+                  >Estudo: revisão em escada · tradução embaixo</span
+                ><span class="text-soft text-small"
+                  >Revisar em: 2 de jan. de 2027 · Revisado 1 vez · Aberto 4 vezes</span
+                ><button class="btn btn--secondary btn--small">✏️ Editar</button>
+                <button class="btn btn--primary btn--small">Revisar</button>
+              </li>
+              <li>
+                <strong>Conteúdo 2</strong> · <span class="notebook-lessons__type">Frases</span> ·
+                No aeroporto <span class="notebook-lessons__tags"></span
+                ><span class="text-soft text-small"
+                  >Estudo: revisão a cada 15 dias · tradução ao final</span
+                ><span class="text-soft text-small"
+                  >Revisar em: 10 de jan. de 2027 · Ainda não revisado · Aberto 1 vez</span
+                ><button class="btn btn--secondary btn--small">✏️ Editar</button>
+                <button class="btn btn--primary btn--small">Revisar</button>
+              </li>
+              <li>
+                <strong>Conteúdo 3</strong> · <span class="notebook-lessons__type">Texto</span> · A
+                day in London
+                <span class="notebook-lessons__tags"
+                  ><span class="badge badge--neutral">#leitura</span></span
+                ><span class="text-soft text-small"
+                  >Estudo: sem revisão · tradução ao final · shadowing</span
+                ><span class="text-soft text-small">Aberto 27 vezes</span
+                ><button class="btn btn--secondary btn--small">✏️ Editar</button>
+              </li>
+              <li>
+                <strong>Conteúdo 4</strong> · <span class="notebook-lessons__type">Palavras</span> ·
+                Roupas
+                <span class="notebook-lessons__tags"
+                  ><span class="badge badge--neutral">Fora do estudo</span></span
+                ><span class="text-soft text-small">Estudo: pausado · revisão em escada</span
+                ><span class="text-soft text-small"
+                  >Revisado mais de 10 mil vezes · Aberto mais de 10 mil vezes</span
+                ><button class="btn btn--secondary btn--small">✏️ Editar</button>
+              </li>
+            </ol>
+          </details>
+        </section>
+      </article></template
+    >
+    <template id="limite"
+      ><div class="dialog dialog--wide demo-dialog">
+        <div class="dialog__content">
+          <h2 class="dialog__title">Este Caderno está cheio</h2>
+          <p class="dialog__message">
+            <strong>Inglês para viagem</strong> chegou ao limite de 12 conteúdos que você escolheu.
+            Para acrescentar este, aumente o limite em "Editar Caderno". O conteúdo que você
+            escreveu continua aqui.
+          </p>
+          <div class="dialog__actions">
+            <button class="btn btn--ghost">Cancelar</button
+            ><button class="btn btn--primary">✏️ Editar Caderno</button>
+          </div>
+        </div>
+      </div></template
+    >
+    <template id="texto"
+      ><div class="dialog dialog--wide demo-dialog">
+        <div class="dialog__content">
+          <h2 class="dialog__title">Editar conteúdo</h2>
+          <p class="field__help"><strong>Conteúdo 3</strong> · A day in London</p>
+          <label class="field"
+            ><span class="field__label">Acrescentar parágrafos no fim</span
+            ><textarea class="input textarea" rows="3"></textarea
+            ><span class="field__help"
+              >As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.</span
+            ></label
+          ><label class="field"
+            ><span class="field__label">Nota do conteúdo</span
+            ><textarea class="input textarea" rows="2"></textarea>
+          </label>
+          <details class="demo-more" data-can-open>
+            <summary>
+              <strong>Opções de estudo</strong
+              ><span class="text-soft text-small">Sem revisão, tradução ao final e shadowing</span>
+            </summary>
+            <label class="toggle"
+              ><input type="checkbox" class="toggle__input" checked /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Estudar este conteúdo</span></span
+              ></label
+            ><label class="field"
+              ><span class="field__label">Modo de revisão</span
+              ><select class="input">
+                <option>Sem revisão</option>
+              </select></label
+            ><label class="field"
+              ><span class="field__label">Tradução</span
+              ><select class="input">
+                <option>Ao final do texto</option></select
+              ><span class="field__help">No app, no PDF e no EPUB.</span></label
+            ><label class="toggle"
+              ><input type="checkbox" class="toggle__input" checked /><span
+                class="toggle__track"
+                aria-hidden="true"
+              ></span
+              ><span class="toggle__text"
+                ><span class="toggle__label">Shadowing</span
+                ><span class="toggle__help"
+                  >O leitor abre com o "Modo shadowing" ligado.</span
+                ></span
+              ></label
+            >
+            <p class="field__help">Aberto 27 vezes</p>
+          </details>
+          <details class="demo-more">
+            <summary>
+              <strong>Mais opções</strong
+              ><span class="text-soft text-small"
+                >Variante (Inglês EUA), tipo (Texto) e etiquetas (#leitura)</span
+              >
+            </summary>
+          </details>
+          <p class="field__help">
+            Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.
+          </p>
+          <div class="dialog__actions">
+            <button class="btn btn--ghost">Cancelar</button
+            ><button class="btn btn--primary">Salvar edição</button>
+          </div>
+        </div>
+      </div></template
+    >
+    <template id="estilo">
+      <style>
+        body {
+          min-height: 0;
+        }
+        .demo-title {
+          margin: 0;
+          font-size: 1.6rem;
+        }
+        .demo-head {
+          flex-wrap: wrap;
+          margin: 0.5rem 0;
+        }
+        .demo-reminder {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.88rem;
+          font-weight: 400;
+        }
+        .demo-name {
+          margin: 0;
+          font-size: 1.25rem;
+          overflow-wrap: anywhere;
+        }
+        .demo-group {
+          margin-top: 1rem;
+          padding-top: 0.9rem;
+          border-top: 1px solid var(--borda);
+        }
+        .demo-group .actions {
+          margin-top: 0.5rem;
+        }
+        .demo-group--study {
+          padding: 0.9rem;
+          border: 2px solid var(--primaria);
+          border-radius: var(--raio);
+        }
+        .demo-group .notebook-lessons__panel {
+          margin-top: 0.4rem;
+        }
+        .demo-group summary {
+          color: var(--primaria-texto);
+        }
+        /* As ações do arquivo avulso vão para baixo do nome, como já é no celular. */
+        .material {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .material__actions {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+        .demo-label {
+          margin: 0;
+          font-size: 0.95rem;
+          color: var(--texto-2);
+        }
+        .demo-area {
+          margin-top: 0.75rem;
+          padding: 1rem;
+        }
+        .demo-dialog { display: block; max-width: 100%; margin: 0.5rem auto; }
+        .demo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
+        .demo-heading { margin: 0 0 0.6rem; font-size: 1.05rem; }
+        .demo-more { margin: 0.5rem 0 1rem; padding: 0.75rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); }
+        .demo-more summary { color: var(--primaria-texto); cursor: pointer; }
+        .demo-more summary .text-soft { display: block; }
+        .demo-more[open] summary { margin-bottom: 0.75rem; }
+        .demo-body { white-space: normal; }
+        .notebook-lessons__tags:empty { display: none; }
+        .demo-study { margin: 0 0 1rem; padding: 0.75rem; border: 1px solid var(--borda); border-radius: var(--raio); }
+        .demo-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.25rem 0; }
+        .demo-list { max-height: 15rem; overflow-y: auto; margin: 0 0 0.5rem; padding: 0; list-style: none; border: 1px solid var(--borda); border-radius: var(--raio); }
+        .demo-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--borda); }
+        @media (max-width: 480px) { .demo-pair { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 480px) {
+          .demo-group--study .btn {
+            width: 100%;
+          }
+        }
+      </style>
+    </template>
+
+    <script>
+      for (const frame of document.querySelectorAll('iframe')) {
+        const part = (id) => document.getElementById(id).innerHTML;
+        frame.addEventListener('load', () => {
+          const page = frame.contentDocument;
+          if ('open' in frame.dataset) {
+            page.querySelectorAll('[data-can-open]').forEach((panel) => (panel.open = true));
+          }
+          const fit = () => (frame.height = page.body.scrollHeight);
+          fit();
+          new ResizeObserver(fit).observe(page.body);
+          page.addEventListener('toggle', fit, true);
+        });
+        frame.srcdoc = `<!doctype html><html lang="pt-BR" data-theme="${frame.dataset.theme || 'light'}">
+          <head><link rel="stylesheet" href="06-subtelas-demo.css" />${part('estilo')}</head>
+          <body><main class="content"><section class="screen">
+          ${frame.dataset.parts.split(' ').map(part).join('')}</section></main></body></html>`;
+      }
+    </script>
+  </body>
+</html>

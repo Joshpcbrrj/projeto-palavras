@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Demo: Gerenciar Caderno (Prompt 6)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        width: 1350px;
+        background: #dfe3ea;
+        color: #0f172a;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      .frames {
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+      }
+      .column {
+        display: grid;
+        gap: 28px;
+      }
+      .frame h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frames">
+      <div class="column">
+        <div class="frame">
+          <h2>1. Vendo como PDF, com duas alterações (computador)</h2>
+          <iframe
+            title="1"
+            width="930"
+            data-parts="topo painelinicio conteudos pdf painelfim outro"
+          ></iframe>
+        </div>
+        <div class="frame">
+          <h2>3. Vendo como EPUB, com alterações, downloads e "Abrir outro Caderno" abertos</h2>
+          <iframe
+            title="3"
+            width="930"
+            data-open
+            data-parts="topo painelinicio conteudos epub painelfim outro"
+          ></iframe>
+        </div>
+        <div class="frame">
+          <h2>5. Pelo endereço direto, sem Caderno aberto</h2>
+          <iframe title="5" width="930" data-parts="vazio"></iframe>
+        </div>
+      </div>
+      <div class="column">
+        <div class="frame">
+          <h2>2. A mesma tela no celular</h2>
+          <iframe
+            title="2"
+            width="390"
+            data-parts="topo painelinicio conteudos pdf painelfim outro"
+          ></iframe>
+        </div>
+        <div class="frame">
+          <h2>4. Tema escuro, em 320 px</h2>
+          <iframe
+            title="4"
+            width="320"
+            data-theme="dark"
+            data-parts="topo painelinicio conteudos epub painelfim outro"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+    <template id="topo"
+      ><p class="back-link">
+        <a href="#"><span aria-hidden="true">←</span> Voltar aos Cadernos abertos</a>
+      </p>
+      <h1 class="demo-title">Gerenciar Caderno</h1>
+      <article class="card">
+        <h2 class="demo-name">Inglês para viagem</h2>
+        <p class="material__meta">2 conteúdos · Versão 2 · Inglês · viagem.shn</p>
+        <section class="demo-group demo-group--study">
+          <p class="material__reviews"><strong>2 alterações ainda não baixadas</strong></p>
+          <p class="material__meta">
+            O arquivo que você abriu não muda. Salve para baixar a versão nova.
+          </p>
+          <div class="actions">
+            <button class="btn btn--primary">💾 Salvar meu Caderno (.shn)</button
+            ><button class="btn btn--secondary">↶ Desfazer a última alteração</button>
+          </div>
+          <details class="notebook-lessons__panel" data-can-open>
+            <summary>Alterações (2)</summary>
+            <ol class="manage-changes">
+              <li>Conteúdo 1: 1 item marcado como "Entendi"</li>
+              <li>Conteúdo 2: revisão em 27 de dez. de 2026</li>
+            </ol>
+          </details>
+          <details class="notebook-lessons__panel" data-can-open>
+            <summary>Baixar em outros formatos</summary>
+            <div class="actions">
+              <button class="btn btn--secondary btn--small">⬇ Salvar em JSON</button
+              ><button class="btn btn--secondary btn--small">⬇ Baixar PDF</button
+              ><button class="btn btn--secondary btn--small">⬇ Baixar EPUB</button
+              ><button class="btn btn--secondary btn--small">📦 Baixar tudo (ZIP)</button>
+            </div>
+            <details class="notebook-download__more">
+              <summary>O que vai em cada arquivo</summary>
+            </details>
+          </details>
+        </section>
+      </article></template
+    >
+    <template id="conteudos"
+      ><div class="manage__side">
+        <div class="card">
+          <h2 class="section__title">Conteúdos (2)</h2>
+          <ol class="manage-lessons">
+            <li class="manage-lesson">
+              <p class="manage-lesson__title"><strong>Conteúdo 1</strong> · Na cozinha</p>
+              <div class="manage-lesson__actions">
+                <button class="btn btn--ghost btn--small">Ver na prévia</button>
+                <button
+                  class="btn btn--ghost btn--small btn--icon"
+                  aria-label="Mover o Conteúdo 1 para cima"
+                  disabled
+                >
+                  ↑
+                </button>
+                <button
+                  class="btn btn--ghost btn--small btn--icon"
+                  aria-label="Mover o Conteúdo 1 para baixo"
+                >
+                  ↓
+                </button>
+                <button class="btn btn--danger-soft btn--small">Apagar conteúdo</button>
+              </div>
+              <div class="manage-lesson__fields">
+                <label class="field manage-lesson__date"
+                  ><span class="field__label">Revisar em</span
+                  ><input class="input" type="date" value="2026-12-21"
+                /></label>
+                <label class="manage-lesson__study"
+                  ><input type="checkbox" checked /><span>Estudar este conteúdo</span></label
+                >
+              </div>
+            </li>
+            <li class="manage-lesson">
+              <p class="manage-lesson__title"><strong>Conteúdo 2</strong> · No aeroporto</p>
+              <div class="manage-lesson__actions">
+                <button class="btn btn--ghost btn--small">Ver na prévia</button>
+                <button
+                  class="btn btn--ghost btn--small btn--icon"
+                  aria-label="Mover o Conteúdo 2 para cima"
+                >
+                  ↑
+                </button>
+                <button
+                  class="btn btn--ghost btn--small btn--icon"
+                  aria-label="Mover o Conteúdo 2 para baixo"
+                  disabled
+                >
+                  ↓
+                </button>
+                <button class="btn btn--danger-soft btn--small">Apagar conteúdo</button>
+              </div>
+              <div class="manage-lesson__fields">
+                <label class="field manage-lesson__date"
+                  ><span class="field__label">Revisar em</span
+                  ><input class="input" type="date" value="2026-12-27"
+                /></label>
+                <label class="manage-lesson__study"
+                  ><input type="checkbox" checked /><span>Estudar este conteúdo</span></label
+                >
+              </div>
+            </li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2 class="section__title">Dados do Caderno</h2>
+          <label class="field"
+            ><span class="field__label">Modo de revisão</span
+            ><select class="input">
+              <option>Escada</option>
+            </select></label
+          ><button class="btn btn--secondary btn--small">✏️ Editar Caderno</button>
+        </div>
+      </div></template
+    >
+    <template id="pdf"
+      ><div class="card manage__viewer">
+        <div class="section__header">
+          <h2 class="section__title">Prévia do Caderno</h2>
+          <button class="btn btn--secondary btn--small">🔄 Atualizar prévia</button>
+        </div>
+        <fieldset class="demo-choice">
+          <legend class="field__label">Ver como</legend>
+          <label class="demo-option"
+            ><input type="radio" name="ver" checked /><span>PDF</span></label
+          ><label class="demo-option"><input type="radio" name="ver" /><span>EPUB</span></label>
+        </fieldset>
+        <p class="field__help">Prévia atualizada em 0.6 s.</p>
+        <div class="actions manage__pages">
+          <button class="btn btn--ghost btn--small">← Anterior</button
+          ><label class="manage__page-field"
+            ><span>Página</span><input class="input" type="number" value="4" /><span
+              >de 6</span
+            ></label
+          ><button class="btn btn--ghost btn--small">Próxima →</button>
+        </div>
+        <div class="manage__page">
+          <div class="manage__canvas demo-page">
+            <h4>Conteúdo 1 · Na cozinha</h4>
+            <p><strong>kitchen</strong><br />cozinha</p>
+            <p><strong>spoon</strong><br />colher</p>
+            <p><strong>fork</strong><br />garfo</p>
+            <p><strong>knife</strong><br />faca</p>
+          </div>
+        </div>
+        <p class="field__label">Conteúdo 1 · página 1</p>
+        <fieldset class="manage-items">
+          <legend class="field__label">Itens desta página</legend>
+          <ul class="manage-items__list">
+            <li>
+              <label class="manage-items__item"
+                ><input type="checkbox" /><span>kitchen</span
+                ><span class="badge badge--success">Entendi</span></label
+              >
+            </li>
+            <li>
+              <label class="manage-items__item"
+                ><input type="checkbox" checked /><span>spoon</span></label
+              >
+            </li>
+            <li>
+              <label class="manage-items__item"
+                ><input type="checkbox" checked /><span>fork</span></label
+              >
+            </li>
+            <li>
+              <label class="manage-items__item"><input type="checkbox" /><span>knife</span></label>
+            </li>
+          </ul>
+        </fieldset>
+        <div class="actions">
+          <button class="btn btn--ghost btn--small">Selecionar todos</button
+          ><button class="btn btn--secondary btn--small">Entendi</button
+          ><button class="btn btn--secondary btn--small">Revisar</button
+          ><button class="btn btn--danger-soft btn--small">🗑 Apagar página</button>
+        </div>
+      </div></template
+    >
+    <template id="epub"
+      ><div class="card manage__viewer">
+        <div class="section__header">
+          <h2 class="section__title">Prévia do Caderno</h2>
+          <button class="btn btn--secondary btn--small">🔄 Atualizar prévia</button>
+        </div>
+        <fieldset class="demo-choice">
+          <legend class="field__label">Ver como</legend>
+          <label class="demo-option"><input type="radio" name="ver" /><span>PDF</span></label
+          ><label class="demo-option"
+            ><input type="radio" name="ver" checked /><span>EPUB</span></label
+          >
+        </fieldset>
+        <p class="field__help">Prévia atualizada em 0.6 s.</p>
+        <div class="actions manage__pages">
+          <button class="btn btn--ghost btn--small">← Anterior</button
+          ><label class="manage__page-field"
+            ><span>Capítulo</span
+            ><select class="input manage__chapter">
+              <option>Conteúdo 1 · Na cozinha</option>
+            </select></label
+          ><button class="btn btn--ghost btn--small">Próximo →</button>
+        </div>
+        <div class="manage__sections">
+          <p class="field__label">Seções deste conteúdo</p>
+          <div class="actions">
+            <button class="btn btn--secondary btn--small" aria-pressed="true">Seção 1</button>
+          </div>
+          <p class="field__help">Cada seção tem os mesmos itens de uma página do PDF do Caderno.</p>
+        </div>
+        <div class="manage__page manage__page--epub">
+          <div class="epub-page">
+            <h4>Conteúdo 1 · Na cozinha</h4>
+            <p class="epub-page__section">Seção 1</p>
+            <p><strong>kitchen</strong><br />cozinha</p>
+            <p><strong>spoon</strong><br />colher</p>
+            <p><strong>fork</strong><br />garfo</p>
+            <p><strong>knife</strong><br />faca</p>
+          </div>
+        </div>
+        <p class="field__label">Conteúdo 1 · seção 1</p>
+        <fieldset class="manage-items">
+          <legend class="field__label">Itens desta seção</legend>
+          <ul class="manage-items__list">
+            <li>
+              <label class="manage-items__item"
+                ><input type="checkbox" /><span>kitchen</span
+                ><span class="badge badge--success">Entendi</span></label
+              >
+            </li>
+            <li>
+              <label class="manage-items__item"
+                ><input type="checkbox" checked /><span>spoon</span></label
+              >
+            </li>
+            <li>
+              <label class="manage-items__item"
+                ><input type="checkbox" checked /><span>fork</span></label
+              >
+            </li>
+            <li>
+              <label class="manage-items__item"><input type="checkbox" /><span>knife</span></label>
+            </li>
+          </ul>
+        </fieldset>
+        <div class="actions">
+          <button class="btn btn--ghost btn--small">Selecionar todos</button
+          ><button class="btn btn--secondary btn--small">Entendi</button
+          ><button class="btn btn--secondary btn--small">Revisar</button
+          ><button class="btn btn--danger-soft btn--small">🗑 Apagar seção</button>
+        </div>
+      </div></template
+    >
+    <template id="outro"
+      ><div class="card">
+        <details class="demo-other" data-can-open>
+          <summary><strong>Abrir outro Caderno</strong></summary>
+          <label class="file-area demo-area" tabindex="0"
+            ><span class="file-area__title">📂 Arraste o Caderno aqui ou clique para escolher</span
+            ><span class="file-area__help">.shn, JSON, PDF ou EPUB do Caderno</span></label
+          >
+        </details>
+      </div></template
+    >
+    <template id="vazio"
+      ><p class="back-link">
+        <a href="#"><span aria-hidden="true">←</span> Voltar ao início</a>
+      </p>
+      <h1 class="demo-title">Gerenciar Caderno</h1>
+      <p class="text-soft">
+        Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo
+        enviado não muda: o app gera uma versão nova para baixar.
+      </p>
+      <div class="card">
+        <label class="file-area " tabindex="0"
+          ><span class="file-area__icon" aria-hidden="true">📂</span
+          ><span class="file-area__title">Arraste o Caderno aqui ou clique para escolher</span
+          ><span class="file-area__help">.shn, JSON, PDF ou EPUB do Caderno</span></label
+        >
+      </div></template
+    >
+    <template id="painelinicio">[[</template>
+    <template id="painelfim">]]</template>
+    <template id="estilo">
+      <style>
+        body {
+          min-height: 0;
+        }
+        .demo-title {
+          margin: 0;
+          font-size: 1.6rem;
+        }
+        .demo-head {
+          flex-wrap: wrap;
+          margin: 0.5rem 0;
+        }
+        .demo-reminder {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.88rem;
+          font-weight: 400;
+        }
+        .demo-name {
+          margin: 0;
+          font-size: 1.25rem;
+          overflow-wrap: anywhere;
+        }
+        .demo-group {
+          margin-top: 1rem;
+          padding-top: 0.9rem;
+          border-top: 1px solid var(--borda);
+        }
+        .demo-group .actions {
+          margin-top: 0.5rem;
+        }
+        .demo-group--study {
+          padding: 0.9rem;
+          border: 2px solid var(--primaria);
+          border-radius: var(--raio);
+        }
+        .demo-group .notebook-lessons__panel {
+          margin-top: 0.4rem;
+        }
+        .demo-group summary {
+          color: var(--primaria-texto);
+        }
+        /* As ações do arquivo avulso vão para baixo do nome, como já é no celular. */
+        .material {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .material__actions {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+        .demo-label {
+          margin: 0;
+          font-size: 0.95rem;
+          color: var(--texto-2);
+        }
+        .demo-area {
+          margin-top: 0.75rem;
+          padding: 1rem;
+        }
+        .manage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin: 1rem 0; }
+        .demo-other summary { color: var(--primaria-texto); cursor: pointer; }
+        .demo-choice { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; padding: 0; border: 0; }
+        .demo-option { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--borda); border-radius: var(--raio); cursor: pointer; }
+        .demo-option:has(:checked) { border: 2px solid var(--primaria); font-weight: 700; }
+        .manage__page-field { max-width: 100%; } .manage__page-field .manage__chapter { flex: 1 1 11rem; width: 11rem; min-width: 0; }
+        .demo-page { padding: 8%; color: #111827; overflow: hidden; }
+        .demo-page h4, .epub-page h4 { margin: 0 0 1rem; color: #6d28d9; }
+        @media (max-width: 900px) { .manage { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 480px) {
+          .demo-group--study .btn {
+            width: 100%;
+          }
+        }
+      </style>
+    </template>
+
+    <script>
+      for (const frame of document.querySelectorAll('iframe')) {
+        const part = (id) => document.getElementById(id).innerHTML;
+        frame.addEventListener('load', () => {
+          const page = frame.contentDocument;
+          if ('open' in frame.dataset) {
+            page.querySelectorAll('[data-can-open]').forEach((panel) => (panel.open = true));
+          }
+          const fit = () => (frame.height = page.body.scrollHeight);
+          fit();
+          new ResizeObserver(fit).observe(page.body);
+          page.addEventListener('toggle', fit, true);
+        });
+        frame.srcdoc = `<!doctype html><html lang="pt-BR" data-theme="${frame.dataset.theme || 'light'}">
+          <head><link rel="stylesheet" href="06-subtelas-demo.css" />${part('estilo')}</head>
+          <body><main class="content"><section class="screen">
+          ${frame.dataset.parts.split(' ').map(part).join('').replace('[[', '<div class="manage">').replace(']]', '</div>')}</section></main></body></html>`;
+      }
+    </script>
+  </body>
+</html>
