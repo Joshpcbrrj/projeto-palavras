@@ -36,6 +36,7 @@ import { applyOpenNotes } from '../../study/notebook-notes.js';
 import { hasNotebookData } from '../../study/notebook-file-types.js';
 import { manageHref } from '../../study/home-actions.js';
 import { SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../../study/save-status.js';
+import { showNewVersion } from '../notebookActions.js';
 import { downloadFromPanel, keepsNotebook } from '../notebookDownload.js';
 import { showSaveStatus } from '../saveStatus.js';
 import { openEditLesson } from '../notebookEdit.js';
@@ -61,14 +62,14 @@ const fileFormat = (name) => (/\.epub$/i.test(name) ? NOTEBOOK_FORMATS.EPUB : NO
  * atualizado: o PDF e o EPUB saem desse mesmo JSON (Prompt 22). Os arquivos saem com o nome do
  * arquivo aberto, ou como `caderno_<título>` depois de renomear (E10).
  */
-export function versionToDownload(visit, openEntry) {
+export function versionToDownload(visit, openEntry, { hoje } = {}) {
   let version;
   let fresh;
   ({
     moments: visit.moments,
     versao: version,
     fresh,
-  } = downloadVersion(visit.moments, openEntry, { idioma: currentLanguage() }));
+  } = downloadVersion(visit.moments, openEntry, { hoje, idioma: currentLanguage() }));
   if (fresh && openEntry.reviewed) toast.info(LESSON_REVIEW_TEXTS.jsonAtualizado);
   return {
     caderno: version.caderno,
@@ -81,6 +82,32 @@ export function versionToDownload(visit, openEntry) {
       }),
     },
   };
+}
+
+/**
+ * "Caderno pronto para baixar" de um Caderno aberto (Decisão 124e): os mesmos arquivos do painel do
+ * card, com a mesma versão. Baixar o `.shn`, o ZIP ou o JSON também tira a pendência do card.
+ * @param {string} id
+ * @param {{hoje?: Date, onSaved?: () => void}} [options] `onSaved`, depois desse download
+ */
+export function showOpenVersion(visit, id, { hoje = new Date(), onSaved } = {}) {
+  const openEntry = visit.state.notebooks.find((c) => c.id === id);
+  const { caderno: version, options } = versionToDownload(visit, openEntry, { hoje });
+  return showNewVersion(openEntry.caderno, {
+    hoje,
+    version,
+    downloadOptions: options,
+    onSaved({ nome }) {
+      // Uma mudança feita durante a geração não entrou no arquivo: a pendência dela continua.
+      visit.state = {
+        ...visit.state,
+        notebooks: visit.state.notebooks.map((c) =>
+          c === openEntry ? markDownloaded(c, nome) : c
+        ),
+      };
+      onSaved?.();
+    },
+  });
 }
 
 /** Troca um completo já baixado pelo `.shn` e o PDF ou EPUB do formato do arquivo aberto. */

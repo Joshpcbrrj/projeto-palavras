@@ -10,6 +10,7 @@ import { catalogKeys } from '../js/services/i18n.js';
 import { settings } from '../js/services/settings.js';
 import { finishBack, openFrom } from '../js/ui/backLink.js';
 import { STUDY_OUTPUT_TEXTS } from '../js/ui/studyOutputs.js';
+import { clearNotebooks } from '../js/ui/openNotebooks.js';
 
 let root;
 let screen;
@@ -22,6 +23,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  clearNotebooks();
   screen?.unmount();
   screen = null;
   setNavigator(() => {});

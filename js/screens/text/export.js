@@ -21,7 +21,7 @@ import {
 } from '../../ui/exportActions.js';
 import { openMp3Export } from '../../ui/mp3Dialog.js';
 import { bindMoreOptions } from '../../ui/moreOptions.js';
-import { bindNotebookButtons } from '../../ui/notebookActions.js';
+import { bindNotebookButtons } from '../../ui/addToNotebook.js';
 import { STUDY_OUTPUT_TEXTS, fileOptionsHtml, studyOutputsHtml } from '../../ui/studyOutputs.js';
 import { toast } from '../../ui/toast.js';
 import { textExportPackage } from '../../study/study-export.js';

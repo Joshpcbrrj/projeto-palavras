@@ -8,11 +8,14 @@ import { TYPES, UI_LANGUAGES } from '../js/config.js';
 import { translate } from '../js/services/i18n.js';
 import { settings } from '../js/services/settings.js';
 import { NOTEBOOK_MESSAGES, serializeNotebook } from '../js/study/notebook.js';
-import { openAppendLesson, openCreateNotebook } from '../js/ui/notebookActions.js';
+import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
+import { openAppendLesson } from '../js/ui/addToNotebook.js';
+import { openCreateNotebook } from '../js/ui/notebookActions.js';
 import { openEditLesson } from '../js/ui/notebookEdit.js';
 import { LESSON_DETAILS_TEXTS } from '../js/ui/lessonDetailsForm.js';
 import { toast } from '../js/ui/toast.js';
 import { MUSIC_TODAY, musicNotebook } from './helpers/music-notebook.js';
+import { clearNotebooks, openCreatedNotebook } from '../js/ui/openNotebooks.js';
 
 const LATER = new Date(2026, 11, 9, 9, 0);
 const song = (data = {}) => ({
@@ -50,6 +53,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  clearNotebooks();
   dialogs().forEach((d) => d.remove());
   vi.restoreAllMocks();
 });
@@ -236,20 +240,18 @@ describe('acrescentar lição', () => {
   });
 });
 
-describe('acrescentar lição: outro Caderno enviado', () => {
-  test('com dois Cadernos diferentes, a seção sai', async () => {
+describe('acrescentar lição: outro Caderno aberto', () => {
+  test('a seção acompanha o tipo do Caderno escolhido', async () => {
+    openCreatedNotebook(musicNotebook());
+    openCreatedNotebook(createNotebookFromMaterial(words(), { titulo: 'Inglês', hoje: LATER }));
     openAppendLesson(song());
     const d = last();
-    const input = d.querySelector('#uploadedNotebook');
-    const send = (notebook) => {
-      Object.defineProperty(input, 'files', { configurable: true, value: [jsonFile(notebook)] });
-      input.dispatchEvent(new Event('change'));
-    };
-    send(musicNotebook());
-    await vi.waitFor(() => expect(d.querySelector('[data-lesson-details]')).not.toBeNull());
-    send(musicNotebook());
-    await vi.waitFor(() => expect(d.querySelector('[data-lesson-details]')).toBeNull());
-    expect(d.querySelector('[data-append-lesson]').disabled).toBe(true);
+    const choices = [...d.querySelectorAll('input[name="targetNotebook"]')];
+    expect(d.querySelector('[data-lesson-type-select]').value).toBe('letra');
+    choices[1].checked = true;
+    choices[1].dispatchEvent(new Event('change', { bubbles: true }));
+    expect(d.querySelector('[data-lesson-type-select]').value).not.toBe('letra');
+    expect(d.querySelector('[data-append-lesson]').disabled).toBe(false);
   });
 });
 

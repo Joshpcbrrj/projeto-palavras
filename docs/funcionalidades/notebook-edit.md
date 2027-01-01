@@ -26,7 +26,7 @@ Mudar os dados do Caderno inteiro: título, criador e tipo.
 ## Alternativas
 
 - **Tipo que não aceita os conteúdos atuais:** a troca é aceita, e os conteúdos ficam, com a marca " · Misto". O diálogo diz quantos.
-- **Tipo restrito ao acrescentar um conteúdo:** o aviso oferece "Tornar Misto" (`needsMixed`). O mesmo aviso aparece em "Novo conteúdo", "Criar Caderno", "Incrementar ao Caderno" e "Editar conteúdo".
+- **Tipo restrito ao acrescentar um conteúdo:** o aviso oferece "Tornar Misto" (`needsMixed`). O mesmo aviso aparece em "Novo conteúdo", "Criar Caderno", "Adicionar ao caderno" e "Editar conteúdo".
 - **Desfazer:** com o tipo anterior ao "Tornar Misto" guardado na visita, o botão "Desfazer" volta ao tipo anterior. Os conteúdos de outros tipos continuam no Caderno, mas os novos desse tipo são recusados.
 - Cancelar ou Esc fecha sem mudar nada.
 

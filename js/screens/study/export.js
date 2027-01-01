@@ -16,7 +16,7 @@ import {
   saveProgress,
 } from '../../ui/exportActions.js';
 import { bindMoreOptions } from '../../ui/moreOptions.js';
-import { bindNotebookButtons } from '../../ui/notebookActions.js';
+import { bindNotebookButtons } from '../../ui/addToNotebook.js';
 import { STUDY_OUTPUT_TEXTS, fileOptionsHtml, studyOutputsHtml } from '../../ui/studyOutputs.js';
 import { slug } from '../../core/utils.js';
 import { translate } from '../../services/i18n.js';

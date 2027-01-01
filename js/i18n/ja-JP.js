@@ -902,7 +902,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'ノートを作成',
-  'Incrementar ao Caderno': 'ノートに追加',
   'Converter em Caderno': 'ノートに変換',
   'Título do Caderno': 'ノートのタイトル',
   'Criado por (opcional)': '作成者（任意）',
@@ -1646,7 +1645,6 @@ export default {
   'Um Caderno grande pode levar alguns segundos.': '大きなノートは数秒かかることがあります。',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     '変更は .shn か JSON にだけ保存されます。「ノートを保存」を使ってください。',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'ノートのファイル（.shn、JSON、PDF、EPUB）',
   'Escolher o .shn ou o JSON deste Caderno': 'このノートの .shn か JSON を選ぶ',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'ノートの .shn、JSON、PDF、EPUB のいずれかを送ってください。',

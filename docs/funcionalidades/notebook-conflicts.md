@@ -39,7 +39,7 @@ Quando a pessoa estuda em dois lugares, as cópias divergem. O app compara e aju
 - Os dias de estudo são a união; a última revisão, a mais recente; a data de criação, a mais antiga.
 - Os links internos das notas e da Nota de cada conteúdo de B passam para os ids novos.
 - O resultado é validado e sai com a maior versão + 1 no primeiro download.
-- Gerenciar, Incrementar e "Adicionar ao caderno" recusam o Caderno em conflito, com a mesma orientação.
+- O Gerenciar e o "Adicionar ao caderno" (do editor e do fim do estudo) recusam o Caderno em conflito, com a mesma orientação.
 
 ## Privacidade
 

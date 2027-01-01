@@ -1,13 +1,13 @@
 /**
- * Criar, converter e incrementar um Caderno (fases P5a, P5b, P5c, P5g e P7): os botões da
- * área de exportação, os diálogos de cada ação e a versão nova para download.
+ * Criar e converter um Caderno (fases P5a, P5b, P5g e P7): os botões do fim do estudo, o diálogo e a
+ * versão nova para download. O "Adicionar ao caderno" e as ligações dos botões ficam em
+ * `addToNotebook.js`, que usa os Cadernos abertos.
  *
- * A lógica fica em `js/study/notebook-material.js` (criar, converter, incrementar e idioma) e
- * em `js/services/uploaded-notebook.js` (ler o Caderno enviado); o download usa o painel do
- * Prompt 10 (`notebookDownload.js`), com a versão montada por `notebookForDownload`.
+ * A lógica fica em `js/study/notebook-material.js` (criar, converter, incrementar e idioma); o
+ * download usa o painel do Prompt 10 (`notebookDownload.js`), com a versão montada por `notebookForDownload`.
  *
  * As partes ficam em `js/ui/notebookActions/` (Prompt 2, Decisão 68): `common.js` (textos e
- * auxiliares), `append.js` (o envio e o "Incrementar ao Caderno"), `lessonList.js` (a lista
+ * auxiliares), `upload.js` (o Caderno enviado e o "Refazer"), `lessonList.js` (a lista
  * das lições) e `newVersion.js` (a versão nova para download). Este arquivo reexporta o que as
  * telas usam.
  */
@@ -36,7 +36,6 @@ import {
   showNotebookError,
   variantSelectHtml,
 } from './notebookActions/common.js';
-import { openAppendLesson } from './notebookActions/append.js';
 import { showNewVersion } from './notebookActions/newVersion.js';
 
 export {
@@ -44,11 +43,7 @@ export {
   showNotebookError,
   variantSelectHtml,
 } from './notebookActions/common.js';
-export {
-  openAppendLesson,
-  rebuildUploadedJson,
-  uploadStateHtml,
-} from './notebookActions/append.js';
+export { rebuildUploadedJson, uploadStateHtml } from './notebookActions/upload.js';
 export { goToLesson, lessonListHtml } from './notebookActions/lessonList.js';
 export { showNewVersion } from './notebookActions/newVersion.js';
 
@@ -65,35 +60,25 @@ export function notebookButtonsHtml(help) {
 }
 
 /**
- * Liga os botões do Caderno de uma tela.
- * @param {HTMLElement} root
- * @param {() => object|null} getMaterial campos de `createPackage` do material atual (ou
- *   null, se não houver material para usar)
- * @param {{onSaved?: (material: object) => void}} [options] `onSaved`, depois de baixar um arquivo que
- *   guarda o Caderno
- */
-export function bindNotebookButtons(root, getMaterial, { onSaved } = {}) {
-  root.querySelector('#btnCreateNotebook')?.addEventListener('click', () => {
-    const material = getMaterial();
-    if (material) openCreateNotebook(material, { onSaved: () => onSaved?.(material) });
-  });
-  root.querySelector('#btnAppendNotebook')?.addEventListener('click', () => {
-    const material = getMaterial();
-    if (material) openAppendLesson(material, { onSaved: () => onSaved?.(material) });
-  });
-}
-
-/**
  * Diálogo "Criar Caderno" (P5a) ou "Converter em Caderno" (P5b), na ordem do "Criar Caderno" da tela
  * inicial: o título, o tipo e o idioma do Caderno; a variante e o tipo do conteúdo; e "Mais opções".
  * O idioma-base do Caderno vem da variante e não muda depois.
  * @param {object} material campos de `createPackage` (o material atual ou o arquivo aberto)
- * @param {{converter?: boolean, hoje?: () => Date, onSaved?: () => void}} [options]
+ * @param {object} [options]
+ * @param {boolean} [options.converter]
+ * @param {() => Date} [options.hoje]
+ * @param {(notebook: object, info: {hoje: Date, previousType?: string}) => void} [options.onCreated] o que
+ *   fazer com o Caderno criado (padrão: mostrar a versão para baixar); `previousType`, o tipo escolhido
+ *   antes do "Tornar Misto"
  * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
  */
 export function openCreateNotebook(
   material,
-  { converter: convert = false, hoje: today = () => new Date(), onSaved } = {}
+  {
+    converter: convert = false,
+    hoje: today = () => new Date(),
+    onCreated = (notebook, { hoje }) => showNewVersion(notebook, { hoje }),
+  } = {}
 ) {
   const t = CREATE_NOTEBOOK_TEXTS;
   let created = null;
@@ -182,7 +167,10 @@ export function openCreateNotebook(
         }
         close();
         toast.sucesso(t.created);
-        showNewVersion(created, { hoje: moment, onSaved });
+        onCreated(created, {
+          hoje: moment,
+          ...(answer.turnMixed ? { previousType: chosen.tipo } : {}),
+        });
       });
     },
   });

@@ -26,7 +26,7 @@ const { TYPES } = await import('../js/config.js');
 const { createNotebookFromMaterial } = await import('../js/study/notebook-material.js');
 const { MANAGE_MESSAGES } = await import('../js/study/notebook-manage.js');
 const { EDIT_LESSON_TEXTS } = await import('../js/ui/notebookEdit.js');
-const { openAppendLesson } = await import('../js/ui/notebookActions.js');
+const { openAppendLesson } = await import('../js/ui/addToNotebook.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
 

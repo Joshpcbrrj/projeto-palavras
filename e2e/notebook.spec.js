@@ -432,7 +432,7 @@ test('tipos: incrementa o Caderno de Música com uma letra em outro idioma (E03)
   await dialog.getByRole('button', { name: '+ #rock' }).click();
   await dialog.getByLabel('Artista', { exact: true }).fill('Manu Chao');
   await dialog.getByLabel('Ano', { exact: true }).fill('1998');
-  await checkAccessibility(page, 'Incrementar ao Caderno de Música');
+  await checkAccessibility(page, 'Adicionar ao Caderno de Música');
   await dialog.getByRole('button', { name: 'Acrescentar conteúdo' }).click();
   await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
   const appended = await download(page, () =>

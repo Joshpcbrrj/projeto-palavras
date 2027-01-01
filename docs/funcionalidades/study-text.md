@@ -22,7 +22,7 @@ Ouvir um texto frase a frase e praticar a pronúncia, com o texto da própria pe
 2. **Ouvir:** o leitor fala frase a frase, com destaque da frase atual, velocidade ajustável, pausa, repetição, voltar e avançar, repetição A–B e escada de velocidade.
 3. **Shadowing:** oculta o texto e deixa revelar quando quiser, com pausa para repetir.
 4. Marcar trechos "Revisar" enquanto ouve.
-5. Em "Praticar este texto", estudar as palavras ou as frases dele. Em "Guardar este estudo", criar ou incrementar um Caderno, [baixar os arquivos](material-export.md) ou salvar o [Marcador](bookmark.md).
+5. Em "Praticar este texto", estudar as palavras ou as frases dele. Em "Guardar este estudo", criar um Caderno ou adicionar a um, [baixar os arquivos](material-export.md) ou salvar o [Marcador](bookmark.md).
 
 ## Alternativas
 

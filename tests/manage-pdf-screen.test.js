@@ -220,6 +220,13 @@ describe('envio do Caderno', () => {
     expect($('[data-waiting-json]')).toBeNull();
   });
 
+  test('dois Cadernos no mesmo envio: pede um só, e nenhum abre', async () => {
+    mount();
+    await upload(jsonFile(makeNotebook()), jsonFile(makeNotebook()));
+    expect(text('#manageUpload')).toContain('Envie os arquivos de um só Caderno.');
+    expect($('#manageWorkspace').children).toHaveLength(0);
+  });
+
   test('"Refazer o Caderno" abre a sessão com o Caderno refeito; cancelado, nada muda', async () => {
     const notebook = makeNotebook();
     mount();

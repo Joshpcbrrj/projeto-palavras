@@ -1,18 +1,20 @@
 /**
  * Aviso de tipo restrito e "Tornar Misto" nos diálogos (E12, Decisão 73): o seletor com os
  * outros tipos num grupo à parte, o aviso em "Novo conteúdo", "Criar Caderno" (tela inicial e a
- * partir de um material), "Incrementar ao Caderno" e "Editar conteúdo", e os textos nos 8 idiomas.
+ * partir de um material), "Adicionar ao caderno" e "Editar conteúdo", e os textos nos 8 idiomas.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { TYPES, UI_LANGUAGES } from '../js/config.js';
 import { settings } from '../js/services/settings.js';
 import { serializeNotebook } from '../js/study/notebook.js';
 import { createWrittenNotebook } from '../js/study/written-lesson.js';
-import { openAppendLesson, openCreateNotebook } from '../js/ui/notebookActions.js';
+import { openAppendLesson } from '../js/ui/addToNotebook.js';
+import { openCreateNotebook } from '../js/ui/notebookActions.js';
 import { openEditLesson } from '../js/ui/notebookEdit.js';
 import { RESTRICTED_TYPE_TEXTS, askTurnMixed } from '../js/ui/restrictedType.js';
 import { openCreateWrittenNotebook, openNewLesson } from '../js/ui/writtenLesson.js';
 import { toast } from '../js/ui/toast.js';
+import { clearNotebooks } from '../js/ui/openNotebooks.js';
 
 const TODAY = new Date(2026, 11, 12, 10, 0);
 const LATER = new Date(2026, 11, 14, 9, 0);
@@ -60,6 +62,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  clearNotebooks();
   dialogs().forEach((d) => d.remove());
   vi.restoreAllMocks();
 });
@@ -205,7 +208,7 @@ describe('"Criar Caderno"', () => {
   });
 });
 
-describe('"Incrementar ao Caderno"', () => {
+describe('"Adicionar ao caderno"', () => {
   test('Receita num Caderno de Música enviado: "Tornar Misto" e a lição entra', async () => {
     const closed = openAppendLesson(song(), { hoje: () => LATER });
     const d = last();
@@ -222,7 +225,9 @@ describe('"Incrementar ao Caderno"', () => {
     const result = await closed;
     expect(result.tipo).toBe('misto');
     expect(result.sessoes.at(-1).tipo).toBe('receita');
-    expect(result.versaoConteudo).toBe(2);
+    expect(last().querySelector('[data-new-version]').textContent).toMatch(
+      /Versão do conteúdo:\s*2/
+    );
   });
 });
 
@@ -290,7 +295,7 @@ describe('etiqueta recusada: a mensagem antes do aviso, e o diálogo continua', 
     expect(status(d)).toBe(tagMessage);
   });
 
-  test('"Incrementar ao Caderno"', async () => {
+  test('"Adicionar ao caderno"', async () => {
     openAppendLesson(song(), { hoje: () => LATER });
     const d = last();
     const input = d.querySelector('#uploadedNotebook');

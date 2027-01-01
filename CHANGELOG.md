@@ -5,6 +5,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.65.0] - 2027-01-01
+
+### Alterado
+
+- No fim do estudo e em Textos, "Incrementar ao Caderno" passa a se chamar "Adicionar ao caderno" e lista os Cadernos abertos, com "Abrir outro caderno…" para usar um arquivo (Prompt 6, última parte, Decisão 124). Antes, pedia sempre o arquivo.
+- O Caderno criado ou aumentado no fim do estudo fica em "Cadernos abertos" durante a visita. Dá para guardar vários estudos no mesmo Caderno e baixar uma versão só.
+- "Caderno pronto para baixar" continua aparecendo, e baixar por ela também marca o Caderno aberto como salvo.
+
 ## [3.64.0] - 2027-01-01
 
 ### Alterado

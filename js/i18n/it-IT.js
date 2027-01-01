@@ -905,7 +905,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Crea quaderno',
-  'Incrementar ao Caderno': 'Aggiungi al quaderno',
   'Converter em Caderno': 'Converti in quaderno',
   'Título do Caderno': 'Titolo del quaderno',
   'Criado por (opcional)': 'Creato da (facoltativo)',
@@ -1657,7 +1656,6 @@ export default {
     'Un quaderno grande può richiedere alcuni secondi.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'Le modifiche restano conservate solo nel .shn o nel JSON: usa "Salva il mio quaderno".',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'File del quaderno (.shn, JSON, PDF o EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Scegli il .shn o il JSON di questo quaderno',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Invia il .shn, il JSON, il PDF o l’EPUB del quaderno.',

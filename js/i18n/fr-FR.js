@@ -912,7 +912,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Créer un cahier',
-  'Incrementar ao Caderno': 'Ajouter au cahier',
   'Converter em Caderno': 'Convertir en cahier',
   'Título do Caderno': 'Titre du cahier',
   'Criado por (opcional)': 'Créé par (facultatif)',
@@ -1669,7 +1668,6 @@ export default {
     'Un grand cahier peut prendre quelques secondes.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'Les modifications ne sont conservées que dans le .shn ou le JSON : utilisez « Enregistrer mon cahier ».',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Fichier du cahier (.shn, JSON, PDF ou EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Choisir le .shn ou le JSON de ce cahier',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Envoyez le .shn, le JSON, le PDF ou l’EPUB du cahier.',

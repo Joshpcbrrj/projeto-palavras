@@ -43,6 +43,7 @@ import {
   newOpenLesson,
   openNotes,
   rebuildJson,
+  showOpenVersion,
 } from './openNotebooks/actions.js';
 
 export { BROKEN_COPY_BADGE } from './openNotebooks/card.js';
@@ -228,10 +229,11 @@ export function runNotebookAction(action, index, { lessonId, onChange = () => {}
 }
 
 /**
- * "Adicionar ao caderno" do editor geral (Prompt 3): o conteúdo entra no Caderno aberto, na
+ * "Adicionar ao caderno" do editor geral (Prompt 3) e do fim do estudo (Prompt 6): o conteúdo entra no Caderno aberto, na
  * posição escolhida, com a versão nova no próximo download (`addContentToOpen`).
  * @param {number} index o Caderno no card
- * @param {object} lesson a lição do editor (`contentLessonInput`, com o idioma)
+ * @param {object} lesson a lição do editor (`contentLessonInput`, com o idioma) ou, no fim do estudo,
+ *   `{ material, variante, licao }`
  * @param {{turnMixed?: boolean, posicao?: string}} [options]
  * @throws {import('../study/notebook.js').NotebookError} tipo recusado, limite, idioma
  */
@@ -270,7 +272,10 @@ export function openCreatedNotebook(notebook, { previousType } = {}) {
   state = registerCreatedNotebook(state, notebook, { previousType });
 }
 
-/** Abre no card o Caderno refeito pelo "Verificar arquivo" (`registerRebuiltNotebook`). */
+/** "Caderno pronto para baixar" de um Caderno aberto, pelo `id` (`showOpenVersion`). */
+export const showOpenNotebookVersion = (id, options) => showOpenVersion(visit, id, options);
+
+/** Abre no card o Caderno refeito pelo "Verificar arquivo" ou no fim do estudo (`registerRebuiltNotebook`). */
 export function openRebuiltNotebook(notebook, sourceName) {
   state = registerRebuiltNotebook(state, notebook, sourceName);
 }

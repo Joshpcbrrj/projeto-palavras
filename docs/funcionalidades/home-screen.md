@@ -37,4 +37,4 @@ Todos os itens são botões ou links com rótulo. Os ícones dos cartões têm 3
 
 ## Evolução
 
-Manual do app ([Prompts 37](../../prompts/abertos/37-guia-de-uso-1-2-conteudo-fonte.md) e [38](../../prompts/abertos/38-guia-de-uso-2-2-8-idiomas.md)) e subtelas ([Prompt 6](../../prompts/abertos/06-subtelas-da-tela-inicial.md)). Redesenho: [Prompt 28](../../prompts/abertos/28-redesign-de-layout-ui-ux.md).
+Manual do app ([Prompts 37](../../prompts/abertos/37-guia-de-uso-1-2-conteudo-fonte.md) e [38](../../prompts/abertos/38-guia-de-uso-2-2-8-idiomas.md)) e subtelas ([Prompt 6 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/3c9e110d86b357d1ab6d957c663b2fdf65bc3603/prompts/abertos/06-subtelas-da-tela-inicial.md)). Redesenho: [Prompt 28](../../prompts/abertos/28-redesign-de-layout-ui-ux.md).

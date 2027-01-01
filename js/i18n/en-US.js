@@ -898,7 +898,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Create notebook',
-  'Incrementar ao Caderno': 'Add to notebook',
   'Converter em Caderno': 'Convert to notebook',
   'Título do Caderno': 'Notebook title',
   'Criado por (opcional)': 'Created by (optional)',
@@ -1644,7 +1643,6 @@ export default {
   'Um Caderno grande pode levar alguns segundos.': 'A large notebook may take a few seconds.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'The changes are only kept in the .shn or the JSON: use "Save my notebook".',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Notebook file (.shn, JSON, PDF or EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Choose the .shn or the JSON of this notebook',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Send the .shn, the JSON, the PDF or the EPUB of the notebook.',

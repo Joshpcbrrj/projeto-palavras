@@ -1,6 +1,6 @@
 # Prompt 6: inventário das subtelas da tela inicial
 
-Parte 1 do [Prompt 6](../../abertos/06-subtelas-da-tela-inicial.md), levantada no código da 3.60.1 em 31/12/2026. Serve de base para as demos e para a tabela "antes e depois" de cada PR de código. As demos foram aprovadas pelo dono do projeto no mesmo dia ([Decisão 124](../../../DECISOES.md)).
+Parte 1 do [Prompt 6 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/3c9e110d86b357d1ab6d957c663b2fdf65bc3603/prompts/abertos/06-subtelas-da-tela-inicial.md), levantada no código da 3.60.1 em 31/12/2026. Serve de base para as demos e para a tabela "antes e depois" de cada PR de código. As demos foram aprovadas pelo dono do projeto no mesmo dia ([Decisão 124](../../../DECISOES.md)).
 
 ## O que está fora do lugar
 
