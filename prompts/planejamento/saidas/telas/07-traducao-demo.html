@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Demo: tradução embaixo ou ao final (Prompt 7)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        width: 1350px;
+        background: #dfe3ea;
+        color: #0f172a;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      .frames {
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+      }
+      .column {
+        display: grid;
+        gap: 28px;
+      }
+      .frame h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frames">
+      <div class="column">
+        <div class="frame">
+          <h2>1. No app, embaixo de cada linha (padrão)</h2>
+          <iframe title="1" width="660" data-parts="appbaixo"></iframe>
+        </div>
+        <div class="frame">
+          <h2>3. No livro, embaixo de cada linha</h2>
+          <iframe title="3" width="660" data-parts="livrobaixo"></iframe>
+        </div>
+        <div class="frame">
+          <h2>5. Frases no livro, embaixo</h2>
+          <iframe title="5" width="660" data-parts="frasesbaixo"></iframe>
+        </div>
+        <div class="frame">
+          <h2>7. No app, no celular</h2>
+          <iframe title="7" width="390" data-parts="appbaixo"></iframe>
+        </div>
+      </div>
+      <div class="column">
+        <div class="frame">
+          <h2>2. No app, ao final do texto</h2>
+          <iframe title="2" width="660" data-parts="appfinal"></iframe>
+        </div>
+        <div class="frame">
+          <h2>4. No livro, ao final do texto</h2>
+          <iframe title="4" width="660" data-parts="livrofinal"></iframe>
+        </div>
+        <div class="frame">
+          <h2>6. Frases no livro, ao final</h2>
+          <iframe title="6" width="660" data-parts="frasesfinal"></iframe>
+        </div>
+        <div class="frame">
+          <h2>8. No app, tema escuro, em 320 px</h2>
+          <iframe title="8" width="320" data-theme="dark" data-parts="appfinal"></iframe>
+        </div>
+      </div>
+    </div>
+    <template id="appbaixo"
+      ><div class="card reader">
+        <h2 class="section__title">A day at the market</h2>
+        <div class="reader__top">
+          <span class="study__counter">Frase 2 de 3</span
+          ><span class="badge badge--neutral">Ouvindo</span>
+        </div>
+        <div class="reader__text demo-reader">
+          <span class="reader__passage" role="button" tabindex="0"
+            >I went to the market yesterday.</span
+          ><span class="reader__translation"
+            ><span>Eu fui ao mercado ontem.</span
+            ><button class="btn btn--ghost btn--small" aria-label="Ouvir tradução da frase 1">
+              🔊
+            </button></span
+          ><span class="reader__passage reader__passage--current" role="button" tabindex="0"
+            >The bread was still warm.</span
+          ><span class="reader__translation reader__translation--current"
+            ><span>O pão ainda estava quente.</span
+            ><button class="btn btn--ghost btn--small" aria-label="Ouvir tradução da frase 2">
+              🔊
+            </button></span
+          ><span class="reader__passage reader__passage--review" role="button" tabindex="0"
+            >I bought two loaves and walked home.</span
+          ><span class="reader__translation"
+            ><span>Comprei dois pães e voltei a pé para casa.</span
+            ><button class="btn btn--ghost btn--small" aria-label="Ouvir tradução da frase 3">
+              🔊
+            </button></span
+          >
+        </div>
+        <div class="actions reader__review">
+          <button class="btn btn--secondary">Marcar frase para revisar</button>
+        </div>
+      </div></template
+    >
+    <template id="appfinal"
+      ><div class="card reader">
+        <h2 class="section__title">A day at the market</h2>
+        <div class="reader__top">
+          <span class="study__counter">Frase 2 de 3</span
+          ><span class="badge badge--neutral">Ouvindo</span>
+        </div>
+        <div class="reader__text demo-reader">
+          <p class="demo-par">
+            <span class="reader__passage" role="button" tabindex="0"
+              >I went to the market yesterday.</span
+            >
+            <span class="reader__passage reader__passage--current" role="button" tabindex="0"
+              >The bread was still warm.</span
+            >
+            <span class="reader__passage reader__passage--review" role="button" tabindex="0"
+              >I bought two loaves and walked home.</span
+            >
+          </p>
+          <h3 class="demo-tr">Tradução</h3>
+          <p class="demo-par demo-shade">
+            <span
+              class="reader__passage"
+              role="button"
+              tabindex="0"
+              aria-label="Ouvir tradução da frase 1"
+              >Eu fui ao mercado ontem.</span
+            >
+            <span
+              class="reader__passage reader__passage--current"
+              role="button"
+              tabindex="0"
+              aria-label="Ouvir tradução da frase 2"
+              >O pão ainda estava quente.</span
+            >
+            <span
+              class="reader__passage"
+              role="button"
+              tabindex="0"
+              aria-label="Ouvir tradução da frase 3"
+              >Comprei dois pães e voltei a pé para casa.</span
+            >
+          </p>
+          <p class="field__help">
+            Toque numa frase traduzida para ouvi-la. A frase atual aparece marcada nos dois lugares.
+          </p>
+        </div>
+        <div class="actions reader__review">
+          <button class="btn btn--secondary">Marcar frase para revisar</button>
+        </div>
+      </div></template
+    >
+    <template id="livrobaixo"
+      ><div class="demo-book">
+        <p class="demo-eyebrow">CONTEÚDO 3</p>
+        <h2>A day at the market</h2>
+        <p class="demo-meta"><strong>Tipo:</strong> Texto</p>
+        <p class="demo-meta"><strong>Estudo:</strong> sem revisão · tradução embaixo</p>
+        <hr />
+        <div class="demo-pass">
+          <p>I went to the market yesterday.</p>
+          <p class="demo-gray">Eu fui ao mercado ontem.</p>
+        </div>
+        <div class="demo-pass">
+          <p>The bread was still warm.</p>
+          <p class="demo-gray">O pão ainda estava quente.</p>
+        </div>
+        <div class="demo-pass demo-rev">
+          <span class="demo-mark">REVISAR</span>
+          <p>I bought two loaves and walked home.</p>
+          <p class="demo-gray">Comprei dois pães e voltei a pé para casa.</p>
+        </div>
+      </div></template
+    >
+    <template id="livrofinal"
+      ><div class="demo-book">
+        <p class="demo-eyebrow">CONTEÚDO 3</p>
+        <h2>A day at the market</h2>
+        <p class="demo-meta"><strong>Tipo:</strong> Texto</p>
+        <p class="demo-meta"><strong>Estudo:</strong> sem revisão · tradução ao final</p>
+        <hr />
+        <p>
+          I went to the market yesterday. The bread was still warm.
+          <span class="demo-revline">I bought two loaves and walked home.</span>
+        </p>
+        <p class="demo-legend">
+          <span class="demo-mark">REVISAR</span> trechos destacados pedem atenção na próxima
+          revisão.
+        </p>
+        <h3>Tradução (Português do Brasil)</h3>
+        <p class="demo-gray">
+          Eu fui ao mercado ontem. O pão ainda estava quente. Comprei dois pães e voltei a pé para
+          casa.
+        </p>
+      </div></template
+    >
+    <template id="frasesbaixo"
+      ><div class="demo-book">
+        <p class="demo-eyebrow">CONTEÚDO 2</p>
+        <h2>No aeroporto</h2>
+        <p class="demo-meta"><strong>Tipo:</strong> Frases</p>
+        <p class="demo-meta"><strong>Estudo:</strong> revisão em escada · tradução embaixo</p>
+        <hr />
+        <div class="demo-pass">
+          <p><strong>1.</strong> Where is the gate?</p>
+          <p class="demo-gray demo-ind">Onde fica o portão?</p>
+        </div>
+        <div class="demo-pass">
+          <p><strong>2.</strong> My flight is late.</p>
+          <p class="demo-gray demo-ind">Meu voo está atrasado.</p>
+        </div>
+      </div></template
+    >
+    <template id="frasesfinal"
+      ><div class="demo-book">
+        <p class="demo-eyebrow">CONTEÚDO 2</p>
+        <h2>No aeroporto</h2>
+        <p class="demo-meta"><strong>Tipo:</strong> Frases</p>
+        <p class="demo-meta"><strong>Estudo:</strong> revisão em escada · tradução ao final</p>
+        <hr />
+        <p><strong>1.</strong> Where is the gate?</p>
+        <p><strong>2.</strong> My flight is late.</p>
+        <h3>Tradução (Português do Brasil)</h3>
+        <p class="demo-gray"><strong>1.</strong> Onde fica o portão?</p>
+        <p class="demo-gray"><strong>2.</strong> Meu voo está atrasado.</p>
+      </div></template
+    >
+    <template id="estilo">
+      <style>
+        body {
+          min-height: 0;
+        }
+        .demo-title {
+          margin: 0;
+          font-size: 1.6rem;
+        }
+        .demo-head {
+          flex-wrap: wrap;
+          margin: 0.5rem 0;
+        }
+        .demo-reminder {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.88rem;
+          font-weight: 400;
+        }
+        .demo-name {
+          margin: 0;
+          font-size: 1.25rem;
+          overflow-wrap: anywhere;
+        }
+        .demo-group {
+          margin-top: 1rem;
+          padding-top: 0.9rem;
+          border-top: 1px solid var(--borda);
+        }
+        .demo-group .actions {
+          margin-top: 0.5rem;
+        }
+        .demo-group--study {
+          padding: 0.9rem;
+          border: 2px solid var(--primaria);
+          border-radius: var(--raio);
+        }
+        .demo-group .notebook-lessons__panel {
+          margin-top: 0.4rem;
+        }
+        .demo-group summary {
+          color: var(--primaria-texto);
+        }
+        /* As ações do arquivo avulso vão para baixo do nome, como já é no celular. */
+        .material {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .material__actions {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+        .demo-label {
+          margin: 0;
+          font-size: 0.95rem;
+          color: var(--texto-2);
+        }
+        .demo-area {
+          margin-top: 0.75rem;
+          padding: 1rem;
+        }
+        .demo-reader { white-space: normal; max-height: none; }
+        .demo-par { margin: 0; }
+        .demo-tr { margin: 1rem 0 0.3rem; padding-top: 0.8rem; border-top: 1px solid var(--borda); font-size: 1rem; }
+        .demo-shade { color: var(--texto-2); font-size: 0.92em; }
+        .demo-book { margin: 0.5rem 0; padding: 2rem; background: #fff; color: #111827; box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); line-height: 1.5; }
+        .demo-book h2, .demo-book h3 { margin: 0 0 0.4rem; color: #6d28d9; }
+        .demo-book h3 { margin-top: 1.4rem; font-size: 1.1rem; }
+        .demo-book p { margin: 0 0 0.3rem; }
+        .demo-book hr { margin: 0.8rem 0; border: 0; border-top: 1px solid #e5e7eb; }
+        .demo-eyebrow { color: #6d28d9; font-size: 0.75rem; font-weight: 700; }
+        .demo-meta { font-size: 0.85rem; }
+        .demo-pass { margin-bottom: 0.9rem; }
+        .demo-book .demo-gray { color: #4b5563; font-size: 0.9rem; }
+        .demo-book .demo-ind { padding-left: 1.3rem; }
+        .demo-rev { padding: 0.5rem; border-radius: 6px; background: #fef3c7; }
+        .demo-revline { background: #fef3c7; }
+        .demo-mark { color: #92400e; font-size: 0.7rem; font-weight: 700; }
+        .demo-legend { font-size: 0.8rem; }
+        @media (max-width: 480px) {
+          .demo-group--study .btn {
+            width: 100%;
+          }
+        }
+      </style>
+    </template>
+
+    <script>
+      for (const frame of document.querySelectorAll('iframe')) {
+        const part = (id) => document.getElementById(id).innerHTML;
+        frame.addEventListener('load', () => {
+          const page = frame.contentDocument;
+          if ('open' in frame.dataset) {
+            page.querySelectorAll('[data-can-open]').forEach((panel) => (panel.open = true));
+          }
+          const fit = () => (frame.height = page.body.scrollHeight);
+          fit();
+          new ResizeObserver(fit).observe(page.body);
+          page.addEventListener('toggle', fit, true);
+        });
+        frame.srcdoc = `<!doctype html><html lang="pt-BR" data-theme="${frame.dataset.theme || 'light'}">
+          <head><link rel="stylesheet" href="06-subtelas-demo.css" />${part('estilo')}</head>
+          <body><main class="content"><section class="screen">
+          ${frame.dataset.parts.split(' ').map(part).join('')}</section></main></body></html>`;
+      }
+    </script>
+  </body>
+</html>
