@@ -396,16 +396,6 @@ export function reviewBadge(status) {
   return html`<span class="badge ${REVIEW_CLASSES[status.state]}">${status.texto}</span>`;
 }
 
-export function emptyState({ icon, titulo: title, texto: text }) {
-  return html`
-    <div class="empty">
-      <div class="empty__icon" aria-hidden="true">${icon}</div>
-      <p class="empty__title">${title}</p>
-      ${text ? html`<p class="empty__text">${text}</p>` : ''}
-    </div>
-  `;
-}
-
 /** Opções de agendamento da próxima revisão usadas nas exportações. */
 export function reviewSelect({ id, suggestedStep = 0, intervals = REVIEW_STEPS }) {
   return html`

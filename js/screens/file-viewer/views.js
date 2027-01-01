@@ -29,7 +29,7 @@ const BACK = Object.freeze({
   [ROUTES.WORDS]: 'Palavras',
   [ROUTES.SENTENCES]: 'Frases',
   [ROUTES.TEXT]: 'Textos',
-  [ROUTES.REVISAR]: 'Abrir arquivos',
+  [ROUTES.REVISAR]: 'Abrir arquivo',
 });
 
 const text = (screen, key, values) => viewerText(key, screen.language, values);

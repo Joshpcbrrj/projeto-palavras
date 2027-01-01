@@ -123,13 +123,13 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 97)', () => {
     expect(notice()).toBeNull();
   });
 
-  test('aparece no topo com um JSON avulso do app e some ao limpar', async () => {
+  test('aparece junto da lista com um JSON avulso do app e some ao limpar', async () => {
     const material = createPackage({ tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] });
     choose('#filesInput', [jsonFile(material, 'm.json')]);
     await openedCount();
     expect(notice().textContent).toContain(VERSION_3_FILES_NOTICE);
     expect(notice().getAttribute('role')).toBe('note');
-    expect(root.querySelector('.screen').firstElementChild.contains(notice())).toBe(true);
+    expect(root.querySelector('#materialsArea').firstElementChild).toBe(notice());
     root.querySelector('#btnClearList').click();
     expect(notice()).toBeNull();
   });
@@ -162,13 +162,27 @@ describe('com Caderno', () => {
     const reminder = root.querySelector('.notebook-reminder');
     expect(reminder.textContent).toContain(NOTEBOOK_REMINDER);
     // No topo: antes da área de abrir arquivos.
-    expect(root.querySelector('.screen').firstElementChild.contains(reminder)).toBe(true);
+    const area = root.querySelector('#fileArea');
+    expect(reminder.compareDocumentPosition(area)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     root.querySelector('#btnClearNotebooks').click();
     expect(root.querySelector('.notebook-reminder')).toBeNull();
   });
 
+  test('um Caderno leve vindo da tela inicial leva o foco a ele, e não à área no fim da tela', async () => {
+    location.hash = '#/revisar?area=epub';
+    const screen = new ReviewScreen({ files: [await epubFile(v2, 'leve.epub')] });
+    try {
+      mountScreen(screen, root);
+      await screen.opening;
+      expect(root.querySelector('[data-light-notebook]')).not.toBeNull();
+      expect(document.activeElement).toBe(root.querySelector('#openNotebooksCard'));
+    } finally {
+      location.hash = '';
+    }
+  });
+
   test('o lembrete aparece também com só um Caderno leve aguardando o JSON', async () => {
-    choose('#epubInput', [await epubFile(v2, 'leve.epub')]);
+    choose('#filesInput', [await epubFile(v2, 'leve.epub')]);
     await openedCount();
     expect(root.querySelector('.notebook-reminder')).not.toBeNull();
   });
@@ -223,7 +237,7 @@ describe('com Caderno', () => {
   });
 
   test('o .shn abre como o JSON e completa o PDF ou o EPUB que esperava por ele', async () => {
-    choose('#epubInput', [await epubFile(v2, 'leve.epub')]);
+    choose('#filesInput', [await epubFile(v2, 'leve.epub')]);
     await openedCount();
     expect(text()).toContain('Aguardando o Caderno');
     choose('#filesInput', [await shnFile(v2)]);
@@ -267,7 +281,7 @@ describe('com Caderno', () => {
   });
 
   test('Caderno completo: repete o aviso e oferece o .shn e o Caderno leve', async () => {
-    choose('#epubInput', [await epubFile(v2, 'completo.epub', true)]);
+    choose('#filesInput', [await epubFile(v2, 'completo.epub', true)]);
     await openedCount();
     const expected = `Você abriu um Caderno completo. ${NOTEBOOK_FILE_TEXTS.separados}`;
     expect(toast.aviso).toHaveBeenCalledWith(expected);
@@ -288,7 +302,7 @@ describe('com Caderno', () => {
 
   test('Caderno completo: a falha ao baixar o .shn e o Caderno leve vira aviso, e o botão volta', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    choose('#epubInput', [await epubFile(v2, 'completo.epub', true)]);
+    choose('#filesInput', [await epubFile(v2, 'completo.epub', true)]);
     await openedCount();
     const button = root.querySelector('[data-download-separate]');
 
@@ -303,7 +317,7 @@ describe('com Caderno', () => {
   test('JSON e Caderno do mesmo id com versões diferentes: avisa qual é o mais recente', async () => {
     choose('#filesInput', [jsonFile(v1, 'antigo.json')]);
     await openedCount();
-    choose('#epubInput', [await epubFile(v2, 'novo-leve.epub')]);
+    choose('#filesInput', [await epubFile(v2, 'novo-leve.epub')]);
     await openedCount(2);
     const notice = root.querySelector('[data-versions-notice]').textContent.replace(/\s+/g, ' ');
     expect(notice).toContain('O mais recente é "novo-leve.epub", versão 2.');
@@ -311,7 +325,7 @@ describe('com Caderno', () => {
   });
 
   test('o Caderno mostrado é o mais recente com os dados, em qualquer ordem', async () => {
-    choose('#epubInput', [await epubFile(v2, 'novo.epub', true)]);
+    choose('#filesInput', [await epubFile(v2, 'novo.epub', true)]);
     await openedCount();
     choose('#filesInput', [jsonFile(v1, 'antigo.json')]);
     await openedCount(2);

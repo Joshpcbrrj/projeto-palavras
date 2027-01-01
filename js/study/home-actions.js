@@ -39,9 +39,6 @@ export const MAIN_ACTIONS = Object.freeze([
   }),
 ]);
 
-/** Leitores da tela Revisar: a área PDF (PDF, TXT, MD, SRT, VTT e JSON) e a área EPUB. */
-const READERS = Object.freeze({ PDF: 'PDF', EPUB: 'EPUB' });
-
 /** Painel "Abrir arquivo": um botão por formato, com os formatos que o app já lê. */
 export const FILE_KINDS = Object.freeze([
   Object.freeze({
@@ -76,33 +73,22 @@ export const FILE_KINDS = Object.freeze([
  * para a tela Revisar, que o lê ou explica a recusa.
  * @param {string} kind chave de `FILE_KINDS`
  * @param {File[]} files
- * @returns {{route: string, file?: File, groups?: {format: string, files: File[]}[]}}
+ * @returns {{route: string, file?: File, files?: File[]}}
  */
 export function openFileTarget(kind, files) {
   const [file] = files;
   if (viewerFormat(file) || /\.shn$/i.test(file.name)) return { route: ROUTES.FILE, file };
-  const epub = kind === 'epub';
-  return {
-    route: `${ROUTES.REVISAR}?area=${epub ? REVIEW_AREAS.EPUB : REVIEW_AREAS.PDF}`,
-    groups: [{ format: epub ? READERS.EPUB : READERS.PDF, files }],
-  };
+  const area = kind === 'epub' ? REVIEW_AREAS.EPUB : REVIEW_AREAS.PDF;
+  return { route: `${ROUTES.REVISAR}?area=${area}`, files };
 }
 
 /**
  * "Abrir Caderno": o JSON, o PDF ou o EPUB do Caderno, sem a pessoa escolher o formato antes.
- * Cada arquivo vai para o leitor do seu formato, e o destino é o card "Cadernos abertos".
+ * A tela Revisar reconhece cada arquivo, e o destino é o card "Cadernos abertos".
  * @param {File[]} files
  */
 export function notebookFilesTarget(files) {
-  const epub = files.filter((f) => /\.epub$/i.test(f.name));
-  const others = files.filter((f) => !epub.includes(f));
-  return {
-    route: `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`,
-    groups: [
-      ...(others.length ? [{ format: READERS.PDF, files: others }] : []),
-      ...(epub.length ? [{ format: READERS.EPUB, files: epub }] : []),
-    ],
-  };
+  return { route: `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`, files };
 }
 
 /**

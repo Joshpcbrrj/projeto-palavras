@@ -105,12 +105,7 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     expect(navigations).toEqual([
       {
         rota: 'revisar?area=cadernos',
-        params: {
-          groups: [
-            { format: 'PDF', files: [json] },
-            { format: 'EPUB', files: [epub] },
-          ],
-        },
+        params: { files: [json, epub] },
       },
     ]);
     expect(input.value).toBe('');
@@ -176,9 +171,7 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     root.querySelector('[data-open-file="pdf"]').click();
     const file = new File(['{}'], 'caderno.json');
     choose(root.querySelector('#homeFile'), [file]);
-    expect(navigations).toEqual([
-      { rota: 'revisar?area=pdf', params: { groups: [{ format: 'PDF', files: [file] }] } },
-    ]);
+    expect(navigations).toEqual([{ rota: 'revisar?area=pdf', params: { files: [file] } }]);
   });
 
   test('Ler sem arquivo escolhido: nada acontece', () => {

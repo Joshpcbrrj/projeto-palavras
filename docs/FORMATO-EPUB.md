@@ -6,14 +6,14 @@ O app exporta materiais dos modos Texto, Frases e Palavras em **EPUB 3**. O EPUB
 
 ## Onde aparece
 
-| Ação                    | PDF                                          | EPUB                                          |
-| ----------------------- | -------------------------------------------- | --------------------------------------------- |
-| Exportar (estudo/texto) | "Exportar PDF"                               | "📚 Exportar EPUB"                            |
-| Kit com áudio           | Kit de estudo (PDF + MP3)                    | Kit de estudo (EPUB + MP3)                    |
-| Reabrir                 | Área "PDF e outros arquivos" na tela Revisar | Área própria de EPUB, logo abaixo da área PDF |
-| Combinar vários         | "Exportar PDF combinado"                     | "📚 Exportar EPUB combinado"                  |
+| Ação                    | PDF                                | EPUB                         |
+| ----------------------- | ---------------------------------- | ---------------------------- |
+| Exportar (estudo/texto) | "Exportar PDF"                     | "📚 Exportar EPUB"           |
+| Kit com áudio           | Kit de estudo (PDF + MP3)          | Kit de estudo (EPUB + MP3)   |
+| Reabrir                 | Área "Abrir arquivo" (`#/revisar`) | A mesma área                 |
+| Combinar vários         | "Exportar PDF combinado"           | "📚 Exportar EPUB combinado" |
 
-As duas áreas de importação são separadas: um EPUB solto na área de PDF recebe uma mensagem indicando a área de EPUB, e a área de EPUB só aceita `.epub`. Como no PDF, o MP3 do kit que vier junto é ignorado, porque o EPUB já guarda o conteúdo e a revisão.
+A área de arquivos é uma só, e o app reconhece o formato de cada arquivo. Como no PDF, o MP3 do kit que vier junto é ignorado, porque o EPUB já guarda o conteúdo e a revisão.
 
 ## Módulos
 
@@ -162,7 +162,7 @@ Um EPUB é um ZIP com regras fixas. A biblioteca escolhida só precisa compactar
 
 - `tests/epub-exporter.test.js` abre o ZIP gerado e confere: `mimetype` como primeira entrada, sem compressão e sem campo extra; `container.xml`; OPF com os metadados obrigatórios e o pacote; manifesto e spine consistentes; sumário (`nav`); XHTML bem formado; e o conteúdo equivalente ao PDF em cada modo.
 - `tests/epub-importer.test.js` confere a ida e volta do pacote, EPUBs de outras fontes (caminhos relativos, HTML não estrito, idioma, sumário fora do texto) e os erros (não EPUB, corrompido, sem OPF, DRM, sem texto).
-- `tests/review-screen-epub.test.js` confere a área de EPUB, o aviso para EPUB na área de PDF, o MP3 ignorado e o EPUB combinado.
+- `tests/review-screen-epub.test.js` confere a abertura de EPUBs, sozinhos e junto com PDFs, o MP3 ignorado e o EPUB combinado.
 - Arquivos de exemplo (texto com marcações e fonte, texto bilíngue alinhado, frases com progresso, palavras com favoritos e um texto com 3.000 parágrafos) passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos, e todos voltaram ao app com o pacote idêntico.
 
 ## Limitações

@@ -1010,11 +1010,10 @@ describe('Revisar arquivo', () => {
   test('a tela de revisão começa vazia', () => {
     screen = new ReviewScreen();
     mountScreen(screen, root);
-    expect(root.textContent).toContain('PDFs com texto selecionável');
+    expect(root.querySelector('#reviewIntro h1').textContent).toBe('Abrir arquivo');
     expect(root.textContent).toContain(
       'PDFs digitalizados sem texto selecionável não são suportados'
     );
-    expect(root.textContent).toContain('para estudar o conteúdo');
-    expect(root.textContent).toContain('Nenhum arquivo aberto');
+    expect(root.querySelector('#materialsArea').textContent.trim()).toBe('');
   });
 });

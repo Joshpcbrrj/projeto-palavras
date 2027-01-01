@@ -131,7 +131,6 @@ describe('integração com o projeto', () => {
       'Gerando EPUB…',
       'Sumário',
       'Não foi possível baixar o EPUB.',
-      'Arraste arquivos EPUB aqui ou clique para escolher',
       'Exportar EPUB combinado',
       'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.',
     ];

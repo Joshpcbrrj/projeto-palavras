@@ -36,7 +36,6 @@ export default {
   'Estudar palavras': 'Étudier les mots',
   'Estudar frases': 'Étudier les phrases',
   'Ler e ouvir': 'Lire et écouter',
-  'Abrir arquivos': 'Ouvrir des fichiers',
   Original: 'Original',
   Tradução: 'Traduction',
   'Marcar início A': 'Marquer le début A',
@@ -83,10 +82,8 @@ export default {
   '📦 Exportar kit (PDF + MP3)': '📦 Exporter le kit (PDF + MP3)',
   '📄 Exportar apenas PDF': '📄 Exporter uniquement le PDF',
   '🎵 Exportar apenas áudio MP3': '🎵 Exporter uniquement le MP3',
-  'Abrir arquivo para estudar ou revisar': 'Ouvrir un fichier pour étudier ou réviser',
   'Arraste os arquivos aqui ou clique para escolher':
     'Déposez les fichiers ici ou cliquez pour choisir',
-  'Nenhum arquivo aberto': 'Aucun fichier ouvert',
   'Cole suas palavras soltas': 'Collez des mots séparés',
   'Cole um texto com frases': 'Collez un texte contenant des phrases',
   '✨ Usar exemplo': '✨ Utiliser un exemple',
@@ -306,16 +303,6 @@ export default {
   'Gerando o EPUB e preparando a voz…': 'Génération de l’EPUB et préparation de la voix…',
   'Traduzindo para o EPUB e preparando a voz…': 'Traduction pour l’EPUB et préparation de la voix…',
   'Kit de estudo pronto: EPUB e MP3 baixados.': 'Kit d’étude prêt : EPUB et MP3 téléchargés.',
-  'Arraste arquivos EPUB aqui ou clique para escolher':
-    'Déposez des fichiers EPUB ici ou cliquez pour choisir',
-  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
-    'EPUB de l’application ou d’autres sources · plusieurs fichiers à la fois',
-  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
-    'Le MP3 a été ignoré : l’EPUB du kit contient déjà le contenu et la révision.',
-  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
-    '{n} fichiers audio ignorés : les EPUB du kit contiennent déjà le contenu et la révision.',
-  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
-    '« {x} » est un EPUB. Utilisez la zone EPUB juste en dessous pour l’ouvrir.',
   'Exportar EPUB combinado': 'Exporter l’EPUB combiné',
   'Gerar um único EPUB com {n} palavras de {m} arquivos?':
     'Créer un seul EPUB avec {n} mots de {m} fichiers ?',
@@ -544,10 +531,6 @@ export default {
     'Lecture terminée. Avec un nouveau PDF, la prochaine révision sera le {d}.',
   'Nenhuma palavra encontrada no texto.': 'Aucun mot trouvé dans le texte.',
   'Nenhuma frase encontrada no texto.': 'Aucune phrase trouvée dans le texte.',
-  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
-    'Ouvrez des PDF de l’application ou d’autres PDF avec texte sélectionnable, des fichiers TXT/MD ou des sauvegardes JSON. Les PDF numérisés sans texte sélectionnable ne sont pas pris en charge.',
-  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
-    'Ouvrez un PDF exporté pour reprendre une révision, ou un PDF avec texte sélectionnable pour l’étudier.',
   'Arquivos abertos ({n})': 'Fichiers ouverts ({n})',
   'Limpar lista': 'Vider la liste',
   'Combinar palavras · {t}': 'Combiner les mots · {t}',
@@ -582,10 +565,6 @@ export default {
   fraca: 'faible',
   forte: 'fort',
   'Nada encontrado neste texto.': 'Rien trouvé dans ce texte.',
-  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
-    'Le MP3 a été ignoré : le PDF du kit contient déjà le contenu et la révision.',
-  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
-    'Fichiers audio ignorés : {n}. Les PDF des kits contiennent déjà le contenu et la révision.',
   'Lendo {x} ({a} de {b})…': 'Lecture de {x} ({a} sur {b})…',
   'Falha ao ler {x}.': 'Échec de lecture de {x}.',
   'Arquivo aberto.': 'Fichier ouvert.',
@@ -1170,8 +1149,6 @@ export default {
     'Après le renommage, les fichiers téléchargés s’appellent caderno_<titre>.',
   'Caderno renomeado.': 'Cahier renommé.',
   'Caderno renomeado: {titulo}': 'Cahier renommé : {titulo}',
-  'Abra o EPUB do Caderno para revisar os conteúdos.':
-    'Ouvrez l’EPUB du cahier pour réviser les contenus.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Grand cahier : l’aperçu n’est créé que si vous le demandez, avec « Mettre à jour l’aperçu ».',
   // Gerenciar Caderno (EPUB) (Prompt 26).
@@ -1715,8 +1692,6 @@ export default {
     'Rappel : le .shn est le fichier principal du cahier, et le site n’enregistre rien. Le PDF et l’EPUB servent à lire et à étudier.',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
     'Avis : à partir de la version 4.0.0, les cahiers (.shn et JSON), PDF, EPUB et marque-pages de cette version ne s’ouvriront plus dans l’app et ne seront pas convertis. Le PDF et l’EPUB restent lisibles dans n’importe quel lecteur.',
-  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'Ouvrez le .shn, le JSON ou le PDF du cahier pour réviser les contenus.',
   'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
     'Ouvrez un cahier (.shn, JSON, PDF ou EPUB) pour étudier ou réviser.',
   'Caderno atualizado para o download': 'Cahier mis à jour pour le téléchargement',
@@ -1762,8 +1737,6 @@ export default {
     'Le cahier de la version {n} n’est pas ouvert : ouvrez son .shn ou son JSON pour réviser la version la plus récente.',
   'Baixar agora o .shn e o Caderno leve (ZIP)':
     'Télécharger maintenant le .shn et le cahier léger (ZIP)',
-  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
-    'PDF, TXT, MD, .shn ou JSON · plusieurs fichiers à la fois',
   'Aguardando o Caderno': 'En attente du cahier',
   'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
     'Format non pris en charge : « {x} ». Utilisez PDF, TXT, MD, SRT, VTT, SHN ou JSON.',
@@ -1971,4 +1944,19 @@ export default {
   'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
     'Consultez un PDF, un EPUB, des sous-titres ou un texte et choisissez quoi étudier',
   '📎 Abrir arquivo': '📎 Ouvrir un fichier',
+
+  // Cadernos abertos e Abrir arquivo (Prompt 6, parte 1).
+  'Abra um Caderno, um arquivo do app ou um texto seu. O app reconhece o formato e mostra o que dá para fazer com ele.':
+    'Ouvrez un cahier, un fichier de l’application ou un texte à vous. L’application reconnaît le format et montre ce que vous pouvez en faire.',
+  '.shn, JSON, PDF, EPUB, TXT, MD, SRT ou VTT · vários arquivos de uma vez':
+    '.shn, JSON, PDF, EPUB, TXT, MD, SRT ou VTT · plusieurs fichiers à la fois',
+  'PDFs digitalizados sem texto selecionável não são suportados.':
+    'Les PDF numérisés sans texte sélectionnable ne sont pas pris en charge.',
+  'Abra o .shn, o JSON, o PDF ou o EPUB do Caderno para revisar os conteúdos.':
+    'Ouvrez le .shn, le JSON, le PDF ou l’EPUB du cahier pour réviser les contenus.',
+  'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.':
+    'Le MP3 a été ignoré : le fichier du kit contient déjà le contenu et la révision.',
+  '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
+    'Fichiers audio ignorés : {n}. Les fichiers des kits contiennent déjà le contenu et la révision.',
+  Baixar: 'Télécharger',
 };

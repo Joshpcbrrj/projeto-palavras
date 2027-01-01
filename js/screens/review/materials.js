@@ -1,5 +1,5 @@
 /**
- * Lista da tela Revisar: o lembrete do Caderno e o aviso da versão 3, os arquivos abertos, as
+ * Listas da tela Revisar: os Cadernos abertos, os arquivos avulsos com o aviso da versão 3, as
  * listas para combinar e a fila de hoje.
  */
 
@@ -10,44 +10,15 @@ import { ORIGINS } from '../../files/importer.js';
 import { combinableGroups, dueItems, todayQueue, weakItems } from '../../study/open-materials.js';
 import { isConvertibleMaterial } from '../../study/notebook-material.js';
 import { countWords } from '../../text/extract.js';
-import { emptyState, reviewBadge } from '../../ui/components.js';
+import { reviewBadge } from '../../ui/components.js';
 import { CREATE_NOTEBOOK_TEXTS } from '../../ui/notebookActions.js';
-import { hasNotebookInUse, notebooksCardHtml } from '../../ui/openNotebooks.js';
+import { notebooksCardHtml } from '../../ui/openNotebooks.js';
 import { hasStandaloneFromApp, openMaterialsList } from './state.js';
-import { NOTEBOOK_REMINDER, VERSION_3_FILES_NOTICE } from './texts.js';
+import { VERSION_3_FILES_NOTICE } from './texts.js';
 
 const ICONS = { [TYPES.WORDS]: '📖', [TYPES.SENTENCES]: '💬', [TYPES.TEXT]: '🎧' };
 
-/**
- * Topo da tela: o lembrete, só quando um Caderno está em uso, e o aviso da versão 3, só
- * quando um arquivo avulso do app está aberto.
- */
-export function reminderHtml(_screen) {
-  return html`${
-    hasNotebookInUse()
-      ? html`<p class="notebook-reminder" role="note">📓 ${NOTEBOOK_REMINDER}</p>`
-      : ''
-  }${
-    hasStandaloneFromApp()
-      ? html`<p class="version-3-notice" role="note" data-version-3-notice>
-        ⚠️ ${VERSION_3_FILES_NOTICE}
-      </p>`
-      : ''
-  }`;
-}
-
 export function materialsHtml(screen) {
-  if (!openMaterialsList().length && !hasNotebookInUse()) {
-    return html`<div class="card">
-      ${emptyState({
-        icon: '🗂️',
-        titulo: 'Nenhum arquivo aberto',
-        texto:
-          'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.',
-      })}
-    </div>`;
-  }
-
   return html`${notebooksCardHtml()}${openMaterialsList().length ? screen.materialListHtml() : ''}`;
 }
 
@@ -56,9 +27,16 @@ export function materialListHtml(screen) {
   const combinable = combinableGroups(openMaterialsList());
 
   return html`
+    ${
+      hasStandaloneFromApp()
+        ? html`<p class="version-3-notice" role="note" data-version-3-notice>
+            ⚠️ ${VERSION_3_FILES_NOTICE}
+          </p>`
+        : ''
+    }
     <div class="card">
       <div class="section__header">
-        <h3 class="section__title">Arquivos abertos (${openMaterialsList().length})</h3>
+        <h2 class="section__title">Arquivos abertos (${openMaterialsList().length})</h2>
         <div class="actions">
           <button type="button" class="btn btn--ghost btn--small" id="btnClearList">
             ✕ Limpar lista
@@ -72,10 +50,10 @@ export function materialListHtml(screen) {
     ${combinable.map(
       (c) => html`
         <div class="card card--info">
-          <h3 class="section__title">
+          <h2 class="section__title">
             🔗 Combinar ${typeName(c.tipo)} · ${LANGUAGES[c.idioma]?.flag || ''}
             ${LANGUAGES[c.idioma]?.nome || c.idioma}
-          </h3>
+          </h2>
           <p>
             <strong>${c.itens.length}</strong> ${typeName(c.tipo)} únicas em ${c.arquivos}
             arquivos.
@@ -118,7 +96,7 @@ export function todayQueueHtml(_screen) {
   if (!queue.length) return '';
   return html`
     <div class="card card--info" aria-labelledby="todayQueueTitle">
-      <h3 class="section__title" id="todayQueueTitle">📅 Para hoje nesta visita</h3>
+      <h2 class="section__title" id="todayQueueTitle">📅 Para hoje nesta visita</h2>
       <p>Fila temporária calculada somente a partir dos arquivos abertos agora.</p>
       <ul class="item-list">
         ${queue.map(
@@ -301,6 +279,5 @@ export function materialHtml(_screen, m, i) {
 }
 
 export function updateList(screen) {
-  render($('#reminderNotebook', screen.root), screen.reminderHtml());
   render($('#materialsArea', screen.root), screen.materialsHtml());
 }

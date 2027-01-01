@@ -62,7 +62,7 @@ describe('openFileCheck', () => {
     answer('open');
     await done;
     expect(d.go).toHaveBeenCalledWith('revisar?area=cadernos', {
-      groups: [{ format: 'EPUB', files: [chosen] }],
+      files: [chosen],
     });
   });
 

@@ -148,7 +148,7 @@ const REBUILD = {
   'no card': {
     prepare: async (page) => {
       await open(page, 'revisar');
-      await uploadFile(page, '#epubInput', lightFile());
+      await uploadFile(page, '#filesInput', lightFile());
     },
     button: '[data-recover-notebook]',
     after: '[data-edit-notebook="0"]',

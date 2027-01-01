@@ -126,7 +126,7 @@ describe('tela inicial sem Caderno aberto: o seletor de arquivo abre direto', ()
     expect(navigations).toEqual([
       {
         rota: 'revisar?area=cadernos',
-        params: { groups: [{ format: 'PDF', files: [file] }], then: 'edit' },
+        params: { files: [file], then: 'edit' },
       },
     ]);
   });
@@ -137,7 +137,7 @@ describe('tela inicial sem Caderno aberto: o seletor de arquivo abre direto', ()
     root.querySelector('[data-home-action="open"]').click();
     const file = new File(['{}'], 'caderno.json');
     chooseFiles(root.querySelector('#notebookFiles'), [file]);
-    expect(navigations[0].params).toEqual({ groups: [{ format: 'PDF', files: [file] }] });
+    expect(navigations[0].params).toEqual({ files: [file] });
   });
 });
 
@@ -232,8 +232,7 @@ describe('tela inicial com Caderno aberto: "Escolha o Caderno"', () => {
 });
 
 describe('tela Revisar: a ação depois de abrir o arquivo vindo da tela inicial', () => {
-  const open = (files, then) =>
-    mountScreen(new ReviewScreen({ groups: [{ format: 'PDF', files }], then }), root);
+  const open = (files, then) => mountScreen(new ReviewScreen({ files, then }), root);
 
   test('um Caderno: a ação abre direto nele', async () => {
     open([jsonFile(music(), 'musicas.json')], 'edit');

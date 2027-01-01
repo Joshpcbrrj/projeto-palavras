@@ -1,14 +1,37 @@
-/* Revisar arquivo: área de envio, cartões dos arquivos e Cadernos abertos e o calendário de estudo.
+/* Revisar: título, área de arquivos, cartões dos Cadernos e dos arquivos abertos e calendário de estudo.
    CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
 
-/* ---------------------------------------------------------------- Revisar arquivo */
+/* ---------------------------------------------------------------- Partes da tela */
+
+.review__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.review__parts:empty {
+  display: none;
+}
+
+.review__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.review__title {
+  margin: 0;
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
 
 .file-area {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.3rem;
-  margin-top: 1.25rem;
   padding: 2rem 1rem;
   border: 2px dashed var(--borda-forte);
   border-radius: var(--raio);
@@ -27,7 +50,18 @@
 }
 
 .file-area__icon {
+  display: block;
   font-size: 2.2rem;
+}
+
+/* "Abrir outro arquivo", com um Caderno aberto: menor, com o ícone na linha do texto. */
+.file-area--compact {
+  padding: 1rem;
+}
+
+.file-area--compact .file-area__icon {
+  display: inline;
+  font-size: inherit;
 }
 
 .file-area__title {
@@ -90,15 +124,51 @@
   display: none;
 }
 
-.material__panel {
-  margin-top: 0.5rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: calc(var(--raio) - 4px);
-  background: var(--superficie-3);
+/* Cartão de um Caderno: estudar em destaque, conteúdos, editar e baixar. */
+.material--notebook .material__title {
+  margin: 0;
+  font-size: 1.25rem;
 }
 
-.material__item {
-  white-space: nowrap;
+.notebook-group {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--borda);
+}
+
+.notebook-group .actions {
+  margin-top: 0.5rem;
+}
+
+.notebook-group--study {
+  padding: 0.9rem;
+  border: 2px solid var(--primaria);
+  border-radius: var(--raio);
+}
+
+.notebook-group__label {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--texto-2);
+}
+
+.notebook-group > .notebook-lessons__panel {
+  margin-top: 0.4rem;
+}
+
+.notebook-group .notebook-lessons__panel > summary {
+  padding: 0.35rem 0;
+  color: var(--primaria-texto);
+}
+
+[data-notebook-lessons] > summary {
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .notebook-group--study > .actions .btn {
+    width: 100%;
+  }
 }
 
 .material__reviews {
@@ -108,16 +178,7 @@
 
 /* Calendário de estudo do Caderno aberto (P9c): 7 colunas que cabem no celular. */
 .study-calendar {
-  margin-top: 0.6rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--borda);
-}
-
-.study-calendar__title {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--texto);
+  margin-top: 0.4rem;
 }
 
 .study-calendar__note {
@@ -196,16 +257,7 @@
   font-weight: 700;
 }
 
-/* No celular, o ícone decorativo do Caderno sai para o calendário usar a largura toda. */
 @media (max-width: 560px) {
-  .material--notebook {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .material--notebook .material__icon {
-    display: none;
-  }
-
   .study-calendar__day {
     height: 1.9rem;
   }

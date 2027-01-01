@@ -216,13 +216,13 @@ test('de Palavras e da tela Revisar: o PDF abre no visualizador e a volta funcio
   await expect(page.locator('#textInput')).toHaveValue(/Heading 1/);
 
   await open(page, 'revisar');
-  await page.setInputFiles('#epubInput', upload('b.epub', epub()));
+  await page.setInputFiles('#filesInput', upload('b.epub', epub()));
   await expect(title(page)).toHaveText('b.epub');
   await page.setInputFiles('#fileViewerInput', upload('c.pdf', pdf()));
   await expect(title(page)).toHaveText('c.pdf');
   await expect(textLayer(page)).toContainText('Heading 1');
   await page.locator('[data-back]').click();
-  await expect(page.locator('#epubArea')).toBeFocused();
+  await expect(page.locator('#fileArea')).toBeFocused();
 });
 
 test('320 px, nos 8 idiomas e nos dois temas: a página cabe na tela', async ({ page }) => {

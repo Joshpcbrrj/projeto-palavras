@@ -346,7 +346,7 @@ describe('Reabrir material para revisão', () => {
 
     expect(mocks.readFile).toHaveBeenCalledTimes(3);
     expect(toast.info).toHaveBeenCalledWith(
-      'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.'
+      'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.'
     );
     expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.');
     expect(toast.erro).toHaveBeenCalledWith('Arquivo inválido.');
@@ -355,7 +355,7 @@ describe('Reabrir material para revisão', () => {
     expect(root.querySelector('.material__title').textContent).toBe('Notas');
 
     root.querySelector('#btnClearList').click();
-    expect(root.textContent).toContain('Nenhum arquivo aberto');
+    expect(root.querySelector('#materialsArea').textContent.trim()).toBe('');
   });
 
   test('não exporta uma lista combinada se a pessoa cancelar a confirmação', async () => {
@@ -400,10 +400,10 @@ describe('Reabrir material para revisão', () => {
     ]);
 
     expect(toast.info).toHaveBeenCalledWith(
-      '2 arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.'
+      '2 arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.'
     );
     expect(mocks.readFile).not.toHaveBeenCalled();
-    expect(root.textContent).toContain('Nenhum arquivo aberto');
+    expect(root.querySelector('#materialsArea').textContent.trim()).toBe('');
   });
 
   test('abre listas de frases, ignora controles obsoletos e permite remover materiais', async () => {
@@ -437,7 +437,7 @@ describe('Reabrir material para revisão', () => {
     );
 
     root.querySelector('[data-action="remover"]').click();
-    expect(root.textContent).toContain('Nenhum arquivo aberto');
+    expect(root.querySelector('#materialsArea').textContent.trim()).toBe('');
   });
 
   test('avisa quando um texto importado não tem palavras nem frases e combina frases sem contexto', async () => {

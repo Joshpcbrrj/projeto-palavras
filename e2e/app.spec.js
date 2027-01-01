@@ -18,7 +18,7 @@ test('abre o app sem erros no console nem violação da CSP', async ({ page }) =
     ['texto', 'Cole seu texto aqui'],
     ['palavras', 'Estudar palavras'],
     ['frases', 'Estudar frases'],
-    ['revisar', 'Abrir arquivo para estudar ou revisar'],
+    ['revisar', 'Abrir arquivo'],
     ['idiomas', 'Idiomas'],
     ['apoie', '💜 Apoie o projeto'],
   ]) {

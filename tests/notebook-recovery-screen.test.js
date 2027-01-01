@@ -71,7 +71,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   });
 
   test('cópia quebrada: mostra o resumo e as perdas, e o Caderno refeito registra a quebra', async () => {
-    choose('#epubInput', [await brokenEpub()]);
+    choose('#filesInput', [await brokenEpub()]);
     await openedCount();
     const button = root.querySelector('[data-broken-notebook] [data-recover-notebook]');
     expect(button.textContent.trim()).toBe(RECOVERY_TEXTS.button);
@@ -117,7 +117,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   });
 
   test('Caderno leve sozinho: também oferece a recuperação, sem registro de quebra', async () => {
-    choose('#epubInput', [lightEpub()]);
+    choose('#filesInput', [lightEpub()]);
     await openedCount();
     root.querySelector('[data-light-notebook] [data-recover-notebook]').click();
     await dialog();
@@ -130,7 +130,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
 
   test.each([true, false])('descarta leitura após sair da tela (erro: %s)', async (fail) => {
     const file = lightEpub();
-    choose('#epubInput', [file]);
+    choose('#filesInput', [file]);
     await openedCount();
     const button = root.querySelector('[data-recover-notebook]');
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
@@ -148,7 +148,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   });
 
   test('cancelar não abre nada', async () => {
-    choose('#epubInput', [lightEpub()]);
+    choose('#filesInput', [lightEpub()]);
     await openedCount();
     root.querySelector('[data-recover-notebook]').click();
     await dialog();
@@ -159,7 +159,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   });
 
   test('o foco volta ao botão ao cancelar e segue para "Editar Caderno" ao confirmar', async () => {
-    choose('#epubInput', [lightEpub()]);
+    choose('#filesInput', [lightEpub()]);
     await openedCount();
     const button = root.querySelector('[data-recover-notebook]');
     button.focus();
@@ -192,7 +192,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   });
 
   test('arquivo que não dá para ler: mostra o motivo e continua aguardando o JSON', async () => {
-    choose('#epubInput', [lightEpub()]);
+    choose('#filesInput', [lightEpub()]);
     await openedCount();
     // O arquivo guardado foi trocado por outro, que não é um Caderno legível.
     const button = root.querySelector('[data-recover-notebook]');
@@ -213,7 +213,7 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   });
 
   test('o aviso da cópia quebrada continua com BROKEN_COPY_NOTICES downloads', async () => {
-    choose('#epubInput', [await brokenEpub()]);
+    choose('#filesInput', [await brokenEpub()]);
     await openedCount();
     root.querySelector('[data-recover-notebook]').click();
     await dialog();

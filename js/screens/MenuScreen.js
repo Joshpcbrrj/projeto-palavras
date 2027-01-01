@@ -260,8 +260,8 @@ export class MenuScreen {
     notebookInput.addEventListener('change', () => {
       const files = chosen(notebookInput);
       if (!files.length) return;
-      const { route, groups } = notebookFilesTarget(files);
-      navigate(route, this.pendingAction ? { groups, then: this.pendingAction } : { groups });
+      const { route } = notebookFilesTarget(files);
+      navigate(route, this.pendingAction ? { files, then: this.pendingAction } : { files });
     });
     const edit = root.querySelector('[data-home-action="edit"]');
     edit.addEventListener('click', () => {
@@ -287,10 +287,10 @@ export class MenuScreen {
     fileInput.addEventListener('change', () => {
       const files = chosen(fileInput);
       if (!files.length) return;
-      const { route, groups, file } = openFileTarget(this.fileKind, files);
+      const { route, file } = openFileTarget(this.fileKind, files);
       if (file) {
         openInViewer({ file, route: ROUTES.MENU, focus: 'button[data-content-card="ler"]' });
-      } else navigate(route, { groups });
+      } else navigate(route, { files });
     });
 
     root.querySelector('[data-home-calendar]').addEventListener('click', calendarStripClick);

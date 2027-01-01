@@ -36,8 +36,7 @@ export function notebookCalendarHtml(
     ]
       .filter(Boolean)
       .join(' ');
-  return html`<p class="study-calendar__title">${calendar.titulo}</p>
-    <p class="study-calendar__note">${calendar.period}</p>
+  return html`<p class="study-calendar__note">${calendar.period}</p>
     <table class="study-calendar__grid">
       <thead>
         <tr>

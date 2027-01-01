@@ -62,12 +62,12 @@ describe('destino dos arquivos abertos na tela inicial', () => {
     const files = [file('foto.png')];
     expect(openFileTarget('epub', files)).toEqual({
       route: 'revisar?area=epub',
-      groups: [{ format: 'EPUB', files }],
+      files,
     });
     const chosen = [file('caderno.json')];
     expect(openFileTarget('pdf', chosen)).toEqual({
       route: 'revisar?area=pdf',
-      groups: [{ format: 'PDF', files: chosen }],
+      files: chosen,
     });
   });
 
@@ -86,20 +86,14 @@ describe('destino dos arquivos abertos na tela inicial', () => {
     }
   });
 
-  test('"Abrir Caderno": o formato sai de cada arquivo, e o destino é o card', () => {
+  test('"Abrir Caderno": os arquivos de qualquer formato vão juntos, e o destino é o card', () => {
     const json = file('caderno.json');
     const pdf = file('caderno.PDF');
     const epub = file('caderno.EPUB');
     expect(notebookFilesTarget([json, epub, pdf])).toEqual({
       route: 'revisar?area=cadernos',
-      groups: [
-        { format: 'PDF', files: [json, pdf] },
-        { format: 'EPUB', files: [epub] },
-      ],
+      files: [json, epub, pdf],
     });
-    expect(notebookFilesTarget([json]).groups).toEqual([{ format: 'PDF', files: [json] }]);
-    expect(notebookFilesTarget([epub]).groups).toEqual([{ format: 'EPUB', files: [epub] }]);
-    expect(notebookFilesTarget([]).groups).toEqual([]);
   });
 });
 

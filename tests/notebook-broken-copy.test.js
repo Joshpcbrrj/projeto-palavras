@@ -240,7 +240,7 @@ describe('tela Revisar com a cópia quebrada', () => {
   });
 
   test('avisa na hora e pede o JSON ou outro Caderno íntegro', async () => {
-    choose('#epubInput', [await brokenEpub()]);
+    choose('#filesInput', [await brokenEpub()]);
     await openedCount();
     expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
     expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson);
@@ -250,7 +250,7 @@ describe('tela Revisar com a cópia quebrada', () => {
   });
 
   test('com o JSON: registra a quebra, avisa antes do download e grava no JSON baixado', async () => {
-    choose('#epubInput', [await brokenEpub()]);
+    choose('#filesInput', [await brokenEpub()]);
     await openedCount();
     choose('#filesInput', [jsonFile(notebook)]);
     await openedCount(2);
@@ -276,7 +276,7 @@ describe('tela Revisar com a cópia quebrada', () => {
 
   test('Caderno leve sozinho continua "Aguardando o JSON", sem registro de quebra', async () => {
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
-    choose('#epubInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    choose('#filesInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await openedCount();
     expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
     choose('#filesInput', [jsonFile(notebook)]);
