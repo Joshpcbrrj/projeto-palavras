@@ -10,8 +10,9 @@ const FOCUS_ATTRIBUTES = [
 
 /**
  * O controle com o foco, para devolver o foco depois do redesenho: o seletor dele e a lição
- * a que pertence. Fora da área de trabalho, nada.
- * @returns {{selector: string, lesson: string|null}|null}
+ * a que pertence. Se o controle sumir, `fallback` diz para onde ir: o painel da prévia, no que é dela,
+ * para a tela não pular ao topo, ou o "Desfazer". Fora da área de trabalho, nada.
+ * @returns {{selector: string, lesson: string|null, fallback: string}|null}
  */
 export function focusTarget(element, root) {
   const workspace = root.querySelector('#manageWorkspace');
@@ -24,8 +25,12 @@ export function focusTarget(element, root) {
     : FOCUS_ATTRIBUTES.filter((name) => element.hasAttribute(name))
         .map(attribute)
         .join('');
+  const fallback = element.closest('#managePagePanel')
+    ? '#managePagePanel'
+    : '[data-action="undo"]';
   return {
-    selector: selector || '[data-action="undo"]',
+    selector: selector || fallback,
     lesson: element.closest('[data-lesson]')?.dataset.lesson ?? null,
+    fallback,
   };
 }

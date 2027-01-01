@@ -148,6 +148,56 @@ describe('"Ver como"', () => {
     expect(screen.notebook).toBe(screen.session.origin);
   });
 
+  test('trocar de novo, ou falhar, antes de a prévia ficar pronta não perde o lugar', async () => {
+    const pending = [];
+    let wait = false;
+    mount(
+      {},
+      {
+        buildEpubPreview: () => {
+          const next = Promise.withResolvers();
+          pending.push(next);
+          return next.promise;
+        },
+        generatePdf: async (current, options) => {
+          if (wait) throw new Error('sem jsPDF');
+          return pdfPreview(current, options);
+        },
+      }
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const notebook = makeNotebook();
+    await screen.open([file('a.shn', notebook)]);
+    await ready();
+    screen.view.gotoLesson(notebook.sessoes[1].id);
+    expect(place()).toBe('Conteúdo 2 · página 1');
+
+    screen.setView('epub');
+    wait = true;
+    await screen.setView('pdf');
+    expect($('#managePreviewStatus').textContent).toBe(screen.T.falhou);
+    wait = false;
+    await screen.updatePreview();
+    expect(place()).toBe('Conteúdo 2 · página 1');
+    pending.forEach((next) => next.resolve({ chapters: [], pages: [] }));
+  });
+
+  test('marcar itens na prévia deixa o foco no painel dela, sem subir ao topo', async () => {
+    mount();
+    const notebook = makeNotebook();
+    await screen.open([file('a.shn', notebook)]);
+    await ready();
+    screen.view.gotoLesson(notebook.sessoes[1].id);
+    $('#managePagePanel [data-item="1"]').click();
+    const button = $('[data-action="level"][data-level="fraca"]');
+    button.focus();
+    button.click();
+    expect($('[data-changes]').children).toHaveLength(1);
+    expect(document.activeElement).toBe($('#managePagePanel'));
+    await screen.updatePreview();
+    expect(document.activeElement).toBe($('#managePagePanel'));
+  });
+
   test('sem conteúdo na página mostrada, a outra vista abre na capa', async () => {
     mount();
     await screen.open([file('a.shn')]);

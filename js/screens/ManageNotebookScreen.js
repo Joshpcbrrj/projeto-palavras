@@ -121,6 +121,8 @@ export class ManageNotebookScreen {
     this.upload = { state: emptyOpenNotebooksState(), errors: [] };
     this.session = null;
     this.preview = null;
+    // O lugar a mostrar na próxima prévia, na troca do "Ver como" (`{id, pagina}`).
+    this.place = null;
     this.previewTurn = 0;
     this.previewTimer = null;
     this.selected = new Set();
@@ -143,6 +145,7 @@ export class ManageNotebookScreen {
     this.previewTurn++;
     this.view.destroy();
     this.preview = null;
+    this.place = null;
   }
 
   /** Níveis com o texto do botão. */
@@ -304,8 +307,8 @@ export class ManageNotebookScreen {
     return schedulePreview(this);
   }
 
-  updatePreview(place) {
-    return updatePreview(this, place);
+  updatePreview() {
+    return updatePreview(this);
   }
 
   setView(format) {

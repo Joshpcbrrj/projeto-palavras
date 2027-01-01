@@ -79,7 +79,7 @@ export function renderWorkspace(screen) {
           <p class="field__help" id="managePreviewStatus" aria-live="polite"></p>
           <div class="manage__nav" id="manageNav"></div>
           <div id="manageViewer">${screen.view.viewerHtml()}</div>
-          <div id="managePagePanel"></div>
+          <div id="managePagePanel" tabindex="-1"></div>
         </div>
       </div>`
   );
@@ -90,7 +90,7 @@ export function renderWorkspace(screen) {
 /**
  * Redesenha as partes que dependem do Caderno atual (o visualizador fica). O foco volta para
  * o mesmo controle (o da mesma lição); se ele sumiu ou ficou desativado (a lição subiu até
- * o topo, foi apagada), vai para outro controle da lição ou para o "Desfazer".
+ * o topo, foi apagada), vai para outro controle da lição, para o painel da prévia (nas ações dela) ou para o "Desfazer".
  */
 export function refresh(screen) {
   const focus = focusTarget(document.activeElement, screen.root);
@@ -111,7 +111,7 @@ export function refresh(screen) {
   const target = [
     screen.root.querySelector(focus.selector),
     lesson?.querySelector('button:not([disabled])'),
-    screen.root.querySelector('[data-action="undo"]'),
+    screen.root.querySelector(focus.fallback),
   ].find(usable);
   target?.focus();
 }

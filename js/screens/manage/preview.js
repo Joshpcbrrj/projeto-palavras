@@ -33,10 +33,11 @@ export function schedulePreview(screen) {
 }
 
 /**
- * Gera a prévia do Caderno atual e a mostra na vista escolhida, medindo o tempo.
- * @param {{id: string, pagina: number}|null} [place] o lugar da outra vista, na troca do "Ver como"
+ * Gera a prévia do Caderno atual e a mostra na vista escolhida, medindo o tempo. Depois do "Ver
+ * como", abre no lugar que a outra vista mostrava (`screen.place`), que vale até uma prévia aparecer:
+ * outra troca, uma alteração ou uma falha no meio da geração não o perdem.
  */
-export async function updatePreview(screen, place = null) {
+export async function updatePreview(screen) {
   clearTimeout(screen.previewTimer);
   const T = screen.T;
   const notebook = screen.notebook;
@@ -53,6 +54,8 @@ export async function updatePreview(screen, place = null) {
     screen.previewSeconds = (performance.now() - start) / 1000;
     status.textContent = fill(T.atualizada, { v: screen.previewSeconds.toFixed(1) });
     screen.selected.clear();
+    const { place } = screen;
+    screen.place = null;
     await screen.view.showPreview(place);
   } catch (error) {
     if (turn !== screen.previewTurn) return;
@@ -158,7 +161,7 @@ export function pagePanelHtml(screen) {
  * vista nova abre no conteúdo e na página (ou seção) que a outra mostrava.
  */
 export function setView(screen, format) {
-  const place = screen.preview ? screen.view.located() : null;
+  if (screen.preview) screen.place = screen.view.located();
   screen.view.destroy();
   screen.preview = null;
   screen.selected.clear();
@@ -166,5 +169,5 @@ export function setView(screen, format) {
   render($('#manageViewer', screen.root), screen.view.viewerHtml());
   screen.view.mount();
   screen.renderLocation();
-  return screen.updatePreview(place);
+  return screen.updatePreview();
 }

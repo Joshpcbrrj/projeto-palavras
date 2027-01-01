@@ -220,6 +220,7 @@ test('Ver como PDF ou EPUB: a troca mantém as alterações, o lugar e o que é 
   page,
 }) => {
   const { notebook, file } = notebookFile();
+  await page.setViewportSize({ width: 390, height: 720 });
   await open(page, 'gerenciar-pdf');
   await uploadFile(page, '#manageFiles', file);
   await expect(page.locator('#manageTitle')).toBeFocused();
@@ -227,7 +228,11 @@ test('Ver como PDF ou EPUB: a troca mantém as alterações, o lugar e o que é 
   await expect(status).toHaveText(/Prévia atualizada em/, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 2' }).click();
   await page.getByRole('checkbox', { name: 'Bye now.' }).check();
+  // Numa coluna só, a ação na prévia não leva a pessoa de volta ao topo.
   await page.getByRole('button', { name: 'Revisar', exact: true }).click();
+  await expect(page.locator('#managePagePanel')).toBeFocused();
+  await expect(page.locator('#managePagePanel')).toBeInViewport();
+  await expect(page.locator('#manageTitle')).not.toBeInViewport();
 
   const epub = page.getByRole('radio', { name: 'EPUB' });
   await epub.check();

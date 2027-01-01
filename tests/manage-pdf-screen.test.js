@@ -236,6 +236,21 @@ describe('envio do Caderno', () => {
     expect(document.activeElement).toBe($('#manageTitle'));
   });
 
+  test('"Refazer" e depois desistir de trocar de Caderno leva o foco à área de arquivos', async () => {
+    const notebook = makeNotebook();
+    mount({ previewDelay: 60_000 });
+    const current = await openNotebook();
+    change($(`[data-study="${current.sessoes[0].id}"]`), false);
+    await upload(await pdfFile(notebook, 'leve'));
+    mocks.rebuild.mockResolvedValueOnce(notebookEntry(notebook, 'caderno.json'));
+    mocks.confirmDialog.mockResolvedValueOnce(false);
+    $('[data-rebuild-json]').focus();
+    click('[data-rebuild-json]');
+    await vi.waitFor(() => expect($('[data-rebuild-json]')).toBeNull());
+    expect(document.activeElement).toBe($('#manageFileArea'));
+    expect(changes()).toHaveLength(1);
+  });
+
   test('o Caderno completo sem o JSON abre com o aviso da Decisão 11', async () => {
     mount();
     await upload(await pdfFile(makeNotebook(), 'completo'));

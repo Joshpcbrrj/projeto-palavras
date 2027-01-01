@@ -111,7 +111,11 @@ export async function settle(screen, state, errors, view) {
   } else {
     screen.upload = { state, errors, view };
   }
+  const area = $('#manageUpload', screen.root);
+  const focused = area.contains(document.activeElement);
   screen.renderUpload();
+  // "Refazer" seguido da desistência de trocar de Caderno: o botão usado saiu da tela.
+  if (focused && !area.contains(document.activeElement)) $('#manageFileArea', screen.root).focus();
 }
 
 /** "Refazer o Caderno a partir dos conteúdos" (Prompt 11), com o Caderno leve ou quebrado. */

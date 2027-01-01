@@ -50,7 +50,7 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // "Ver como PDF ou EPUB" e "Abrir outro Caderno" entram, a folga da prévia acima dos controles sai, e o
 // material do EPUB deixa de herdar o cartão do app: de 845 para 853 regras.
 const REFERENCE = Object.freeze({
-  sha256: '8ae6eeed0896ab4395c803b33e52ad8ddb2044fced0b2cc0890f18af14188a09',
+  sha256: 'fd40bcaebbeebb3d751f115a827dd9e160bddd01639148bb5921d981f226f4e9',
   rules: 853,
 });
 

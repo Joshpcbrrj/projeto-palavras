@@ -25,7 +25,8 @@
   min-height: 2.75rem;
 }
 
-#manageTitle:focus {
+#manageTitle:focus,
+#managePagePanel:focus {
   outline: none;
 }
 
