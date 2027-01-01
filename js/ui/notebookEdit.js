@@ -6,20 +6,24 @@
  *   confirmação) e acrescentar itens, um por linha.
  * - Texto: acrescentar parágrafos no fim; com tradução alinhada, uma tradução por trecho novo.
  * - A Nota do conteúdo (Prompt 3, parte 2b), abaixo dos itens ou dos parágrafos.
- * - A variante da lição (Decisão 22), só nos idiomas com mais de uma variante.
+ * - Em "Mais opções" (Prompt 6, Decisão 124c): a variante da lição (Decisão 22), só nos idiomas com
+ *   mais de uma, o tipo, os campos e as etiquetas.
  *
  * Ao salvar, a versão nova abre para download com o evento "lição editada" (aviso de
  * revisões pendentes na tela, no PDF e no EPUB). O arquivo enviado nunca é alterado.
  */
 
-import { TYPES } from '../config.js';
+import { LANGUAGES, TYPES } from '../config.js';
 import { html } from '../core/dom.js';
+import { translate } from '../services/i18n.js';
+import { settings } from '../services/settings.js';
 import { EDIT_MESSAGES, filledLines, newPassages } from '../study/notebook-edit.js';
 import { lessonDetails, saveLessonEdit } from '../study/lesson-details.js';
 import { lessonType, notebookType } from '../study/notebook-types.js';
 import { needsMixed, turnMixed } from '../study/notebook-type-change.js';
 import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
 import { lessonDetailsEditor } from './lessonDetailsForm.js';
+import { MORE_OPTIONS_TEXTS, bindMoreOptions, moreOptionsHtml } from './moreOptions.js';
 import { STUDY_EVENTS } from '../study/notebook-study.js';
 import { selectableVariants } from '../study/notebook-material.js';
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
@@ -217,12 +221,6 @@ export function openEditLesson(
         <strong>Conteúdo ${position + 1}</strong> ·
         <span data-i18n-ignore>${session.titulo}</span>
       </p>
-      ${variantSelectHtml(content)}
-      ${
-        selectableVariants(content.idioma).length
-          ? html`<p class="field__help">${t.variantHelp}</p>`
-          : ''
-      }
       ${
         content.tipo === TYPES.TEXT
           ? textEditHtml(content)
@@ -239,7 +237,15 @@ export function openEditLesson(
         rotulo: CONTENT_NOTE_TEXTS.rotuloConteudo,
         ajuda: CONTENT_NOTE_TEXTS.ajudaCurta,
       })}
-      <div data-lesson-details-host></div>
+      ${moreOptionsHtml(
+        html`${variantSelectHtml(content)}
+          ${
+            selectableVariants(content.idioma).length
+              ? html`<p class="field__help">${t.variantHelp}</p>`
+              : ''
+          }
+          <div data-lesson-details-host></div>`
+      )}
       <p class="field__help">${t.reviewHelp}</p>
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
@@ -257,6 +263,23 @@ export function openEditLesson(
         details: lessonDetails(session),
         notebook,
         help: true,
+        plain: true,
+      });
+      const more = bindMoreOptions(dialog, () => {
+        const variant = dialog.querySelector('#notebookVariant')?.value;
+        const language = settings.get('idiomaInterface');
+        return [
+          ...(variant
+            ? [
+                {
+                  rotulo: MORE_OPTIONS_TEXTS.variante,
+                  // "Inglês EUA": sem parênteses dentro dos do resumo.
+                  valor: translate(LANGUAGES[variant].nome, language).replace(/[()（）]/g, ''),
+                },
+              ]
+            : []),
+          ...details.summary(),
+        ];
       });
       // Com tradução alinhada, a contagem diz quantas traduções os parágrafos novos pedem.
       const count = dialog.querySelector('[data-passage-count]');
@@ -274,6 +297,7 @@ export function openEditLesson(
           chosen = details.read();
         } catch (error) {
           showNotebookError(dialog, error);
+          more.reveal('[data-new-tag]');
           return;
         }
         // Outro tipo que o Caderno não aceita: o aviso e "Tornar Misto" (E12). A lição de um
@@ -294,6 +318,7 @@ export function openEditLesson(
           );
         } catch (error) {
           showNotebookError(dialog, error);
+          more.reveal();
           return;
         }
         close();

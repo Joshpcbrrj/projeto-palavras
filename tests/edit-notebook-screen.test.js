@@ -113,7 +113,7 @@ describe('"Editar Caderno"', () => {
     const link = last().querySelector('[data-manage-notebook]');
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('#/gerenciar-epub');
-    expect(link.textContent.replace(/\s+/g, ' ').trim()).toBe('Gerenciar páginas e conteúdos →');
+    expect(link.textContent.replace(/\s+/g, ' ').trim()).toBe('🗂️ Gerenciar páginas e conteúdos');
     link.addEventListener('click', (e) => e.preventDefault());
     link.click();
     await expect(closed).resolves.toBeNull();

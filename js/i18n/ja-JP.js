@@ -1372,7 +1372,6 @@ export default {
   'Escreva o que quiser, do seu jeito': '好きなことを自分の書き方で',
   'Frases (citações)': 'フレーズ（引用）',
   'Editar um conteúdo': 'コンテンツを編集',
-  'Escolha o conteúdo do Caderno e edite.': 'ノートのコンテンツを選んで編集します。',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'しおりは進捗の .json ファイルです。開くと、前回の続きから再開できます。',
   'Conteúdo salvo': '保存した内容',
@@ -1925,4 +1924,16 @@ export default {
   'Ver como': '表示形式',
   'Ver na prévia': 'プレビューで見る',
   'Ver na prévia · Conteúdo {n}': 'プレビューで見る · コンテンツ {n}',
+
+  // Diálogos do Caderno e do conteúdo (Prompt 6, parte 2).
+  criador: '作成者',
+  'modo de revisão': '復習モード',
+  variante: 'バリエーション',
+  tipo: '種類',
+  'campos do conteúdo': 'コンテンツの項目',
+  etiquetas: 'タグ',
+  'Primeiro conteúdo': '最初のコンテンツ',
+  'Conteúdos do Caderno': 'ノートのコンテンツ',
+  'O que você mudou acima é salvo antes de sair daqui.':
+    '上で変更した内容は、移動する前に保存されます。',
 };

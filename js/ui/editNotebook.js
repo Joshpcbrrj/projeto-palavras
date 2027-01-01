@@ -3,7 +3,8 @@
  * Revisar e pelo Gerenciar Caderno, no lugar do "Renomear" da E10: título, criador
  * e tipo do Caderno. Trocar para um tipo que não aceita lições do Caderno é aceito, e as lições
  * ficam (com a marca " · Misto"); o diálogo avisa quantas. Com o tipo anterior do "Tornar
- * Misto" (só na visita), o botão "Desfazer" volta a ele.
+ * Misto" (só na visita), o botão "Desfazer" volta a ele. "Conteúdos do Caderno", à parte (Prompt 6,
+ * Decisão 124c), leva ao "Editar um conteúdo" e ao Gerenciar, depois de salvar o que mudou.
  *
  * Só desenha e liga (Decisão 68d): quem abre diz o que fazer (`save`, `undo`), com as funções
  * de `js/study/notebook-type-change.js`, e o erro do validador aparece no próprio diálogo. O
@@ -38,7 +39,9 @@ export const EDIT_NOTEBOOK_TEXTS = Object.freeze({
   salvar: 'Salvar',
   feito: 'Caderno editado.',
   editarConteudo: '✏️ Editar um conteúdo',
-  editarConteudoAjuda: 'Escolha o conteúdo do Caderno e edite.',
+  dados: 'Dados do Caderno',
+  conteudos: 'Conteúdos do Caderno',
+  conteudosAjuda: 'O que você mudou acima é salvo antes de sair daqui.',
   desfeito: 'O Caderno voltou ao tipo anterior.',
 });
 
@@ -71,7 +74,8 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
   const { closed } = openDialog({
     wide: true,
     titulo: t.titulo,
-    body: html`<label class="field">
+    body: html`<h3 class="dialog__heading">${t.dados}</h3>
+      <label class="field">
         <span class="field__label">${RENAME_TEXTS.campo}</span>
         <input
           class="input"
@@ -83,16 +87,7 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
         />
         <span class="field__help" id="notebookEditTitleHelp">${RENAME_TEXTS.ajuda}</span>
       </label>
-      <label class="field">
-        <span class="field__label">${CREATE_NOTEBOOK_TEXTS.criador}</span>
-        <input
-          class="input"
-          id="notebookEditCreator"
-          maxlength="${MAX_TITLE}"
-          value="${notebook.criador ?? ''}"
-          data-i18n-ignore
-        />
-      </label>
+      <div class="dialog__pair">
       <label class="field">
         <span class="field__label">${LESSON_DETAILS_TEXTS.tipoCaderno}</span>
         <select class="input" id="notebookEditType" aria-describedby="notebookEditTypeNotice">
@@ -104,6 +99,17 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
           )}
         </select>
       </label>
+      <label class="field">
+        <span class="field__label">${CREATE_NOTEBOOK_TEXTS.criador}</span>
+        <input
+          class="input"
+          id="notebookEditCreator"
+          maxlength="${MAX_TITLE}"
+          value="${notebook.criador ?? ''}"
+          data-i18n-ignore
+        />
+      </label>
+      </div>
       <p
         class="notebook-notice"
         id="notebookEditTypeNotice"
@@ -128,27 +134,39 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
       }
       <p class="field__help">${t.ajuda}</p>
       ${
-        lessons
-          ? html`<p class="edit-notebook__lessons">
-              <button
-                type="button"
-                class="btn btn--secondary btn--small"
-                data-edit-content
-                aria-describedby="notebookEditContentHelp"
-              >
-                ${t.editarConteudo}
-              </button>
-              <span class="field__help" id="notebookEditContentHelp">${t.editarConteudoAjuda}</span>
-            </p>`
-          : ''
-      }
-      ${
-        manageHref
-          ? html`<p>
-              <a class="menu__review" href="${manageHref}" data-manage-notebook
-                >${NOTEBOOK_CHOICE_TEXTS.gerenciar} <span aria-hidden="true">→</span></a
-              >
-            </p>`
+        lessons || manageHref
+          ? html`<section class="dialog__section" data-notebook-contents>
+              <h3 class="dialog__heading">
+                <span>${t.conteudos}</span> (${notebook.sessoes.length})
+              </h3>
+              <p class="field__help" id="notebookEditContentHelp">${t.conteudosAjuda}</p>
+              <div class="actions">
+                ${
+                  lessons
+                    ? html`<button
+                        type="button"
+                        class="btn btn--secondary"
+                        data-edit-content
+                        aria-describedby="notebookEditContentHelp"
+                      >
+                        ${t.editarConteudo}
+                      </button>`
+                    : ''
+                }
+                ${
+                  manageHref
+                    ? html`<a
+                        class="btn btn--secondary"
+                        href="${manageHref}"
+                        data-manage-notebook
+                        aria-describedby="notebookEditContentHelp"
+                        ><span aria-hidden="true">🗂️</span>
+                        <span>${NOTEBOOK_CHOICE_TEXTS.gerenciar}</span></a
+                      >`
+                    : ''
+                }
+              </div>
+            </section>`
           : ''
       }
       <p class="notebook-notice" data-edit-notebook-status data-i18n-ignore role="alert"></p>

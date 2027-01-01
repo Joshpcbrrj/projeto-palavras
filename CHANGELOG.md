@@ -5,6 +5,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.63.0] - 2027-01-01
+
+### Alterado
+
+- "Criar Caderno", "Converter em Caderno", "Novo conteúdo" e "Editar conteúdo" mostram primeiro o essencial (Prompt 6, parte 2 do código, Decisão 124). O resto fica em "Mais opções", que diz o que guarda, com os valores atuais, e abre sozinha quando há um erro num campo dela.
+- "Editar Caderno" separa os dados do Caderno dos conteúdos ("Editar um conteúdo" e "Gerenciar páginas e conteúdos").
+- Em "Caderno pronto para baixar", o download vem antes da lista de conteúdos, que começa recolhida. Nenhuma ação saiu.
+
 ## [3.62.0] - 2027-01-01
 
 ### Alterado

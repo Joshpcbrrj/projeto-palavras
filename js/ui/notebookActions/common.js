@@ -31,6 +31,7 @@ export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
   fixedLanguage: 'O idioma do Caderno não muda depois.',
   variante: 'Variante deste conteúdo',
   variantHelp: 'Vem do material. A sua escolha vale mais que a detecção automática.',
+  primeiroConteudo: 'Primeiro conteúdo',
   confirmCreate: 'Criar Caderno',
   confirmAppend: 'Acrescentar conteúdo',
   cancel: 'Cancelar',

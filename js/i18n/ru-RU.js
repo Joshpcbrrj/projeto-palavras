@@ -1371,7 +1371,6 @@ export default {
   'Escreva o que quiser, do seu jeito': 'Пишите что хотите, по-своему',
   'Frases (citações)': 'Фразы (цитаты)',
   'Editar um conteúdo': 'Редактировать запись',
-  'Escolha o conteúdo do Caderno e edite.': 'Выберите запись тетради и отредактируйте её.',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'Закладка — это файл .json с вашим прогрессом: откройте его, чтобы продолжить с того места, где остановились.',
   'Conteúdo salvo': 'Сохранённая запись',
@@ -1924,4 +1923,16 @@ export default {
   'Ver como': 'Показать как',
   'Ver na prévia': 'Показать в предпросмотре',
   'Ver na prévia · Conteúdo {n}': 'Показать в предпросмотре · Запись {n}',
+
+  // Diálogos do Caderno e do conteúdo (Prompt 6, parte 2).
+  criador: 'автор',
+  'modo de revisão': 'режим повторения',
+  variante: 'вариант языка',
+  tipo: 'тип',
+  'campos do conteúdo': 'поля записи',
+  etiquetas: 'метки',
+  'Primeiro conteúdo': 'Первая запись',
+  'Conteúdos do Caderno': 'Записи тетради',
+  'O que você mudou acima é salvo antes de sair daqui.':
+    'Изменения выше сохраняются перед переходом.',
 };

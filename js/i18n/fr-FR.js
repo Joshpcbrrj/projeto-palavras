@@ -1393,7 +1393,6 @@ export default {
   'Escreva o que quiser, do seu jeito': 'Écrivez ce que vous voulez, à votre façon',
   'Frases (citações)': 'Phrases (citations)',
   'Editar um conteúdo': 'Modifier un contenu',
-  'Escolha o conteúdo do Caderno e edite.': 'Choisissez le contenu du cahier et modifiez-le.',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'Le marque-page est le fichier .json de votre progression : ouvrez-le pour reprendre là où vous vous êtes arrêté.',
   'Conteúdo salvo': 'Contenu enregistré',
@@ -1952,4 +1951,16 @@ export default {
   'Ver como': 'Afficher en',
   'Ver na prévia': 'Voir dans l’aperçu',
   'Ver na prévia · Conteúdo {n}': 'Voir dans l’aperçu · Contenu {n}',
+
+  // Diálogos do Caderno e do conteúdo (Prompt 6, parte 2).
+  criador: 'créateur',
+  'modo de revisão': 'mode de révision',
+  variante: 'variante',
+  tipo: 'type',
+  'campos do conteúdo': 'champs du contenu',
+  etiquetas: 'étiquettes',
+  'Primeiro conteúdo': 'Premier contenu',
+  'Conteúdos do Caderno': 'Contenus du cahier',
+  'O que você mudou acima é salvo antes de sair daqui.':
+    'Ce que vous avez modifié ci-dessus est enregistré avant de quitter.',
 };
