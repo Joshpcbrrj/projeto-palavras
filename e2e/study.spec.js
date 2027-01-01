@@ -38,7 +38,7 @@ test('estuda as frases de um texto', async ({ page }) => {
   await checkAccessibility(page, 'Texto (Ouvir)');
 
   await page.click('#btnStudySentences');
-  await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Idiomas · Frases' })).toBeVisible();
   await startStudy(page, 'The sun rises early');
   await page.click('#btnNext');
   await expect(page.locator('#flashcardText')).toContainText('Birds sing in the garden');

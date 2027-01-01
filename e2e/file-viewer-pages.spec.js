@@ -111,7 +111,7 @@ test('um PDF pelo Ler: marcadores, página desenhada, intervalo, seleção livre
   await checkAccessibility(page, 'Vista Texto de um PDF');
 
   await page.locator('[data-study="frases"]').click();
-  await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Idiomas · Frases' })).toBeVisible();
 });
 
 test('um EPUB: capítulos, só o que é do arquivo, e nada executado nem buscado', async ({

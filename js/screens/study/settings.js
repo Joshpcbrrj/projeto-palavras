@@ -10,6 +10,7 @@ import { formatDuration, clamp } from '../../core/utils.js';
 import { speaker } from '../../audio/index.js';
 import { reviewStatus } from '../../contracts/package.js';
 import { settings } from '../../services/settings.js';
+import { backOrigin } from '../../ui/backLink.js';
 import {
   toggle,
   bindVoiceSelect,
@@ -332,7 +333,7 @@ export function bindSettings(screen) {
   });
 
   $('#btnBackText', r).addEventListener('click', () => {
-    if (screen.material) navigate(ROUTES.REVISAR);
+    if (screen.material) navigate(backOrigin(screen.route) ?? ROUTES.REVISAR);
     else screen.goTo(0);
   });
   $('#btnStart', r).addEventListener('click', () => {

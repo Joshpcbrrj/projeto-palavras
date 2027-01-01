@@ -55,23 +55,23 @@ Leia junto: [ARQUITETURA](ARQUITETURA.md) (módulos e camadas), os formatos ([Ca
 
 ## Arquivos
 
-| Página                                                        | O que faz                                                                                              | Estado                  | Acesso                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------- |
-| [Abrir arquivo (Ler)](funcionalidades/open-file.md)           | Abre PDF, EPUB, SRT, VTT, TXT e MD para ver, escolher um trecho e estudar, criar um conteúdo ou copiar | Disponível, com limites | Cartão "Ler"; tela Revisar; `#/arquivo`  |
-| [Verificar arquivo](funcionalidades/file-check.md)            | Diz o que há num arquivo do app, se está inteiro e o que dá para refazer, sem abrir                    | Disponível              | Tela inicial, "Continuar"                |
-| [Exportar material](funcionalidades/material-export.md)       | PDF, EPUB e os kits com MP3 do material estudado                                                       | Disponível              | Cartão de exportação das telas de estudo |
-| [Reabrir material avulso](funcionalidades/material-reopen.md) | Retoma a revisão de um PDF ou EPUB exportado e combina listas                                          | Disponível              | Tela Revisar (`#/revisar`)               |
-| [Tradução opcional](funcionalidades/translation.md)           | Tradução para o português pelo tradutor do navegador                                                   | Disponível, com limites | Exportação do PDF e do EPUB              |
-| [Exportar para o Anki](funcionalidades/anki-export.md)        | Lista de frases ou palavras em TSV                                                                     | Disponível              | Resultado do estudo                      |
+| Página                                                        | O que faz                                                                                              | Estado                  | Acesso                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------ |
+| [Abrir arquivo (Ler)](funcionalidades/open-file.md)           | Abre PDF, EPUB, SRT, VTT, TXT e MD para ver, escolher um trecho e estudar, criar um conteúdo ou copiar | Disponível, com limites | Cartão "Ler"; tela Revisar; `#/arquivo`          |
+| [Verificar arquivo](funcionalidades/file-check.md)            | Diz o que há num arquivo do app, se está inteiro e o que dá para refazer, sem abrir                    | Disponível              | Tela inicial, "Continuar"                        |
+| [Exportar material](funcionalidades/material-export.md)       | PDF, EPUB e os kits com MP3 do material estudado                                                       | Disponível              | Cartão "Guardar este estudo" das telas de estudo |
+| [Reabrir material avulso](funcionalidades/material-reopen.md) | Retoma a revisão de um PDF ou EPUB exportado e combina listas                                          | Disponível              | Tela Revisar (`#/revisar`)                       |
+| [Tradução opcional](funcionalidades/translation.md)           | Tradução para o português pelo tradutor do navegador                                                   | Disponível, com limites | Exportação do PDF e do EPUB                      |
+| [Exportar para o Anki](funcionalidades/anki-export.md)        | Lista de frases ou palavras em TSV                                                                     | Disponível              | Resultado do estudo                              |
 
 ## Áudio
 
-| Página                                                          | O que faz                                               | Estado                  | Acesso                     |
-| --------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- | -------------------------- |
-| [Leitura em voz](funcionalidades/speech.md)                     | Fala com as vozes do navegador, com velocidade e pausas | Disponível, com limites | Todas as telas de estudo   |
-| [Autorização de vozes online](funcionalidades/voice-consent.md) | Pede permissão antes de usar uma voz online ou incerta  | Disponível              | Primeira fala com essa voz |
-| [Aviso de voz ausente](funcionalidades/voice-status.md)         | Avisa quando falta a voz e ensina a instalar            | Disponível              | Telas de estudo            |
-| [MP3](funcionalidades/mp3-export.md)                            | Gera o áudio com a voz Kokoro no navegador              | Disponível, com limites | Cartão de exportação       |
+| Página                                                          | O que faz                                               | Estado                  | Acesso                       |
+| --------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- | ---------------------------- |
+| [Leitura em voz](funcionalidades/speech.md)                     | Fala com as vozes do navegador, com velocidade e pausas | Disponível, com limites | Todas as telas de estudo     |
+| [Autorização de vozes online](funcionalidades/voice-consent.md) | Pede permissão antes de usar uma voz online ou incerta  | Disponível              | Primeira fala com essa voz   |
+| [Aviso de voz ausente](funcionalidades/voice-status.md)         | Avisa quando falta a voz e ensina a instalar            | Disponível              | Telas de estudo              |
+| [MP3](funcionalidades/mp3-export.md)                            | Gera o áudio com a voz Kokoro no navegador              | Disponível, com limites | Cartão "Guardar este estudo" |
 
 ## Interface
 

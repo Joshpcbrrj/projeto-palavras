@@ -23,7 +23,7 @@ Começar pelo Caderno e chegar a qualquer funcionalidade em poucos passos, sem p
 4. **Continuar:** [Abrir conteúdo salvo](content-open-saved.md), [Abrir marcador](bookmark.md), [Verificar arquivo](file-check.md) e a faixa do [Calendário de revisões](review-calendar.md), que só aparece com um Caderno aberto. Com algo para revisar hoje, a faixa tem "Revisar a fila do dia", que abre a [Fila do dia](daily-queue.md).
 5. **Rodapé:** a linha [Apoie o projeto](support-page.md).
 
-**Subpágina Idiomas:** Textos, Frases e Palavras, com os mesmos textos e rotas de antes, "Criar Caderno" com o tipo Idiomas e "Abrir marcador".
+**Subpágina Idiomas:** Textos, Frases e Palavras, com os mesmos endereços de antes, e dois cartões: "Caderno", com "Criar Caderno" do tipo Idiomas, e "Continuar", com "Abrir marcador". Os títulos das três telas são "Idiomas · Textos", "Idiomas · Frases" e "Idiomas · Palavras". O link do topo delas volta para quem as abriu (Idiomas, Cadernos abertos, arquivos abertos, Fila do dia, Calendário ou início), com o foco no botão usado. Pelo endereço direto, por "Mais tipos" e pelo visualizador, volta para Idiomas.
 
 ## Regras
 

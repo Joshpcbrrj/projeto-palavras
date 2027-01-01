@@ -350,7 +350,12 @@ export class DailyQueueScreen {
       return;
     }
     if (queueReview !== undefined) {
-      if (startOpenReview(notebookId, queueReview, { returnTo: ROUTES.QUEUE })) return;
+      const origin = {
+        from: ROUTES.QUEUE,
+        focus: `[data-queue-review="${queueReview}"]`,
+        returnTo: ROUTES.QUEUE,
+      };
+      if (startOpenReview(notebookId, queueReview, origin)) return;
       toast.aviso(CALENDAR_TEXTS.gone);
       this.draw();
       return;

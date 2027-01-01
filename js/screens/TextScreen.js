@@ -11,14 +11,17 @@
  * `bindVocabulary` de `vocabulary.js`, que não são métodos da tela). O pacote exportado é montado em `js/study/study-export.js`.
  */
 
+import { DEFAULT_UI_LANGUAGE } from '../config.js';
 import { $, createEventScope, html, render } from '../core/dom.js';
+import { ROUTES } from '../core/nav.js';
 import { speaker, voices } from '../audio/index.js';
 import { splitSpeaker } from '../audio/export/plan.js';
 import { TextReader } from '../audio/reader.js';
 import { reviewStatus } from '../contracts/package.js';
 import { settings } from '../services/settings.js';
 import { splitForReading } from '../text/extract.js';
-import { bindVoiceStatus, reviewBadge, languagesBackLink } from '../ui/components.js';
+import { backLinkHtml } from '../ui/backLink.js';
+import { bindVoiceStatus, reviewBadge } from '../ui/components.js';
 import { confirmLeaveUnsaved } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 import { studiedTextContent } from '../study/lesson-review-flow.js';
@@ -183,13 +186,16 @@ export class TextScreen {
       this.root,
       html`
         <section class="screen">
-          ${languagesBackLink()}
+          ${backLinkHtml(ROUTES.TEXT, DEFAULT_UI_LANGUAGE)}
           <header class="create__header">
-            <p class="create__tag">Seu material</p>
-            <h1 class="create__title">Cole seu texto aqui</h1>
-            <p class="create__subtitle">
-              Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.
-            </p>
+            <h1 class="create__title">Idiomas · Textos</h1>
+            ${
+              this.lessonReview
+                ? ''
+                : html`<p class="create__subtitle">
+                    Digite, cole ou abra um texto. Depois ouça e pratique.
+                  </p>`
+            }
           </header>
           <div class="card" ${this.lessonReview && !this.fonte ? html`hidden` : ''}>
             ${

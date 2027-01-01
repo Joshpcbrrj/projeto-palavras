@@ -29,7 +29,6 @@ const {
   openEpubKit,
   translationToggle,
   updateTranslationToggle,
-  exportButtons,
   exportEpubFromButton,
   exportPdfFromButton,
   bindTranslationToggle,
@@ -58,18 +57,7 @@ afterEach(() => {
 });
 
 describe('ações compartilhadas de exportação', () => {
-  test('apresenta as seis opções e oculta tradução para português', () => {
-    const root = document.createElement('main');
-    root.innerHTML = String(exportButtons('pdfCustom'));
-    expect([...root.querySelectorAll('button')].map((button) => button.id)).toEqual([
-      'btnKit',
-      'pdfCustom',
-      'btnKitEpub',
-      'btnExportEpub',
-      'btnExportMp3',
-      'btnSaveProgress',
-    ]);
-
+  test('oculta a tradução para português', () => {
     const pt = document.createElement('div');
     pt.innerHTML = String(translationToggle('pt-BR'));
     expect(pt.querySelector('.translation-area').hidden).toBe(true);

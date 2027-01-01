@@ -60,10 +60,6 @@ export default {
   'Atualizar o app': 'Refresh the app',
   'Ative o JavaScript para usar o Aprendendo Palavras.':
     'Enable JavaScript to use Aprendendo Palavras.',
-  'Seu material': 'Your material',
-  'Cole seu texto aqui': 'Paste your text here',
-  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
-    'Type, paste, or open a text. Then listen, practise, and download a PDF to review.',
   Editar: 'Edit',
   Ouvir: 'Listen',
   Título: 'Title',
@@ -78,14 +74,9 @@ export default {
     'Optional. Enter one translation line for each sentence, in the same order.',
   '🧹 Limpar': '🧹 Clear',
   '🎧 Ouvir texto': '🎧 Listen to text',
-  'Exportar para estudar depois': 'Export for later study',
   'Próxima revisão': 'Next review',
-  'Incluir a tradução no final do PDF': 'Include a translation at the end of the PDF',
   'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.':
     'An extra page with translated text. Requires the browser translation API to be available.',
-  '📦 Exportar kit (PDF + MP3)': '📦 Export study kit (PDF + MP3)',
-  '📄 Exportar apenas PDF': '📄 Export PDF only',
-  '🎵 Exportar apenas áudio MP3': '🎵 Export MP3 audio only',
   'Arraste os arquivos aqui ou clique para escolher': 'Drop files here or click to choose',
   'Cole suas palavras soltas': 'Paste individual words',
   'Cole um texto com frases': 'Paste sentences',
@@ -128,7 +119,6 @@ export default {
   Parar: 'Stop',
   'Ativar modo claro': 'Switch to light mode',
   'Ativar modo escuro': 'Switch to dark mode',
-  'Opções de exportação': 'Export options',
   'Texto. Clique em uma frase para ouvir a partir dela.':
     'Text. Select a sentence to listen from that point.',
   'Ouvir tradução da frase {n}': 'Listen to sentence {n} translation',
@@ -155,10 +145,6 @@ export default {
   'ouvir/pausar ·': 'listen/pause ·',
   'frase anterior/próxima ·': 'previous/next sentence ·',
   parar: 'stop',
-  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
-    'Changes are only on this page. Download a new PDF to keep them; they will be lost if you leave without exporting.',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
-    'Choose a PDF + MP3 kit, PDF only, or audio only. The app does not keep your texts between visits.',
   'Amanhã (recomendado)': 'Tomorrow (recommended)',
   'Em 3 dias': 'In 3 days',
   'Em 7 dias': 'In 7 days',
@@ -168,7 +154,6 @@ export default {
   'Não agendar': 'Do not schedule',
   'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
     'MP3 uses the Kokoro English voice and downloads a 90–330 MB model on first use.',
-  'Transforme este texto em flashcards:': 'Turn this text into flashcards:',
   'Estudar as palavras': 'Study words',
   'Estudar as frases': 'Study sentences',
   'Frase {atual} de {total}': 'Sentence {atual} of {total}',
@@ -282,7 +267,6 @@ export default {
 
   // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
   '📚 Exportar EPUB': '📚 Export EPUB',
-  '📦 Exportar kit (EPUB + MP3)': '📦 Export study kit (EPUB + MP3)',
   'Gerando EPUB…': 'Creating EPUB…',
   'EPUB gerado: {x}': 'EPUB created: {x}',
   'Não foi possível gerar o EPUB. {t}': 'Could not generate the EPUB. {t}',
@@ -444,18 +428,12 @@ export default {
   'de estudo': 'of study',
   'Baixe um novo PDF para guardar a próxima revisão:':
     'Download a new PDF to save the next review:',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
-    'Choose a PDF + MP3 kit, PDF only, or audio only. The app does not keep your materials between visits.',
-  'Incluir no PDF': 'Include in PDF',
   'Para revisar ({n})': 'To review ({n})',
   'Entendi ({n})': 'Understood ({n})',
   'Estudadas ({n})': 'Studied ({n})',
   'Todas ({n})': 'All ({n})',
-  'Incluir seção “Minhas palavras importantes” no PDF':
-    'Include a “My important words” section in the PDF',
   'Marque palavras ou frases importantes na lista de estudo.':
     'Mark important words or sentences in the study list.',
-  'Exportar TSV para Anki': 'Export TSV for Anki',
   'Estudar de novo': 'Study again',
   'Ver palavras': 'View words',
   'Ver frases': 'View sentences',
@@ -922,8 +900,6 @@ export default {
   'Criar Caderno': 'Create notebook',
   'Incrementar ao Caderno': 'Add to notebook',
   'Converter em Caderno': 'Convert to notebook',
-  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'A notebook gathers entries in one language, with spaced review. It uses the current material, with its progress.',
   'Título do Caderno': 'Notebook title',
   'Criado por (opcional)': 'Created by (optional)',
   'Idioma do Caderno': 'Notebook language',
@@ -1933,4 +1909,42 @@ export default {
   'Conteúdos do Caderno': 'Notebook entries',
   'O que você mudou acima é salvo antes de sair daqui.':
     'What you changed above is saved before you leave.',
+
+  // Idiomas e fim do estudo (Prompt 6, parte 3).
+  'Idiomas · Textos': 'Languages · Texts',
+  'Idiomas · Frases': 'Languages · Sentences',
+  'Idiomas · Palavras': 'Languages · Words',
+  'Digite, cole ou abra um texto. Depois ouça e pratique.':
+    'Type, paste, or open a text. Then listen and practise.',
+  'Voltar a Idiomas': 'Back to Languages',
+  'Voltar à Fila do dia': "Back to today's queue",
+  'Voltar aos arquivos abertos': 'Back to open files',
+  'Para juntar os conteúdos que você estuda, com revisão.':
+    'To bring together the entries you study, with review.',
+  'Praticar este texto': 'Practise this text',
+  'Guardar este estudo': 'Keep this study',
+  'O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.':
+    'Your progress exists only on this page. Keep it in a notebook or a file before you leave.',
+  'Para os arquivos e o marcador.': 'For the files and the bookmark.',
+  'Guardar no Caderno': 'Keep in a notebook',
+  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Takes every item, with your progress. The next review follows the notebook’s mode.',
+  'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Takes the whole text, with your progress. The next review follows the notebook’s mode.',
+  'Opções dos arquivos': 'File options',
+  itens: 'items',
+  'palavras importantes': 'important words',
+  'tradução no final': 'translation at the end',
+  sim: 'yes',
+  não: 'no',
+  'Para revisar': 'To review',
+  Estudadas: 'Studied',
+  Todas: 'All',
+  'Incluir seção “Minhas palavras importantes”': 'Include the “My important words” section',
+  'Incluir a tradução no final': 'Include the translation at the end',
+  'Kit (PDF + MP3)': 'Kit (PDF + MP3)',
+  'Kit (EPUB + MP3)': 'Kit (EPUB + MP3)',
+  'Baixar MP3': 'Download MP3',
+  'Baixar TSV para Anki': 'Download TSV for Anki',
+  'Continuar depois': 'Continue later',
 };

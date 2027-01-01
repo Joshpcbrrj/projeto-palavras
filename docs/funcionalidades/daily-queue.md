@@ -28,7 +28,7 @@ Abaixo da fila, a [Sessão de erros](error-session.md) oferece uma prática curt
 ## Alternativas e cancelamento
 
 - Durante a rodada, o resto do limite aparece em "Em seguida", e a pessoa pode escolher qualquer um da lista. O seletor do limite volta na rodada seguinte.
-- Abandonar uma revisão no meio não registra nada, e o conteúdo continua na fila.
+- Abandonar uma revisão no meio não registra nada, e o conteúdo continua na fila. "Voltar à Fila do dia", no topo da revisão, devolve o foco ao botão usado.
 - O link do topo volta para a tela de onde a pessoa veio, a inicial ou o calendário, com o foco no botão usado, mesmo depois de revisar conteúdos.
 - Sair da fila sem "Parar por aqui" não encerra a rodada: ao voltar na mesma visita, ela continua de onde estava.
 

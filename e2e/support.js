@@ -290,9 +290,10 @@ export async function holdVoices(page) {
   });
 }
 
-/** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */
+/** Encerra o estudo, abre "Opções dos arquivos" e marca "todos" os itens para os arquivos. */
 export async function endStudy(page) {
   await page.click('#btnEnd');
   await expect(page.getByRole('heading', { name: 'Sessão encerrada' })).toBeVisible();
+  await page.locator('[data-study-outputs] [data-more-options] > summary').click();
   await toggle(page, 'input[type=radio][value=todos]', true);
 }

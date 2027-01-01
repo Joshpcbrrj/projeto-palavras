@@ -1,11 +1,12 @@
 /**
- * Cartão "Exportar para estudar depois" da tela Texto: PDF, EPUB, kits, MP3, Caderno,
- * "Salvar marcador" (o progresso salvo, Decisão 77) e os atalhos para estudar as palavras ou as frases do texto.
+ * "Praticar este texto" (as palavras ou as frases dele) e "Guardar este estudo", na tela Texto: o
+ * Caderno, os arquivos (kits, PDF, EPUB e MP3) e "Salvar marcador" (o progresso salvo, Decisão 77).
  */
 
 import { TYPES } from '../../config.js';
 import { $, html } from '../../core/dom.js';
 import { ROUTES, navigate } from '../../core/nav.js';
+import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';
 import { extractSentences, extractWords } from '../../text/extract.js';
 import { reviewSelect } from '../../ui/components.js';
@@ -13,48 +14,23 @@ import {
   openKit,
   openEpubKit,
   translationToggle,
-  exportButtons,
   exportEpubFromButton,
   exportPdfFromButton,
   bindTranslationToggle,
   saveProgress,
 } from '../../ui/exportActions.js';
 import { openMp3Export } from '../../ui/mp3Dialog.js';
-import { notebookButtonsHtml, bindNotebookButtons } from '../../ui/notebookActions.js';
+import { bindMoreOptions } from '../../ui/moreOptions.js';
+import { bindNotebookButtons } from '../../ui/notebookActions.js';
+import { STUDY_OUTPUT_TEXTS, fileOptionsHtml, studyOutputsHtml } from '../../ui/studyOutputs.js';
 import { toast } from '../../ui/toast.js';
 import { textExportPackage } from '../../study/study-export.js';
 
 export function exportHtml(screen) {
+  const t = STUDY_OUTPUT_TEXTS;
   return html`
-    <div class="card">
-      <h3 class="section__title">Exportar para estudar depois</h3>
-      <p
-        class="field__help field__help--notice"
-        id="textChangesNotice"
-        role="status"
-        ${screen.pendingChanges ? '' : html`hidden`}
-      >
-        Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem
-        exportar, elas serão perdidas.
-      </p>
-      <p class="text-soft">
-        Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus
-        textos entre visitas.
-      </p>
-      <div class="grid-2 grid-2--compact">
-        ${reviewSelect({
-          id: 'textReview',
-          suggestedStep: screen.material?.revisao?.etapa ?? 0,
-        })}
-      </div>
-      ${translationToggle(screen.idioma)}
-      ${exportButtons('btnExportText')}
-      ${notebookButtonsHtml()}
-      <p class="field__help">
-        O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
-      </p>
-      <div class="separator"></div>
-      <p class="text-soft">Transforme este texto em flashcards:</p>
+    <section class="card" aria-labelledby="practiceTitle">
+      <h2 class="section__title" id="practiceTitle">Praticar este texto</h2>
       <div class="actions">
         <button type="button" class="btn btn--secondary" id="btnStudyWords">
           📖 Estudar as palavras
@@ -63,7 +39,20 @@ export function exportHtml(screen) {
           💬 Estudar as frases
         </button>
       </div>
-    </div>
+    </section>
+    ${studyOutputsHtml({
+      noticeId: 'textChangesNotice',
+      pending: screen.pendingChanges,
+      fields: reviewSelect({
+        id: 'textReview',
+        suggestedStep: screen.material?.revisao?.etapa ?? 0,
+        help: t.revisao,
+      }),
+      notebookHelp: t.levaTexto,
+      // Com o material em português, não há tradução nem outra opção: a parte recolhida some.
+      fileOptions: translationToggle(screen.idioma, fileOptionsHtml),
+      pdfId: 'btnExportText',
+    })}
   `;
 }
 
@@ -76,6 +65,14 @@ export function bindExport(screen) {
   };
 
   bindTranslationToggle(r);
+  const t = STUDY_OUTPUT_TEXTS;
+  const options = bindMoreOptions($('[data-study-outputs]', r), (language) => [
+    {
+      rotulo: t.traducao,
+      valor: translate($('#includeTranslation', r).checked ? t.sim : t.nao, language),
+    },
+  ]);
+  screen.events.on(document, 'idioma-interface-alterado', (e) => options.refresh(e.detail.idioma));
   // Tradução já feita para este mesmo texto (PDF reaberto ou exportado agora): reaproveita.
   const rememberTranslation = (result) => {
     if (!result?.pacote) return;

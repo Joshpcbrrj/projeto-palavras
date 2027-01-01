@@ -127,7 +127,8 @@ describe('integração com o projeto', () => {
   test('botões, mensagens e erros do EPUB existem em todos os idiomas da interface', () => {
     const keys = [
       '📚 Exportar EPUB',
-      '📦 Exportar kit (EPUB + MP3)',
+      'Kit (EPUB + MP3)',
+      'Baixar EPUB',
       'Gerando EPUB…',
       'Sumário',
       'Não foi possível baixar o EPUB.',

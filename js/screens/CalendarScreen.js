@@ -260,7 +260,11 @@ export class CalendarScreen {
     if (openQueue !== undefined) {
       openFrom(ROUTES.QUEUE, { from: ROUTES.CALENDAR, focus: '[data-open-queue]' });
     } else if (calendarReview !== undefined) {
-      if (startOpenReview(notebookId, calendarReview)) return;
+      const origin = {
+        from: ROUTES.CALENDAR,
+        focus: `[data-calendar-review="${calendarReview}"]`,
+      };
+      if (startOpenReview(notebookId, calendarReview, origin)) return;
       toast.aviso(t.gone);
       this.draw();
     } else if (gridDay) {

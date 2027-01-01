@@ -8,35 +8,6 @@
   animation: surgir 220ms ease-out;
 }
 
-.screen__header {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.screen__icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--primaria-suave);
-  font-size: 1.6rem;
-}
-
-.screen__title {
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-
-.screen__subtitle {
-  color: var(--texto-2);
-  margin-top: 0.15rem;
-}
-
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

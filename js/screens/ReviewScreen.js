@@ -229,8 +229,8 @@ export class ReviewScreen {
     return bindMaterials(this);
   }
 
-  navigateStudy(material, items) {
-    return navigateStudy(this, material, items);
+  navigateStudy(material, items, focus) {
+    return navigateStudy(this, material, items, focus);
   }
 
   exportTsv(material) {
@@ -247,8 +247,8 @@ export class ReviewScreen {
     return open(this, selected);
   }
 
-  studyCombined(type, language) {
-    return studyCombined(this, type, language);
+  studyCombined(type, language, focus) {
+    return studyCombined(this, type, language, focus);
   }
 
   exportCombined(button, type, language, format = 'PDF') {

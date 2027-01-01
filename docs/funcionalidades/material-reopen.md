@@ -20,7 +20,7 @@ Continuar a revisão de um material avulso pelo próprio arquivo, sem agenda gua
 
 - Os arquivos avulsos ficam logo abaixo da área "Abrir arquivo" ou, com um Caderno aberto, depois dos Cadernos.
 - A tela lista os materiais abertos nesta visita, com a fila "Para hoje" e os itens fracos e vencidos de cada um. Os botões de cada material ficam embaixo do nome, em qualquer largura de tela.
-- Abrir um material leva à tela do modo com os itens, para estudar de novo.
+- Abrir um material leva à tela do modo com os itens, para estudar de novo. O link do topo volta para os arquivos abertos, com o foco no botão usado.
 - **Combinar:** arquivos do mesmo tipo e idioma podem virar uma lista só, com os contextos e os metadados juntos.
 - Ao concluir o estudo de um material aberto, a revisão avança uma etapa em memória. Baixar um arquivo novo grava a data.
 - "Converter em Caderno" num PDF ou EPUB do formato atual ([Caderno a partir de um material](notebook-from-material.md)).

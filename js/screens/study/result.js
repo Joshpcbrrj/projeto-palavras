@@ -1,6 +1,6 @@
 /**
- * Passo 4 da tela de estudo (Resultado): os números da sessão, a lista dos itens com
- * favoritos, significado e nota, e as ações "Estudar de novo" e "Novo estudo".
+ * Passo 4 da tela de estudo (Resultado): os números da sessão, as ações "Estudar de novo" e "Novo
+ * estudo", a lista dos itens com favoritos, significado e nota e, embaixo, "Guardar este estudo".
  */
 
 import { LANGUAGES, typeName } from '../../config.js';
@@ -28,17 +28,10 @@ export function resultHtml(screen) {
           ? html`<p class="field__help field__help--notice" role="status" data-review-notice>
               Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.
             </p>`
-          : html`<p
-              class="field__help field__help--notice"
-              id="studyChangesNotice"
-              role="status"
-            >
-              O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de
-              sair para guardá-lo no arquivo.
-            </p>`
+          : ''
       }
       <div class="result__emoji" aria-hidden="true">${full ? '🎉' : '👏'}</div>
-      <h3 class="result__title">${full ? 'Estudo concluído!' : 'Sessão encerrada'}</h3>
+      <h2 class="result__title">${full ? 'Estudo concluído!' : 'Sessão encerrada'}</h2>
       <div class="stats">
         <div class="stat">
           <span class="stat__value">${seen.length}</span
@@ -69,11 +62,6 @@ export function resultHtml(screen) {
           </p>`
           : ''
       }
-    </div>
-
-    ${screen.lessonReview ? '' : screen.exportCardHtml({ understood, review, seen, suggestedStep, defaultTitle })}
-
-    <div class="card">
       <div class="actions actions--center">
         <button type="button" class="btn btn--success" id="btnAgain">🔄 Estudar de novo</button>
         <button
@@ -115,6 +103,8 @@ export function resultHtml(screen) {
         )}
       </ol>
     </div>
+
+    ${screen.lessonReview ? '' : screen.exportCardHtml({ understood, review, seen, suggestedStep, defaultTitle })}
   `;
 }
 

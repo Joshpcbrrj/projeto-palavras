@@ -58,10 +58,6 @@ export default {
   'Atualizar o app': 'Aggiorna l’app',
   'Ative o JavaScript para usar o Aprendendo Palavras.':
     'Attiva JavaScript per usare Aprendendo Palavras.',
-  'Seu material': 'Il tuo materiale',
-  'Cole seu texto aqui': 'Incolla qui il tuo testo',
-  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
-    'Scrivi, incolla o apri un testo. Poi ascolta, esercitati e scarica un PDF da ripassare.',
   Editar: 'Modifica',
   Ouvir: 'Ascolta',
   Título: 'Titolo',
@@ -76,12 +72,7 @@ export default {
     'Facoltativo. Inserisci una riga di traduzione per ogni frase, nello stesso ordine.',
   '🧹 Limpar': '🧹 Cancella',
   '🎧 Ouvir texto': '🎧 Ascolta il testo',
-  'Exportar para estudar depois': 'Esporta per studiare in seguito',
   'Próxima revisão': 'Prossimo ripasso',
-  'Incluir a tradução no final do PDF': 'Includi la traduzione alla fine del PDF',
-  '📦 Exportar kit (PDF + MP3)': '📦 Esporta kit (PDF + MP3)',
-  '📄 Exportar apenas PDF': '📄 Esporta solo PDF',
-  '🎵 Exportar apenas áudio MP3': '🎵 Esporta solo audio MP3',
   'Arraste os arquivos aqui ou clique para escolher':
     'Trascina qui i file o fai clic per sceglierli',
   'Cole suas palavras soltas': 'Incolla parole singole',
@@ -123,7 +114,6 @@ export default {
   Parar: 'Ferma',
   'Ativar modo claro': 'Attiva il tema chiaro',
   'Ativar modo escuro': 'Attiva il tema scuro',
-  'Opções de exportação': 'Opzioni di esportazione',
   'Texto. Clique em uma frase para ouvir a partir dela.':
     'Testo. Seleziona una frase per ascoltare a partire da quel punto.',
   'Ouvir tradução da frase {n}': 'Ascolta la traduzione della frase {n}',
@@ -150,10 +140,6 @@ export default {
   'ouvir/pausar ·': 'ascolta/pausa ·',
   'frase anterior/próxima ·': 'frase precedente/successiva ·',
   parar: 'ferma',
-  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
-    'Le modifiche sono solo in questa pagina. Scarica un nuovo PDF per conservarle; uscendo senza esportare verranno perse.',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
-    'Scegli il kit PDF + MP3, solo PDF o solo audio. L’app non conserva i tuoi testi tra una visita e l’altra.',
   'Amanhã (recomendado)': 'Domani (consigliato)',
   'Em 3 dias': 'Tra 3 giorni',
   'Em 7 dias': 'Tra 7 giorni',
@@ -165,7 +151,6 @@ export default {
     'Una pagina aggiuntiva con il testo tradotto. Richiede l’API di traduzione del browser.',
   'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
     'L’MP3 usa la voce inglese Kokoro e scarica un modello da 90–330 MB al primo utilizzo.',
-  'Transforme este texto em flashcards:': 'Trasforma questo testo in flashcard:',
   'Estudar as palavras': 'Studia le parole',
   'Estudar as frases': 'Studia le frasi',
   'Frase {atual} de {total}': 'Frase {atual} di {total}',
@@ -281,7 +266,6 @@ export default {
 
   // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
   '📚 Exportar EPUB': '📚 Esporta EPUB',
-  '📦 Exportar kit (EPUB + MP3)': '📦 Esporta kit di studio (EPUB + MP3)',
   'Gerando EPUB…': 'Generazione EPUB…',
   'EPUB gerado: {x}': 'EPUB generato: {x}',
   'Não foi possível gerar o EPUB. {t}': 'Impossibile generare l’EPUB. {t}',
@@ -442,18 +426,12 @@ export default {
   'de estudo': 'di studio',
   'Baixe um novo PDF para guardar a próxima revisão:':
     'Scarica un nuovo PDF per salvare il prossimo ripasso:',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
-    'Scegli il kit PDF + MP3, solo PDF o solo audio. L’app non conserva i tuoi materiali tra le visite.',
-  'Incluir no PDF': 'Includi nel PDF',
   'Para revisar ({n})': 'Da ripassare ({n})',
   'Entendi ({n})': 'Capite ({n})',
   'Estudadas ({n})': 'Studiate ({n})',
   'Todas ({n})': 'Tutte ({n})',
-  'Incluir seção “Minhas palavras importantes” no PDF':
-    'Includi nel PDF la sezione «Le mie parole importanti»',
   'Marque palavras ou frases importantes na lista de estudo.':
     'Segna parole o frasi importanti nell’elenco di studio.',
-  'Exportar TSV para Anki': 'Esporta TSV per Anki',
   'Estudar de novo': 'Studia di nuovo',
   'Ver palavras': 'Vedi parole',
   'Ver frases': 'Vedi frasi',
@@ -929,8 +907,6 @@ export default {
   'Criar Caderno': 'Crea quaderno',
   'Incrementar ao Caderno': 'Aggiungi al quaderno',
   'Converter em Caderno': 'Converti in quaderno',
-  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'Il quaderno riunisce contenuti di una stessa lingua, con ripasso dilazionato. Usa il materiale attuale, con i progressi.',
   'Título do Caderno': 'Titolo del quaderno',
   'Criado por (opcional)': 'Creato da (facoltativo)',
   'Idioma do Caderno': 'Lingua del quaderno',
@@ -1951,4 +1927,42 @@ export default {
   'Conteúdos do Caderno': 'Contenuti del quaderno',
   'O que você mudou acima é salvo antes de sair daqui.':
     'Ciò che hai modificato sopra viene salvato prima di uscire.',
+
+  // Idiomas e fim do estudo (Prompt 6, parte 3).
+  'Idiomas · Textos': 'Lingue · Testi',
+  'Idiomas · Frases': 'Lingue · Frasi',
+  'Idiomas · Palavras': 'Lingue · Parole',
+  'Digite, cole ou abra um texto. Depois ouça e pratique.':
+    'Scrivi, incolla o apri un testo. Poi ascolta ed esercitati.',
+  'Voltar a Idiomas': 'Torna a Lingue',
+  'Voltar à Fila do dia': 'Torna alla coda del giorno',
+  'Voltar aos arquivos abertos': 'Torna ai file aperti',
+  'Para juntar os conteúdos que você estuda, com revisão.':
+    'Per riunire i contenuti che studi, con il ripasso.',
+  'Praticar este texto': 'Esercitati su questo testo',
+  'Guardar este estudo': 'Conserva questo studio',
+  'O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.':
+    'I progressi esistono solo in questa pagina. Conservali in un quaderno o in un file prima di uscire.',
+  'Para os arquivos e o marcador.': 'Per i file e il segnalibro.',
+  'Guardar no Caderno': 'Conserva in un quaderno',
+  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Porta tutti gli elementi, con i progressi. Il prossimo ripasso segue la modalità del quaderno.',
+  'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Porta il testo intero, con i progressi. Il prossimo ripasso segue la modalità del quaderno.',
+  'Opções dos arquivos': 'Opzioni dei file',
+  itens: 'elementi',
+  'palavras importantes': 'parole importanti',
+  'tradução no final': 'traduzione alla fine',
+  sim: 'sì',
+  não: 'no',
+  'Para revisar': 'Da ripassare',
+  Estudadas: 'Studiate',
+  Todas: 'Tutte',
+  'Incluir seção “Minhas palavras importantes”': 'Includi la sezione «Le mie parole importanti»',
+  'Incluir a tradução no final': 'Includi la traduzione alla fine',
+  'Kit (PDF + MP3)': 'Kit (PDF + MP3)',
+  'Kit (EPUB + MP3)': 'Kit (EPUB + MP3)',
+  'Baixar MP3': 'Scarica l’MP3',
+  'Baixar TSV para Anki': 'Scarica il TSV per Anki',
+  'Continuar depois': 'Continua più tardi',
 };

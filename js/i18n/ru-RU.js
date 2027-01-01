@@ -58,10 +58,6 @@ export default {
   'Atualizar o app': 'Обновить приложение',
   'Ative o JavaScript para usar o Aprendendo Palavras.':
     'Включите JavaScript, чтобы пользоваться Aprendendo Palavras.',
-  'Seu material': 'Ваш материал',
-  'Cole seu texto aqui': 'Вставьте текст сюда',
-  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
-    'Введите, вставьте или откройте текст. Слушайте, практикуйтесь и скачайте PDF для повторения.',
   Editar: 'Изменить',
   Ouvir: 'Слушать',
   Título: 'Название',
@@ -76,12 +72,7 @@ export default {
     'Необязательно. Укажите перевод каждого предложения отдельной строкой в том же порядке.',
   '🧹 Limpar': '🧹 Очистить',
   '🎧 Ouvir texto': '🎧 Слушать текст',
-  'Exportar para estudar depois': 'Экспорт для последующих занятий',
   'Próxima revisão': 'Следующее повторение',
-  'Incluir a tradução no final do PDF': 'Добавить перевод в конец PDF',
-  '📦 Exportar kit (PDF + MP3)': '📦 Экспортировать комплект (PDF + MP3)',
-  '📄 Exportar apenas PDF': '📄 Экспортировать только PDF',
-  '🎵 Exportar apenas áudio MP3': '🎵 Экспортировать только MP3',
   'Arraste os arquivos aqui ou clique para escolher':
     'Перетащите файлы сюда или нажмите, чтобы выбрать',
   'Cole suas palavras soltas': 'Вставьте отдельные слова',
@@ -124,7 +115,6 @@ export default {
   Parar: 'Остановить',
   'Ativar modo claro': 'Включить светлую тему',
   'Ativar modo escuro': 'Включить тёмную тему',
-  'Opções de exportação': 'Параметры экспорта',
   'Texto. Clique em uma frase para ouvir a partir dela.':
     'Текст. Выберите фразу, чтобы начать прослушивание с неё.',
   'Ouvir tradução da frase {n}': 'Слушать перевод фразы {n}',
@@ -151,10 +141,6 @@ export default {
   'ouvir/pausar ·': 'слушать/пауза ·',
   'frase anterior/próxima ·': 'предыдущая/следующая фраза ·',
   parar: 'остановить',
-  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
-    'Изменения есть только на этой странице. Скачайте новый PDF, чтобы сохранить их; при выходе без экспорта они будут потеряны.',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
-    'Выберите комплект PDF + MP3, только PDF или только аудио. Приложение не сохраняет тексты между посещениями.',
   'Amanhã (recomendado)': 'Завтра (рекомендуется)',
   'Em 3 dias': 'Через 3 дня',
   'Em 7 dias': 'Через 7 дней',
@@ -166,7 +152,6 @@ export default {
     'Дополнительная страница с переводом. Требуется API перевода браузера.',
   'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
     'MP3 использует английский голос Kokoro и загружает модель размером 90–330 МБ при первом запуске.',
-  'Transforme este texto em flashcards:': 'Преобразовать этот текст в карточки:',
   'Estudar as palavras': 'Учить слова',
   'Estudar as frases': 'Учить фразы',
   'Frase {atual} de {total}': 'Предложение {atual} из {total}',
@@ -278,7 +263,6 @@ export default {
 
   // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
   '📚 Exportar EPUB': '📚 Экспортировать EPUB',
-  '📦 Exportar kit (EPUB + MP3)': '📦 Экспортировать учебный набор (EPUB + MP3)',
   'Gerando EPUB…': 'Создание EPUB…',
   'EPUB gerado: {x}': 'EPUB создан: {x}',
   'Não foi possível gerar o EPUB. {t}': 'Не удалось создать EPUB. {t}',
@@ -440,17 +424,12 @@ export default {
   'de estudo': 'занятий',
   'Baixe um novo PDF para guardar a próxima revisão:':
     'Скачайте новый PDF, чтобы сохранить дату повторения:',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
-    'Выберите комплект PDF + MP3, только PDF или только аудио. Приложение не хранит материалы между посещениями.',
-  'Incluir no PDF': 'Включить в PDF',
   'Para revisar ({n})': 'Повторить ({n})',
   'Entendi ({n})': 'Понятно ({n})',
   'Estudadas ({n})': 'Изученные ({n})',
   'Todas ({n})': 'Все ({n})',
-  'Incluir seção “Minhas palavras importantes” no PDF': 'Добавить в PDF раздел «Мои важные слова»',
   'Marque palavras ou frases importantes na lista de estudo.':
     'Отметьте важные слова или предложения в списке.',
-  'Exportar TSV para Anki': 'Экспорт TSV для Anki',
   'Estudar de novo': 'Повторить занятие',
   'Ver palavras': 'Показать слова',
   'Ver frases': 'Показать предложения',
@@ -922,8 +901,6 @@ export default {
   'Criar Caderno': 'Создать тетрадь',
   'Incrementar ao Caderno': 'Добавить в тетрадь',
   'Converter em Caderno': 'Преобразовать в тетрадь',
-  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'Тетрадь объединяет записи на одном языке с интервальным повторением. Она использует текущий материал вместе с прогрессом.',
   'Título do Caderno': 'Название тетради',
   'Criado por (opcional)': 'Автор (необязательно)',
   'Idioma do Caderno': 'Язык тетради',
@@ -1935,4 +1912,42 @@ export default {
   'Conteúdos do Caderno': 'Записи тетради',
   'O que você mudou acima é salvo antes de sair daqui.':
     'Изменения выше сохраняются перед переходом.',
+
+  // Idiomas e fim do estudo (Prompt 6, parte 3).
+  'Idiomas · Textos': 'Языки · Тексты',
+  'Idiomas · Frases': 'Языки · Фразы',
+  'Idiomas · Palavras': 'Языки · Слова',
+  'Digite, cole ou abra um texto. Depois ouça e pratique.':
+    'Введите, вставьте или откройте текст. Затем слушайте и практикуйтесь.',
+  'Voltar a Idiomas': 'Назад к языкам',
+  'Voltar à Fila do dia': 'Назад к очереди на сегодня',
+  'Voltar aos arquivos abertos': 'Назад к открытым файлам',
+  'Para juntar os conteúdos que você estuda, com revisão.':
+    'Чтобы собрать изучаемые материалы вместе, с повторением.',
+  'Praticar este texto': 'Практика с этим текстом',
+  'Guardar este estudo': 'Сохранить это занятие',
+  'O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.':
+    'Прогресс есть только на этой странице. Сохраните его в тетради или в файле, прежде чем уйти.',
+  'Para os arquivos e o marcador.': 'Для файлов и закладки.',
+  'Guardar no Caderno': 'Сохранить в тетради',
+  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Переносит все элементы вместе с прогрессом. Следующее повторение — по режиму тетради.',
+  'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'Переносит весь текст вместе с прогрессом. Следующее повторение — по режиму тетради.',
+  'Opções dos arquivos': 'Параметры файлов',
+  itens: 'элементы',
+  'palavras importantes': 'важные слова',
+  'tradução no final': 'перевод в конце',
+  sim: 'да',
+  não: 'нет',
+  'Para revisar': 'Повторить',
+  Estudadas: 'Изученные',
+  Todas: 'Все',
+  'Incluir seção “Minhas palavras importantes”': 'Добавить раздел «Мои важные слова»',
+  'Incluir a tradução no final': 'Добавить перевод в конец',
+  'Kit (PDF + MP3)': 'Комплект (PDF + MP3)',
+  'Kit (EPUB + MP3)': 'Комплект (EPUB + MP3)',
+  'Baixar MP3': 'Скачать MP3',
+  'Baixar TSV para Anki': 'Скачать TSV для Anki',
+  'Continuar depois': 'Продолжить позже',
 };

@@ -57,10 +57,6 @@ export default {
   'Atualizar o app': '刷新应用',
   'Ative o JavaScript para usar o Aprendendo Palavras.':
     '请启用 JavaScript 以使用 Aprendendo Palavras。',
-  'Seu material': '你的学习材料',
-  'Cole seu texto aqui': '在此粘贴文本',
-  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
-    '输入、粘贴或打开文本，然后聆听、练习并下载 PDF 以便复习。',
   Editar: '编辑',
   Ouvir: '聆听',
   Título: '标题',
@@ -73,12 +69,7 @@ export default {
     '可选。按相同顺序为每个句子输入一行翻译。',
   '🧹 Limpar': '🧹 清除',
   '🎧 Ouvir texto': '🎧 聆听文本',
-  'Exportar para estudar depois': '导出以便稍后学习',
   'Próxima revisão': '下次复习',
-  'Incluir a tradução no final do PDF': '在 PDF 末尾添加翻译',
-  '📦 Exportar kit (PDF + MP3)': '📦 导出学习套件 (PDF + MP3)',
-  '📄 Exportar apenas PDF': '📄 仅导出 PDF',
-  '🎵 Exportar apenas áudio MP3': '🎵 仅导出 MP3 音频',
   'Arraste os arquivos aqui ou clique para escolher': '将文件拖到此处或点击选择',
   'Cole suas palavras soltas': '粘贴单词',
   'Cole um texto com frases': '粘贴包含句子的文本',
@@ -119,7 +110,6 @@ export default {
   Parar: '停止',
   'Ativar modo claro': '切换到浅色模式',
   'Ativar modo escuro': '切换到深色模式',
-  'Opções de exportação': '导出选项',
   'Texto. Clique em uma frase para ouvir a partir dela.': '文本。选择一个句子即可从此处开始聆听。',
   'Ouvir tradução da frase {n}': '聆听第 {n} 句的翻译',
   'Velocidade da fala': '语速',
@@ -143,10 +133,6 @@ export default {
   'ouvir/pausar ·': '聆听/暂停 ·',
   'frase anterior/próxima ·': '上一句/下一句 ·',
   parar: '停止',
-  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
-    '更改仅保存在此页面。下载新的 PDF 以保留更改；离开而不导出将会丢失。',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
-    '选择 PDF + MP3 套件、仅 PDF 或仅音频。应用不会在访问之间保存你的文本。',
   'Amanhã (recomendado)': '明天（推荐）',
   'Em 3 dias': '3 天后',
   'Em 7 dias': '7 天后',
@@ -158,7 +144,6 @@ export default {
     '附加翻译文本页面。需要浏览器提供翻译 API。',
   'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
     'MP3 使用 Kokoro 英语语音，首次使用时会下载 90–330 MB 的模型。',
-  'Transforme este texto em flashcards:': '将此文本转换为抽认卡：',
   'Estudar as palavras': '学习单词',
   'Estudar as frases': '学习句子',
   'Frase {atual} de {total}': '句子 {atual}/{total}',
@@ -265,7 +250,6 @@ export default {
 
   // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
   '📚 Exportar EPUB': '📚 导出 EPUB',
-  '📦 Exportar kit (EPUB + MP3)': '📦 导出学习包（EPUB + MP3）',
   'Gerando EPUB…': '正在生成 EPUB…',
   'EPUB gerado: {x}': '已生成 EPUB：{x}',
   'Não foi possível gerar o EPUB. {t}': '无法生成 EPUB。{t}',
@@ -421,16 +405,11 @@ export default {
   '· Para revisar:': '· 待复习：',
   'de estudo': '学习时长',
   'Baixe um novo PDF para guardar a próxima revisão:': '下载新的 PDF 以保存下次复习日期：',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
-    '可选择 PDF + MP3 套件、仅 PDF 或仅音频。应用不会在两次访问之间保存材料。',
-  'Incluir no PDF': '包含在 PDF 中',
   'Para revisar ({n})': '待复习 ({n})',
   'Entendi ({n})': '已听懂 ({n})',
   'Estudadas ({n})': '已学 ({n})',
   'Todas ({n})': '全部 ({n})',
-  'Incluir seção “Minhas palavras importantes” no PDF': '在 PDF 中加入“我的重点词”部分',
   'Marque palavras ou frases importantes na lista de estudo.': '在学习列表中标记重要的单词或句子。',
-  'Exportar TSV para Anki': '导出 Anki 用 TSV',
   'Estudar de novo': '再学一次',
   'Ver palavras': '查看单词',
   'Ver frases': '查看句子',
@@ -870,8 +849,6 @@ export default {
   'Criar Caderno': '创建笔记本',
   'Incrementar ao Caderno': '添加到笔记本',
   'Converter em Caderno': '转换为笔记本',
-  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    '笔记本汇集同一种语言的内容，并进行间隔复习。它会使用当前的学习材料及其进度。',
   'Título do Caderno': '笔记本标题',
   'Criado por (opcional)': '创建者（可选）',
   'Idioma do Caderno': '笔记本语言',
@@ -1833,4 +1810,42 @@ export default {
   'Primeiro conteúdo': '第一个内容',
   'Conteúdos do Caderno': '笔记本内容',
   'O que você mudou acima é salvo antes de sair daqui.': '离开前会先保存上面的更改。',
+
+  // Idiomas e fim do estudo (Prompt 6, parte 3).
+  'Idiomas · Textos': '语言 · 文本',
+  'Idiomas · Frases': '语言 · 句子',
+  'Idiomas · Palavras': '语言 · 单词',
+  'Digite, cole ou abra um texto. Depois ouça e pratique.':
+    '输入、粘贴或打开文本，然后聆听和练习。',
+  'Voltar a Idiomas': '返回语言',
+  'Voltar à Fila do dia': '返回今日队列',
+  'Voltar aos arquivos abertos': '返回已打开的文件',
+  'Para juntar os conteúdos que você estuda, com revisão.':
+    '把你学习的内容集中在一起，并安排复习。',
+  'Praticar este texto': '练习这篇文本',
+  'Guardar este estudo': '保存这次学习',
+  'O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.':
+    '进度只存在于此页面。离开前，请把它保存到笔记本或文件中。',
+  'Para os arquivos e o marcador.': '用于文件和书签。',
+  'Guardar no Caderno': '存入笔记本',
+  'Leva todos os itens, com o progresso. A próxima revisão segue o modo do Caderno.':
+    '包含所有项目和进度。下次复习按笔记本的模式安排。',
+  'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
+    '包含整篇文本和进度。下次复习按笔记本的模式安排。',
+  'Opções dos arquivos': '文件选项',
+  itens: '项目',
+  'palavras importantes': '重点单词',
+  'tradução no final': '末尾的翻译',
+  sim: '是',
+  não: '否',
+  'Para revisar': '待复习',
+  Estudadas: '已学',
+  Todas: '全部',
+  'Incluir seção “Minhas palavras importantes”': '加入“我的重点单词”部分',
+  'Incluir a tradução no final': '在末尾添加翻译',
+  'Kit (PDF + MP3)': '学习套件 (PDF + MP3)',
+  'Kit (EPUB + MP3)': '学习套件 (EPUB + MP3)',
+  'Baixar MP3': '下载 MP3',
+  'Baixar TSV para Anki': '下载 Anki 用 TSV',
+  'Continuar depois': '稍后继续',
 };

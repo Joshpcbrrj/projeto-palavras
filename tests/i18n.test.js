@@ -80,10 +80,10 @@ describe('idioma da interface', () => {
     const selector = document.querySelector('#uiLanguage');
     selector.value = 'en-US';
     selector.dispatchEvent(new Event('change'));
-    document.querySelector('main').insertAdjacentHTML('beforeend', '<p>Seu material</p>');
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<p>Praticar este texto</p>');
 
     await vi.waitFor(() => {
-      expect(document.querySelector('main p:last-child').textContent).toBe('Your material');
+      expect(document.querySelector('main p:last-child').textContent).toBe('Practise this text');
     });
     expect(settings.get('idiomaInterface')).toBe('en-US');
   });

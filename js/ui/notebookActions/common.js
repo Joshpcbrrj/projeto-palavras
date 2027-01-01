@@ -16,12 +16,9 @@ import { toast } from '../toast.js';
 
 /** Textos fixos das ações do Caderno (traduzidos pelo catálogo, nos 8 idiomas). */
 export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
-  group: 'Caderno de Estudos',
   create: '📓 Criar Caderno',
   append: '➕ Incrementar ao Caderno',
   converter: '📓 Converter em Caderno',
-  areaHelp:
-    'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.',
   createTitle: 'Criar Caderno',
   convertTitle: 'Converter em Caderno',
   appendTitle: 'Incrementar ao Caderno',

@@ -125,8 +125,7 @@ button.menu__review {
 }
 
 .menu__progress,
-.menu__saved,
-.menu__create {
+.menu__saved {
   border: 0;
   background: none;
   font: inherit;
@@ -524,10 +523,11 @@ button.menu__review {
   text-decoration: underline;
 }
 
-.languages__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+.languages__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  align-items: start;
 }
 
 @media (max-width: 760px) {

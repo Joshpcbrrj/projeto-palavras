@@ -161,6 +161,37 @@ html:has(.screen--steady) {
   margin-bottom: 1rem;
 }
 
+/* A lista dos itens abre no cartão do resultado, que é centralizado. */
+.result .item-list {
+  text-align: start;
+}
+
+/* "Guardar este estudo": Guardar no Caderno, Baixar e Continuar depois. */
+.outputs__fields {
+  margin-top: 0.75rem;
+}
+
+.outputs__group {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--borda);
+}
+
+.outputs__group--main {
+  padding: 0.9rem;
+  border: 2px solid var(--primaria);
+  border-radius: var(--raio);
+}
+
+.outputs__group :is(.actions, .field__help) {
+  margin-top: 0.5rem;
+}
+
+.outputs__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -225,8 +256,9 @@ html:has(.screen--steady) {
 
 .item-list__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.35rem 0.75rem;
   padding: 0.45rem 0.6rem 0.45rem 0.9rem;
   border-bottom: 1px solid var(--borda);
 }
@@ -243,7 +275,8 @@ html:has(.screen--steady) {
 }
 
 .item-list__text {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 

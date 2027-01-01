@@ -20,18 +20,25 @@ import {
 import { BOOKMARK_HELP, PROGRESS_FORMAT, readProgressFile } from '../study/progress.js';
 import { notebookChoice, openedIndexes } from '../study/home-actions.js';
 import { NOTEBOOK_ACCEPT } from '../study/notebook-file-types.js';
+import { openFrom } from './backLink.js';
 import { CHOICE_EXTRA, chooseNotebook } from './chooseNotebook.js';
 import { openCreatedNotebook, openNotebookEntries, runNotebookAction } from './openNotebooks.js';
 import { toast } from './toast.js';
 import { openCreateWrittenNotebook } from './writtenLesson.js';
 
-/** Abre a tela do material com o estado salvo. Só é chamada depois da validação. */
-export function openProgress({ material, sessao: session }) {
+/**
+ * Abre a tela do material com o estado salvo. Só é chamada depois da validação.
+ * @param {{material: object, sessao?: object}} progress
+ * @param {{from: string, focus: string}} [origin] a tela que tem o botão, para a volta (`openFrom`)
+ */
+export function openProgress({ material, sessao: session }, origin) {
+  const go = (route, params) =>
+    origin ? openFrom(route, { ...origin, params }) : navigate(route, params);
   if (material.tipo === TYPES.TEXT) {
-    navigate(ROUTES.TEXT, { material, resumeState: session });
+    go(ROUTES.TEXT, { material, resumeState: session });
     return;
   }
-  navigate(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
+  go(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
     itens: material.itens,
     contextos: material.contextos || [],
     material,
@@ -60,11 +67,14 @@ export const NOTEBOOK_DEPS = Object.freeze({
   go: navigate,
 });
 
-/** Botão "Abrir marcador" (o progresso salvo, Decisão 77), a ajuda e o seletor escondido. */
-export function progressButtonHtml() {
+/**
+ * Botão "Abrir marcador" (o progresso salvo, Decisão 77), a ajuda e o seletor escondido.
+ * @param {{button?: string}} [options] `button`: as classes do botão (Idiomas usa o botão comum)
+ */
+export function progressButtonHtml({ button = 'menu__review menu__progress' } = {}) {
   return html`<button
       type="button"
-      class="menu__review menu__progress"
+      class="${button}"
       id="btnOpenProgress"
       aria-describedby="progressHelp"
     >
@@ -80,8 +90,12 @@ export function progressButtonHtml() {
     />`;
 }
 
-/** Liga o botão do progresso: um arquivo válido abre a tela do material; um inválido avisa. */
-export function bindProgressButton(root) {
+/**
+ * Liga o botão do progresso: um arquivo válido abre a tela do material; um inválido avisa.
+ * @param {HTMLElement} root
+ * @param {string} from a tela do botão (`ROUTES`), para onde o estudo volta
+ */
+export function bindProgressButton(root, from) {
   const input = root.querySelector('#progressFile');
   root.querySelector('#btnOpenProgress').addEventListener('click', () => input.click());
   input.addEventListener('change', async () => {
@@ -89,7 +103,7 @@ export function bindProgressButton(root) {
     input.value = '';
     if (!file) return;
     try {
-      openProgress(await readProgressFile(file));
+      openProgress(await readProgressFile(file), { from, focus: '#btnOpenProgress' });
     } catch (error) {
       toast.erro(error.message || 'Não foi possível abrir o Marcador.');
     }

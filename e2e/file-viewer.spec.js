@@ -61,7 +61,7 @@ test('uma legenda pelo Ler: partes, intervalo por tempo, estudo e a volta', asyn
 
   await read(page, 'srt', upload('filme.srt', SRT));
   await page.locator('[data-study="frases"]').click();
-  await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Idiomas · Frases' })).toBeVisible();
   await expect(page.locator('#cfgAmount')).toHaveAttribute('max', '60');
 });
 

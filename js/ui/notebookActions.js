@@ -52,16 +52,16 @@ export {
 export { goToLesson, lessonListHtml } from './notebookActions/lessonList.js';
 export { showNewVersion } from './notebookActions/newVersion.js';
 
-/** Botões do Caderno na área de exportação, junto das opções PDF e EPUB. */
-export function notebookButtonsHtml() {
+/** Botões do Caderno no fim do estudo, com o que vai para ele (`help`). */
+export function notebookButtonsHtml(help) {
   const t = CREATE_NOTEBOOK_TEXTS;
-  return html`<div class="actions actions--export" role="group" aria-label="${t.group}">
-      <button type="button" class="btn btn--secondary" id="btnCreateNotebook">${t.create}</button>
+  return html`<div class="actions">
+      <button type="button" class="btn btn--primary" id="btnCreateNotebook">${t.create}</button>
       <button type="button" class="btn btn--secondary" id="btnAppendNotebook">
         ${t.append}
       </button>
     </div>
-    <p class="field__help">${t.areaHelp}</p>`;
+    <p class="field__help">${help}</p>`;
 }
 
 /**

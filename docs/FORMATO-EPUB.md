@@ -8,7 +8,7 @@ O app exporta materiais dos modos Texto, Frases e Palavras em **EPUB 3**. O EPUB
 
 | Ação                    | PDF                                | EPUB                         |
 | ----------------------- | ---------------------------------- | ---------------------------- |
-| Exportar (estudo/texto) | "Exportar PDF"                     | "📚 Exportar EPUB"           |
+| Exportar (estudo/texto) | "Baixar PDF"                       | "Baixar EPUB"                |
 | Kit com áudio           | Kit de estudo (PDF + MP3)          | Kit de estudo (EPUB + MP3)   |
 | Reabrir                 | Área "Abrir arquivo" (`#/revisar`) | A mesma área                 |
 | Combinar vários         | "Exportar PDF combinado"           | "📚 Exportar EPUB combinado" |

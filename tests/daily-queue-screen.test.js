@@ -325,7 +325,7 @@ describe('seguir ou parar', () => {
 describe('a volta de "Concluir revisão"', () => {
   async function finish(options) {
     const a = openNotebook('A', ['2026-12-30']);
-    startOpenReview(a.id, 'A-1', options);
+    startOpenReview(a.id, 'A-1', { from: ROUTES.MENU, focus: '#nada', ...options });
     const { lessonReview } = last().params;
     const finished = finishLessonReview(lessonReview, lessonReview.content);
     await Promise.resolve();

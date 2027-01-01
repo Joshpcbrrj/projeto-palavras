@@ -295,7 +295,7 @@ export class MenuScreen {
 
     root.querySelector('[data-home-calendar]').addEventListener('click', calendarStripClick);
     bindSavedContentButton(root);
-    bindProgressButton(root);
+    bindProgressButton(root, ROUTES.MENU);
     bindFileCheckButton(root);
   }
 }

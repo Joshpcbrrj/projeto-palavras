@@ -1,6 +1,6 @@
 /**
- * Cartão "Exportar para estudar depois" do resultado da tela de estudo: PDF, EPUB, kits,
- * MP3, TSV para o Anki, Caderno e "Salvar marcador" (o progresso salvo, Decisão 77).
+ * "Guardar este estudo", no resultado da tela de estudo: o Caderno, os arquivos (kits, PDF, EPUB, MP3 e
+ * TSV para o Anki) e "Salvar marcador" (o progresso salvo, Decisão 77).
  */
 
 import { $, html, downloadFile } from '../../core/dom.js';
@@ -8,7 +8,6 @@ import { studyExportPackage } from '../../study/study-export.js';
 import { toggle, reviewSelect, segmentedValue } from '../../ui/components.js';
 import {
   translationToggle,
-  exportButtons,
   openKit,
   openEpubKit,
   exportEpubFromButton,
@@ -16,8 +15,11 @@ import {
   bindTranslationToggle,
   saveProgress,
 } from '../../ui/exportActions.js';
-import { notebookButtonsHtml, bindNotebookButtons } from '../../ui/notebookActions.js';
+import { bindMoreOptions } from '../../ui/moreOptions.js';
+import { bindNotebookButtons } from '../../ui/notebookActions.js';
+import { STUDY_OUTPUT_TEXTS, fileOptionsHtml, studyOutputsHtml } from '../../ui/studyOutputs.js';
 import { slug } from '../../core/utils.js';
+import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';
 import { SESSION_STATES } from '../../study/session.js';
 import { savedListeningMarks } from '../../study/study-result.js';
@@ -25,84 +27,89 @@ import { knownTranslations } from '../../services/export.js';
 import { generateAnkiTsv } from '../../services/tsv.js';
 import { openMp3Export } from '../../ui/mp3Dialog.js';
 
-/** Cartão "Exportar para estudar depois" do resultado (escondido na revisão da lição). */
+/** Escolha dos itens que vão para os arquivos: o valor e o rótulo, com a quantidade. */
+const ITEM_CHOICES = Object.freeze([
+  { value: 'revisar', label: 'Para revisar' },
+  { value: 'entendi', label: 'Entendi' },
+  { value: 'vistos', label: 'Estudadas' },
+  { value: 'todos', label: 'Todas' },
+]);
+
+/** As escolhas que aparecem: as marcações só existem na escuta ativa. */
+function itemChoices(screen, { understood, review, seen }) {
+  const totals = {
+    revisar: review.length,
+    entendi: understood.length,
+    vistos: seen.length,
+    todos: screen.availableItems.length,
+  };
+  const marked = review.length ? 'revisar' : understood.length ? 'entendi' : 'todos';
+  const chosen = screen.activeListening ? marked : 'vistos';
+  return ITEM_CHOICES.filter(
+    ({ value }) => screen.activeListening || !['revisar', 'entendi'].includes(value)
+  ).map(({ value, label }) => ({
+    value,
+    label,
+    total: totals[value],
+    checked: value === chosen,
+    disabled: ['revisar', 'entendi'].includes(value) && !totals[value],
+  }));
+}
+
+/** "Guardar este estudo", no resultado (escondido na revisão da lição). */
 export function exportCardHtml(screen, { understood, review, seen, suggestedStep, defaultTitle }) {
-  return html`
-    <div class="card">
-      <h3 class="section__title">📄 Exportar para estudar depois</h3>
-      <p class="text-soft">
-        Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus
-        materiais entre visitas.
-      </p>
-      <div class="grid-2 grid-2--compact">
-        <div class="field">
-          <label class="field__label" for="pdfTitle">Título</label>
-          <input id="pdfTitle" class="input" maxlength="120" value="${defaultTitle}" />
-        </div>
-        ${reviewSelect({ id: 'pdfReview', suggestedStep })}
+  const t = STUDY_OUTPUT_TEXTS;
+  return studyOutputsHtml({
+    noticeId: 'studyChangesNotice',
+    fields: html`<div class="field">
+        <label class="field__label" for="pdfTitle">Título</label>
+        <input id="pdfTitle" class="input" maxlength="120" value="${defaultTitle}" />
       </div>
-      <div class="field">
-        <span class="field__label">Incluir no PDF</span>
+      ${reviewSelect({ id: 'pdfReview', suggestedStep, help: t.revisao })}`,
+    notebookHelp: t.levaItens,
+    fileOptions: fileOptionsHtml(html`<fieldset class="field">
+        <legend class="field__label">Itens</legend>
         <div class="segmented">
-          ${
-            screen.activeListening
-              ? html`
-                <label class="segmented__option"
-                  ><input
-                    type="radio"
-                    name="pdfItens"
-                    value="revisar"
-                    ${review.length ? html`checked` : html`disabled`}
-                  /><span>Para revisar (${review.length})</span></label
-                >
-                <label class="segmented__option"
-                  ><input
-                    type="radio"
-                    name="pdfItens"
-                    value="entendi"
-                    ${!review.length && understood.length ? html`checked` : ''}
-                    ${understood.length ? '' : html`disabled`}
-                  /><span>Entendi (${understood.length})</span></label
-                >
-                <label class="segmented__option"
-                  ><input type="radio" name="pdfItens" value="vistos" /><span
-                    >Estudadas (${seen.length})</span
-                  ></label
-                >
-              `
-              : html`<label class="segmented__option"
-                  ><input type="radio" name="pdfItens" value="vistos" checked /><span
-                    >Estudadas (${seen.length})</span
-                  ></label
-                >`
-          }
-          <label class="segmented__option"
-            ><input
-              type="radio"
-              name="pdfItens"
-              value="todos"
-              ${screen.activeListening && !review.length && !understood.length ? html`checked` : ''}
-            /><span>Todas (${screen.availableItems.length})</span></label
-          >
+          ${itemChoices(screen, { understood, review, seen }).map(
+            ({ value, label, total, checked, disabled }) =>
+              html`<label class="segmented__option"
+                ><input
+                  type="radio"
+                  name="pdfItens"
+                  value="${value}"
+                  ${checked ? html`checked` : ''}
+                  ${disabled ? html`disabled` : ''}
+                /><span>${label} (${total})</span></label
+              >`
+          )}
         </div>
-      </div>
+      </fieldset>
       ${toggle({
         id: 'pdfIncludeFavorites',
-        label: 'Incluir seção “Minhas palavras importantes” no PDF',
+        label: 'Incluir seção “Minhas palavras importantes”',
         help: 'Marque palavras ou frases importantes na lista de estudo.',
         marked: Boolean(screen.material?.incluirFavoritos),
       })}
-      ${translationToggle(screen.config.idioma)}
-      ${exportButtons('btnExport')}
-      ${notebookButtonsHtml()}
-      <button type="button" class="btn btn--ghost" id="btnExportTsv">
-        📋 Exportar TSV para Anki
-      </button>
-      <p class="field__help">
-        O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
-      </p>
-    </div>
-  `;
+      ${translationToggle(screen.config.idioma)}`),
+    pdfId: 'btnExport',
+    anki: true,
+  });
+}
+
+/** O resumo de "Opções dos arquivos", com os valores de agora. */
+function fileOptionsSummary(screen, lists, language) {
+  const t = STUDY_OUTPUT_TEXTS;
+  const r = screen.root;
+  const answer = (selector) => translate($(selector, r).checked ? t.sim : t.nao, language);
+  const chosen = segmentedValue(r, 'pdfItens');
+  const { label, total } = itemChoices(screen, lists).find(({ value }) => value === chosen);
+  return [
+    { rotulo: t.itens, valor: `${translate(label, language)}: ${total}` },
+    { rotulo: t.importantes, valor: answer('#pdfIncludeFavorites') },
+    ...($('.translation-area', r).hidden
+      ? []
+      : [{ rotulo: t.traducao, valor: answer('#includeTranslation') }]),
+  ];
 }
 
 /**
@@ -112,6 +119,10 @@ export function exportCardHtml(screen, { understood, review, seen, suggestedStep
 export function bindExport(screen, { seen, understood, review }) {
   const r = screen.root;
   bindTranslationToggle(r);
+  const options = bindMoreOptions($('[data-study-outputs]', r), (language) =>
+    fileOptionsSummary(screen, { seen, understood, review }, language)
+  );
+  screen.events.on(document, 'idioma-interface-alterado', (e) => options.refresh(e.detail.idioma));
   // Traduções que já existem (do PDF reaberto ou de um PDF gerado agora): não traduz de novo.
   const known = () => new Map([...screen.known, ...knownTranslations(screen.material)]);
 

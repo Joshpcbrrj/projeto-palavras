@@ -51,8 +51,15 @@ describe('subpágina Idiomas (E13)', () => {
     expect(open).toHaveBeenCalledWith(created, { previousType: undefined });
   });
 
-  test('"Abrir marcador" também fica na subpágina', () => {
+  test('"Abrir marcador" também fica na subpágina, num grupo separado do Caderno', () => {
     mountScreen(new LanguagesScreen(), root);
+    const groups = [...root.querySelectorAll('.languages__groups section')];
+    expect(groups.map((group) => text(group.querySelector('h2')))).toEqual([
+      'Caderno',
+      'Continuar',
+    ]);
+    expect(groups[0].querySelector('#btnCreateLanguagesNotebook')).not.toBeNull();
+    expect(groups[1].querySelector('#btnOpenProgress')).not.toBeNull();
     const click = vi.spyOn(root.querySelector('#progressFile'), 'click');
     root.querySelector('#btnOpenProgress').click();
     expect(click).toHaveBeenCalled();

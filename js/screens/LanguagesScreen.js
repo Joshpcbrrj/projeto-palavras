@@ -1,7 +1,8 @@
 /**
  * Subpágina Idiomas (E13, Decisão 74): os três modos de estudo de idiomas que ficavam na tela
- * inicial (Textos, Frases e Palavras), com os mesmos textos e as mesmas rotas, o "Criar Caderno"
- * com o tipo Idiomas e o "Abrir marcador" (o progresso salvo, Decisão 77).
+ * inicial (Textos, Frases e Palavras), com os mesmos textos e as mesmas rotas, e dois grupos
+ * embaixo (Prompt 6): "Caderno", com o "Criar Caderno" do tipo Idiomas, e "Continuar", com o "Abrir
+ * marcador" (o progresso salvo, Decisão 77).
  */
 
 import { NOTEBOOK_TYPES } from '../config.js';
@@ -18,7 +19,10 @@ export const LANGUAGES_TEXTS = Object.freeze({
   title: 'Idiomas',
   intro: 'Estude textos, frases e palavras com áudio.',
   back: 'Voltar ao início',
+  notebook: 'Caderno',
   create: '📓 Criar Caderno de Idiomas',
+  createHelp: 'Para juntar os conteúdos que você estuda, com revisão.',
+  resume: 'Continuar',
 });
 
 export class LanguagesScreen {
@@ -59,11 +63,23 @@ export class LanguagesScreen {
               <span class="mode__description">Cole palavras soltas, uma por linha</span>
             </a>
           </div>
-          <div class="languages__actions">
-            <button type="button" class="menu__review menu__create" id="btnCreateLanguagesNotebook">
-              ${t.create}
-            </button>
-            ${progressButtonHtml()}
+          <div class="languages__groups">
+            <section class="card" aria-labelledby="languagesNotebook">
+              <h2 class="outputs__heading" id="languagesNotebook">${t.notebook}</h2>
+              <button
+                type="button"
+                class="btn btn--secondary"
+                id="btnCreateLanguagesNotebook"
+                aria-describedby="languagesNotebookHelp"
+              >
+                ${t.create}
+              </button>
+              <p class="field__help" id="languagesNotebookHelp">${t.createHelp}</p>
+            </section>
+            <section class="card" aria-labelledby="languagesResume">
+              <h2 class="outputs__heading" id="languagesResume">${t.resume}</h2>
+              ${progressButtonHtml({ button: 'btn btn--secondary' })}
+            </section>
           </div>
         </section>
       `
@@ -71,6 +87,6 @@ export class LanguagesScreen {
     root.querySelector('#btnCreateLanguagesNotebook').addEventListener('click', () => {
       createAndOpenNotebook(this.deps, { tipo: NOTEBOOK_TYPES.LANGUAGES });
     });
-    bindProgressButton(root);
+    bindProgressButton(root, ROUTES.LANGUAGES);
   }
 }
