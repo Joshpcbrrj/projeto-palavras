@@ -72,11 +72,16 @@ export const test = base.extend({
         // O tradutor embutido do Chromium baixa pacotes de idioma: fica fora dos testes,
         // como no Firefox e no Safari. A tradução precisa de rede (limite da Decisão 54).
         delete globalThis.Translator;
+        // No protótipo, e não no objeto: o WebKit descarta o objeto `speechSynthesis` na coleta de
+        // lixo e cria outro, sem a troca, e as vozes reais do aparelho voltavam no meio do teste.
+        const fakeVoices = (list) => {
+          Object.getPrototypeOf(speechSynthesis).getVoices = () => list;
+        };
         if (onlyPortugueseVoice && globalThis.speechSynthesis) {
           const voice = { name: 'Voz de teste', lang: 'pt-BR', voiceURI: 'teste-pt-BR' };
-          speechSynthesis.getVoices = () => [{ ...voice, localService: true, default: true }];
+          fakeVoices([{ ...voice, localService: true, default: true }]);
         }
-        if (noVoices && globalThis.speechSynthesis) speechSynthesis.getVoices = () => [];
+        if (noVoices && globalThis.speechSynthesis) fakeVoices([]);
         document.addEventListener('securitypolicyviolation', (event) => {
           console.error(`CSP: ${event.violatedDirective} bloqueou ${event.blockedURI}`);
         });
@@ -242,15 +247,19 @@ export async function toggle(page, selector, on) {
 
 /**
  * Na configuração do estudo: desliga o áudio automático (a voz depende do sistema) e a
- * ordem aleatória, começa e pausa a sessão no primeiro cartão.
+ * ordem aleatória, põe 30 s entre os itens, começa e pausa a sessão no primeiro cartão.
  */
 export async function startStudy(page, first) {
   await page.click('.more-options__title');
   await toggle(page, '#cfgAudio', false);
   await toggle(page, '#cfgShuffle', false);
+  // Sem áudio, a sessão avança sozinha no fim da pausa entre os itens. Com a pausa padrão, de 2 s, ela
+  // passava à frente do clique em "Pausar" numa máquina lenta (visto no trace do WebKit na CI).
+  await page.fill('#cfgPause', '30');
+  await page.press('#cfgPause', 'Tab');
+  await expect(page.locator('#cfgPause')).toHaveValue('30');
   await page.click('#btnStart');
   await expect(page.locator('#flashcardText')).toContainText(first, { ignoreCase: true });
-  // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
   await page.click('#btnPause');
 }
 
