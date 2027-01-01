@@ -542,3 +542,9 @@ Um arquivo de fora do app abre no [visualizador](docs/funcionalidades/open-file.
 - **Pendências:** celular real e um livro longo real, no Prompt 30. Um livro de cerca de 1 milhão de letras ainda é lento de editar. O Notion não reflete o Prompt 5 nem este ciclo.
 - **Replanejamento:** a ordem não muda. O Prompt 6 foi reescrito no modelo, com o mesmo escopo e as mesmas partes, e o inventário inclui as telas dos Prompts 4 a 5. O estudo avulso em `.shn` (Decisão 119) virou o Prompt 27c, curto, logo antes do 28: o Marcador em JSON já guarda o ponto de parada, e o ganho só aparece com as imagens do 16a. Detalhados à frente: 6, 7 e 8.
 - **Antes do Prompt 6:** a proposta das skills de encerrar prompt, conferir merge e preparar PR, o ponto que faltava da revisão do método (os outros são as Decisões 121 e 122). O dono pediu que venha agora, e nada é criado sem a aprovação dele. O dono aprovou o plano deste ciclo, o push e os PRs (31/12/2026).
+
+### Skills do processo (31/12/2026, sem versão)
+
+As skills `preparar-pr` e `conferir-merge` põem em ordem os passos do contrato para abrir um PR e conferir um merge (Decisão 123). Foram testadas em casos conhecidos: as mudanças do #211, refeitas num clone à parte, chegaram à mesma versão e às mesmas revisões de documentos, e a conferência do #212 bateu com a feita à mão.
+
+Aprendizado: o `status:dev` só lê os itens da fila que têm arquivo de prompt, então a skill manda ler também a própria fila. Falta ver as duas em uso por uma sessão nova, no Prompt 6.

@@ -187,6 +187,10 @@ Para comparar tempos, repita `npm run benchmark -- --history` ou `npm run benchm
 
 Só com `--history` a última medição completa fica no caminho de `git rev-parse --git-path ot04-times.json`. Pode apagar esse arquivo. Ele guarda tempos, versões, características do ambiente, contagens e resumos SHA-256 dos nomes, sem caminhos pessoais ou relatórios brutos. Os relatórios JSON temporários são removidos ao sair. Falhas interrompem a sequência e preservam a referência. Não há envio de dados nem limite de desempenho na CI.
 
+### Skills do projeto
+
+`preparar-pr` e `conferir-merge` dão a ordem dos passos para abrir um PR e para conferir um merge (Decisão 123). O Claude lê `.claude/skills/`, e o Codex, `.agents/skills/`. Edite a cópia de `.agents/skills/`, que o Prettier formata, copie o `SKILL.md` para `.claude/skills/` e rode `npx vitest run tests/skills.test.js`: o teste confere se as cópias são iguais e se os arquivos e comandos citados existem. Mudou uma regra? Mude aqui ou no contrato; a skill só aponta para ela.
+
 ## Testes
 
 ```bash

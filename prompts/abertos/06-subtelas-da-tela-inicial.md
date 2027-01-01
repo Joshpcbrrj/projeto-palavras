@@ -110,4 +110,4 @@ As questões abertas são respondidas com as demos. Entre partes, retomar com `E
 - Inventário e demos: branch `docs/subtelas-inventario`, commit `docs: inventory and demos of the screens opened from the home screen`, sem versão.
 - Código: branches `feat/subtelas-N-de-M`, commits `feat: organize <grupo> like the home screen`.
 - O relatório traz as tabelas, as demos aprovadas, capturas antes e depois e o que muda para o 28.
-- Depois da última parte, o ciclo 05 revisa a navegação e a acessibilidade antes do Prompt 7.
+- Depois da última parte, o ciclo 05 revisa a navegação e a acessibilidade antes do Prompt 7 e decide se as skills `preparar-pr` e `conferir-merge` ficam (Decisão 123e).

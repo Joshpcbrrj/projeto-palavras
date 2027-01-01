@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - Ciclo 05 do Prompt 5: validação e aprendizado no diário, Prompt 6 reescrito no modelo e Prompt 27c (estudo avulso em `.shn`) na fila, antes do 28. A revisão em contexto limpo continua (Decisão 122).
+- Skills `preparar-pr` e `conferir-merge`, para Claude e Codex, com a ordem dos passos de um PR e de um merge (Decisão 123).
 
 ## [3.60.1] - 2026-12-31
 
