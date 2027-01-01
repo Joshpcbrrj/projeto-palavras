@@ -1301,7 +1301,6 @@ export default {
   'Escreva o que quiser, do seu jeito': '随心书写，按你的方式',
   'Frases (citações)': '句子（引语）',
   'Editar um conteúdo': '编辑一项内容',
-  'Escolha o conteúdo do Caderno e edite.': '选择笔记本中的内容并编辑。',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     '书签是你进度的 .json 文件：打开它即可从上次停下的地方继续。',
   'Conteúdo salvo': '已保存的内容',
@@ -1823,4 +1822,15 @@ export default {
   'Ver como': '查看方式',
   'Ver na prévia': '在预览中查看',
   'Ver na prévia · Conteúdo {n}': '在预览中查看 · 内容 {n}',
+
+  // Diálogos do Caderno e do conteúdo (Prompt 6, parte 2).
+  criador: '创建者',
+  'modo de revisão': '复习模式',
+  variante: '语言变体',
+  tipo: '类型',
+  'campos do conteúdo': '内容字段',
+  etiquetas: '标签',
+  'Primeiro conteúdo': '第一个内容',
+  'Conteúdos do Caderno': '笔记本内容',
+  'O que você mudou acima é salvo antes de sair daqui.': '离开前会先保存上面的更改。',
 };

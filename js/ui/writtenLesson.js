@@ -4,9 +4,10 @@
  *
  * Só monta e liga (Decisão 68d): as regras ficam em `js/study/written-lesson.js` (a lição
  * escrita e o Caderno criado) e em `js/study/notebook-types.js` (o que cada
- * tipo de Caderno aceita). A seção "Dados do conteúdo" (tipo, campos e etiquetas) é a da E03 2/2
+ * tipo de Caderno aceita). O tipo, os campos e as etiquetas são os da E03 2/2
  * (`lessonDetailsEditor`), sem o modo do corpo: todos os tipos que o Caderno aceita e, à parte,
- * os outros, que pedem "Tornar Misto" (E12, `askTurnMixed`).
+ * os outros, que pedem "Tornar Misto" (E12, `askTurnMixed`). O essencial vem primeiro; o criador, o
+ * modo de revisão, os campos e as etiquetas ficam em "Mais opções" (Prompt 6, Decisão 124c).
  */
 
 import {
@@ -28,9 +29,13 @@ import { CREATE_NOTEBOOK_TEXTS } from './notebookActions.js';
 import {
   bindNotebookOptions,
   lessonDetailsEditor,
-  notebookOptionsHtml,
+  notebookOptionsSummary,
+  notebookTypeFieldHtml,
+  notebookTypeNoticesHtml,
   readNotebookOptions,
+  reviewModeFieldsHtml,
 } from './lessonDetailsForm.js';
+import { bindMoreOptions, moreOptionsHtml } from './moreOptions.js';
 import { openDialog } from './dialog.js';
 import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
 import { needsMixed } from '../study/notebook-type-change.js';
@@ -61,8 +66,11 @@ const studyLanguage = () => {
   return LANGUAGES[language] ? language : DEFAULT_LANGUAGE;
 };
 
-/** Seletor do idioma, com as variantes dadas (todas, no Caderno sem idioma-base fixo). */
-function languageSelectHtml(codes, value, labels) {
+/**
+ * Seletor do idioma, com as variantes dadas (todas, no Caderno sem idioma-base fixo).
+ * @param {*} [help] a ajuda abaixo dele
+ */
+function languageSelectHtml(codes, value, labels, help = '') {
   return html`<div class="field">
     <label class="field__label" for="writtenLanguage">${labels}</label>
     <select id="writtenLanguage" class="input">
@@ -73,14 +81,14 @@ function languageSelectHtml(codes, value, labels) {
           </option>`
       )}
     </select>
+    ${help}
   </div>`;
 }
 
-/** Título, conteúdo e a seção "Dados do conteúdo" (tipo, campos e etiquetas) da lição escrita. */
+/** Título e texto da lição escrita. */
 function writtenLessonHtml() {
   const t = WRITTEN_LESSON_TEXTS;
-  return html`<div data-lesson-details-host></div>
-    <label class="field">
+  return html`<label class="field">
       <span class="field__label">${t.tituloLicao}</span>
       <input
         class="input"
@@ -108,24 +116,31 @@ function writtenLessonHtml() {
 }
 
 /**
- * Liga a lição escrita: a seção "Dados do conteúdo" pelo tipo do Caderno e a ajuda do conteúdo pelo modo
- * do tipo escolhido (um item por linha ou texto livre).
- * @returns {{read: () => object, setNotebookType: (type: string) => void}}
+ * Liga a lição escrita: o tipo, os campos e as etiquetas pelo tipo do Caderno e a ajuda do conteúdo
+ * pelo modo do tipo escolhido (um item por linha ou texto livre).
+ * @returns {{read: () => object, setNotebookType: (type: string) => void, summary: () => object[]}}
  */
 function bindWrittenLesson(dialog, { notebookType: type, notebook, only, tipo }) {
   const host = dialog.querySelector('[data-lesson-details-host]');
-  const details = lessonDetailsEditor(host, { notebookType: type, notebook, only, tipo });
+  const typeHost = dialog.querySelector('[data-lesson-type-host]');
+  const details = lessonDetailsEditor(host, {
+    notebookType: type,
+    notebook,
+    only,
+    tipo,
+    plain: true,
+    typeHost,
+  });
   const syncHelp = () => {
-    const chosen = host.querySelector('[data-lesson-type-select]').value;
+    const chosen = typeHost.querySelector('[data-lesson-type-select]').value;
     const isText = lessonTypeMode(chosen) === TYPES.TEXT;
     dialog.querySelector('[data-items-help]').hidden = isText;
     dialog.querySelector('[data-text-help]').hidden = !isText;
   };
-  host.addEventListener('change', (e) => {
-    if (e.target.matches('[data-lesson-type-select]')) syncHelp();
-  });
+  typeHost.addEventListener('change', syncHelp);
   syncHelp();
   return {
+    summary: () => details.summary(),
     read: () => ({
       ...details.read(),
       titulo: dialog.querySelector('#writtenLessonTitle').value,
@@ -165,23 +180,34 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
   const { closed } = openDialog({
     wide: true,
     titulo: t.createTitle,
-    body: html`${notebookOptionsHtml({ tipo })}
-      <label class="field">
+    body: html`<label class="field">
         <span class="field__label">${t.notebookTitle}</span>
         <input class="input" id="notebookTitle" maxlength="${MAX_TITLE}" data-i18n-ignore />
       </label>
-      <label class="field">
-        <span class="field__label">${t.criador}</span>
-        <input class="input" id="notebookCreator" maxlength="${MAX_TITLE}" data-i18n-ignore />
-      </label>
-      ${languageSelectHtml(
-        Object.keys(LANGUAGES),
-        studyLanguage(),
-        html`<span data-language-base>${t.idiomaCaderno}</span
-          ><span data-language-default hidden>${w.idiomaPadrao}</span>`
+      <div class="dialog__pair">
+        ${notebookTypeFieldHtml({ tipo })}
+        ${languageSelectHtml(
+          Object.keys(LANGUAGES),
+          studyLanguage(),
+          html`<span data-language-base>${t.idiomaCaderno}</span
+            ><span data-language-default hidden>${w.idiomaPadrao}</span>`,
+          html`<span class="field__help" data-fixed-language>${t.fixedLanguage}</span>`
+        )}
+      </div>
+      ${notebookTypeNoticesHtml()}
+      <section class="dialog__section">
+        <h3 class="dialog__heading">${t.primeiroConteudo}</h3>
+        <div data-lesson-type-host></div>
+        ${writtenLessonHtml()}
+      </section>
+      ${moreOptionsHtml(
+        html`<label class="field">
+            <span class="field__label">${t.criador}</span>
+            <input class="input" id="notebookCreator" maxlength="${MAX_TITLE}" data-i18n-ignore />
+          </label>
+          <div class="dialog__pair">${reviewModeFieldsHtml()}</div>
+          <div data-lesson-details-host></div>`
       )}
-      <p class="field__help" data-fixed-language>${t.fixedLanguage}</p>
-      ${writtenLessonHtml()}
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
         <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
@@ -202,6 +228,10 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
         lesson.setNotebookType(type);
         syncLanguage(type);
       });
+      const more = bindMoreOptions(dialog, () => [
+        ...notebookOptionsSummary(dialog),
+        ...lesson.summary(),
+      ]);
       dialog.querySelector('[data-create-notebook]').addEventListener('click', async () => {
         let written;
         let options;
@@ -210,6 +240,7 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
           options = readNotebookOptions(dialog);
         } catch (error) {
           showError(dialog, error);
+          more.reveal(error);
           return;
         }
         const answer = needsMixed({ tipo: options.tipo }, written.tipo)
@@ -232,6 +263,7 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
           created = answer.turnMixed ? { notebook, previousType: options.tipo } : { notebook };
         } catch (error) {
           showError(dialog, error);
+          more.reveal(error);
           return;
         }
         close();
@@ -274,7 +306,11 @@ export function openNewLesson(notebook, { add, only, tipo }) {
     wide: true,
     titulo: w.novaLicaoTitulo,
     body: html`<p class="field__help" data-i18n-ignore><strong>${notebook.titulo}</strong></p>
-      ${languageSelectHtml(codes, value, w.idiomaLicao)} ${writtenLessonHtml()}
+      <div class="dialog__pair">
+        <div data-lesson-type-host></div>
+        ${languageSelectHtml(codes, value, w.idiomaLicao)}
+      </div>
+      ${writtenLessonHtml()} ${moreOptionsHtml(html`<div data-lesson-details-host></div>`)}
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
         <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
@@ -289,12 +325,14 @@ export function openNewLesson(notebook, { add, only, tipo }) {
         only,
         tipo,
       });
+      const more = bindMoreOptions(dialog, () => lesson.summary());
       dialog.querySelector('[data-add-written-lesson]').addEventListener('click', async () => {
         let written;
         try {
           written = { ...lesson.read(), idioma: dialog.querySelector('#writtenLanguage').value };
         } catch (error) {
           showError(dialog, error);
+          more.reveal(error);
           return;
         }
         const answer = needsMixed(notebook, written.tipo)
@@ -305,6 +343,7 @@ export function openNewLesson(notebook, { add, only, tipo }) {
           add(written, answer);
         } catch (error) {
           showError(dialog, error);
+          more.reveal(error);
           return;
         }
         done = true;

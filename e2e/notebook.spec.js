@@ -386,6 +386,7 @@ test('tipos: cria um Caderno de Música, com campos e etiquetas (E03)', async ({
   await dialog.getByLabel('Tipo do Caderno').selectOption('musica');
   await expect(dialog.getByLabel('Tipo do conteúdo')).toHaveValue('letra');
   await expect(dialog.getByText('os conteúdos nascem fora do estudo')).toBeVisible();
+  await dialog.locator('[data-more-options] > summary').click();
   await dialog.getByLabel('Artista', { exact: true }).fill('The Beatles');
   await dialog.getByLabel('Nova etiqueta').fill('rock');
   await dialog.getByRole('button', { name: 'Acrescentar etiqueta' }).click();

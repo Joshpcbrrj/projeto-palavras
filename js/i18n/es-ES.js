@@ -1385,7 +1385,6 @@ export default {
   'Escreva o que quiser, do seu jeito': 'Escribe lo que quieras, a tu manera',
   'Frases (citações)': 'Frases (citas)',
   'Editar um conteúdo': 'Editar un contenido',
-  'Escolha o conteúdo do Caderno e edite.': 'Elige el contenido del cuaderno y edítalo.',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'El marcapáginas es el archivo .json de tu progreso: ábrelo para volver a donde lo dejaste.',
   'Conteúdo salvo': 'Contenido guardado',
@@ -1941,4 +1940,16 @@ export default {
   'Ver como': 'Ver como',
   'Ver na prévia': 'Ver en la vista previa',
   'Ver na prévia · Conteúdo {n}': 'Ver en la vista previa · Contenido {n}',
+
+  // Diálogos do Caderno e do conteúdo (Prompt 6, parte 2).
+  criador: 'creador',
+  'modo de revisão': 'modo de repaso',
+  variante: 'variante',
+  tipo: 'tipo',
+  'campos do conteúdo': 'campos del contenido',
+  etiquetas: 'etiquetas',
+  'Primeiro conteúdo': 'Primer contenido',
+  'Conteúdos do Caderno': 'Contenidos del cuaderno',
+  'O que você mudou acima é salvo antes de sair daqui.':
+    'Lo que cambiaste arriba se guarda antes de salir de aquí.',
 };

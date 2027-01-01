@@ -36,3 +36,26 @@
 .more-options[open] > .more-options__title {
   margin-bottom: 0.75rem;
 }
+
+/* Nos diálogos: uma caixa, com o que há dentro logo abaixo do título. */
+.more-options--dialog {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.more-options--dialog > .more-options__title {
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--primaria-texto);
+}
+
+.more-options__summary {
+  flex-basis: 100%;
+  color: var(--texto-2);
+  font-size: 0.85rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}

@@ -18,9 +18,13 @@ import { convertToNotebook, createNotebookFromMaterial } from '../study/notebook
 import {
   bindNotebookOptions,
   lessonDetailsEditor,
-  notebookOptionsHtml,
+  notebookOptionsSummary,
+  notebookTypeFieldHtml,
+  notebookTypeNoticesHtml,
   readNotebookOptions,
+  reviewModeFieldsHtml,
 } from './lessonDetailsForm.js';
+import { bindMoreOptions, moreOptionsHtml } from './moreOptions.js';
 import { openDialog } from './dialog.js';
 import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
 import { needsMixed } from '../study/notebook-type-change.js';
@@ -78,8 +82,9 @@ export function bindNotebookButtons(root, getMaterial) {
 }
 
 /**
- * Diálogo "Criar Caderno" (P5a) ou "Converter em Caderno" (P5b): título, criador e a
- * variante da lição. O idioma-base do Caderno vem da variante e não muda depois.
+ * Diálogo "Criar Caderno" (P5a) ou "Converter em Caderno" (P5b), na ordem do "Criar Caderno" da tela
+ * inicial: o título, o tipo e o idioma do Caderno; a variante e o tipo do conteúdo; e "Mais opções".
+ * O idioma-base do Caderno vem da variante e não muda depois.
  * @param {object} material campos de `createPackage` (o material atual ou o arquivo aberto)
  * @param {{converter?: boolean, hoje?: () => Date}} [options]
  * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
@@ -97,17 +102,28 @@ export function openCreateNotebook(
         <span class="field__label">${t.notebookTitle}</span>
         <input class="input" id="notebookTitle" maxlength="200" value="${material.titulo || ''}" />
       </label>
-      <label class="field">
-        <span class="field__label">${t.criador}</span>
-        <input class="input" id="notebookCreator" maxlength="200" />
-      </label>
-      <p class="field__help">
-        <strong>${t.idiomaCaderno}</strong>:
-        <span data-notebook-language>${baseName(baseLanguage(material.idioma))}</span>.
-        <span>${t.fixedLanguage}</span>
-      </p>
-      ${variantSelectHtml(material)} ${notebookOptionsHtml()}
-      <div data-lesson-details-host></div>
+      <div class="dialog__pair">
+        ${notebookTypeFieldHtml()}
+        <div class="field">
+          <p class="field__label">${t.idiomaCaderno}</p>
+          <p class="dialog__value"><span data-notebook-language>${baseName(baseLanguage(material.idioma))}</span></p>
+          <span class="field__help">${t.fixedLanguage}</span>
+        </div>
+      </div>
+      ${notebookTypeNoticesHtml()}
+      <section class="dialog__section">
+        <h3 class="dialog__heading">${t.primeiroConteudo}</h3>
+        <div data-lesson-type-host></div>
+        ${variantSelectHtml(material)}
+      </section>
+      ${moreOptionsHtml(
+        html`<label class="field">
+            <span class="field__label">${t.criador}</span>
+            <input class="input" id="notebookCreator" maxlength="200" />
+          </label>
+          <div class="dialog__pair">${reviewModeFieldsHtml()}</div>
+          <div data-lesson-details-host></div>`
+      )}
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
         <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
@@ -119,8 +135,14 @@ export function openCreateNotebook(
       // Tipo, campos e etiquetas da primeira lição (E03 2/2), pelo tipo escolhido do Caderno.
       const details = lessonDetailsEditor(dialog.querySelector('[data-lesson-details-host]'), {
         mode: material.tipo,
+        plain: true,
+        typeHost: dialog.querySelector('[data-lesson-type-host]'),
       });
       bindNotebookOptions(dialog, (type) => details.setNotebookType(type));
+      const more = bindMoreOptions(dialog, () => [
+        ...notebookOptionsSummary(dialog),
+        ...details.summary(),
+      ]);
       dialog.querySelector('[data-create-notebook]').addEventListener('click', async () => {
         let lesson;
         let chosen;
@@ -129,6 +151,7 @@ export function openCreateNotebook(
           chosen = readNotebookOptions(dialog);
         } catch (error) {
           showNotebookError(dialog, error);
+          more.reveal(error);
           return;
         }
         // Tipo de lição que o tipo escolhido não aceita: o aviso e "Tornar Misto" (E12).
@@ -152,6 +175,7 @@ export function openCreateNotebook(
             : createNotebookFromMaterial(material, options);
         } catch (error) {
           showNotebookError(dialog, error);
+          more.reveal(error);
           return;
         }
         close();

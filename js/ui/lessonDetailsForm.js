@@ -19,7 +19,7 @@ import {
 import { html, render } from '../core/dom.js';
 import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
-import { REVIEW_MODE_TEXTS } from '../study/notebook-content.js';
+import { REVIEW_MODE_TEXTS, reviewModeText } from '../study/notebook-content.js';
 import { chosenReviewMode } from '../study/manage-session.js';
 import {
   addTag,
@@ -39,6 +39,7 @@ import {
   perLessonLanguage,
 } from '../study/notebook-types.js';
 import { otherLessonTypes } from '../study/notebook-type-change.js';
+import { MORE_OPTIONS_TEXTS } from './moreOptions.js';
 import { RESTRICTED_TYPE_TEXTS } from './restrictedType.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -69,26 +70,37 @@ const uiLanguage = () => settings.get('idiomaInterface');
 const NOTEBOOK_TYPE_CHOICES = Object.freeze(Object.keys(NOTEBOOK_TYPE_CATALOG));
 
 /**
- * Tipo do Caderno e modo de revisão, no diálogo "Criar Caderno". Sem `tipo`, Idiomas; os
- * atalhos da tela inicial (E13) abrem com o tipo do atalho já escolhido.
+ * Tipo do Caderno, no diálogo "Criar Caderno". Sem `tipo`, Idiomas; os atalhos da tela inicial
+ * (E13) abrem com o tipo do atalho já escolhido.
  * @param {{tipo?: string}} [options]
  */
-export function notebookOptionsHtml({ tipo: chosen = NOTEBOOK_TYPES.LANGUAGES } = {}) {
+export function notebookTypeFieldHtml({ tipo: chosen = NOTEBOOK_TYPES.LANGUAGES } = {}) {
+  return html`<label class="field">
+    <span class="field__label">${LESSON_DETAILS_TEXTS.tipoCaderno}</span>
+    <select class="input" id="notebookType">
+      ${NOTEBOOK_TYPE_CHOICES.map(
+        (type) =>
+          html`<option value="${type}" ${type === chosen ? html`selected` : ''}>
+            ${NOTEBOOK_TYPE_CATALOG[type].nome}
+          </option>`
+      )}
+    </select>
+  </label>`;
+}
+
+/** Os avisos do tipo escolhido: o idioma por conteúdo e os conteúdos fora do estudo. */
+export function notebookTypeNoticesHtml() {
+  const t = LESSON_DETAILS_TEXTS;
+  return html`<p class="field__help" data-type-language hidden>${t.languageDefault}</p>
+    <p class="field__help" data-type-study hidden>${t.outOfStudy}</p>`;
+}
+
+/** Modo de revisão do Caderno, em "Mais opções". */
+export function reviewModeFieldsHtml() {
   const t = LESSON_DETAILS_TEXTS;
   const { min, max } = REVIEW_INTERVAL_DAYS;
-  return html`<div class="manage__mode" data-notebook-options>
-      <label class="field">
-        <span class="field__label">${t.tipoCaderno}</span>
-        <select class="input" id="notebookType">
-          ${NOTEBOOK_TYPE_CHOICES.map(
-            (type) =>
-              html`<option value="${type}" ${type === chosen ? html`selected` : ''}>
-                ${NOTEBOOK_TYPE_CATALOG[type].nome}
-              </option>`
-          )}
-        </select>
-      </label>
-      <label class="field">
+  return html`
+    <label class="field">
         <span class="field__label">${t.modoRevisao}</span>
         <select class="input" id="notebookReviewMode">
           <option value="${REVIEW_MODES.LADDER}" selected>
@@ -108,10 +120,27 @@ export function notebookOptionsHtml({ tipo: chosen = NOTEBOOK_TYPES.LANGUAGES } 
           max="${max}"
           value="7"
         />
-      </label>
+      </label>`;
+}
+
+/** O tipo, o modo de revisão e os avisos juntos: o Caderno novo do "Adicionar ao caderno". */
+export function notebookOptionsHtml(options) {
+  return html`<div class="manage__mode" data-notebook-options>
+      ${notebookTypeFieldHtml(options)} ${reviewModeFieldsHtml()}
     </div>
-    <p class="field__help" data-type-language hidden>${t.languageDefault}</p>
-    <p class="field__help" data-type-study hidden>${t.outOfStudy}</p>`;
+    ${notebookTypeNoticesHtml()}`;
+}
+
+/** O criador e o modo de revisão escolhidos, para o resumo de "Mais opções". */
+export function notebookOptionsSummary(dialog) {
+  const { revisao } = readNotebookOptions(dialog);
+  return [
+    {
+      rotulo: MORE_OPTIONS_TEXTS.criador,
+      valor: dialog.querySelector('#notebookCreator').value.trim(),
+    },
+    { rotulo: MORE_OPTIONS_TEXTS.modoRevisao, valor: reviewModeText({ revisao }, uiLanguage()) },
+  ];
 }
 
 /** Tipo e modo escolhidos no diálogo "Criar Caderno". */
@@ -265,29 +294,34 @@ const typeOptionHtml = (type, chosen) =>
     ${lessonTypeName(type, 'pt-BR')}
   </option>`;
 
-/**
- * Seção "Dados do conteúdo": o tipo (só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno
- * primeiro), os campos do tipo e as etiquetas.
- */
-function detailsHtml(state, { notebookType, mode, help, original, only }) {
-  const t = LESSON_DETAILS_TEXTS;
-  const keys = typeFieldKeys(state.tipo);
+/** O seletor do tipo: só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno primeiro. */
+function typeFieldHtml(state, { notebookType, mode, original, only }) {
   const { accepted, others } = typeChoices(notebookType, mode, original, only);
-  return html`<fieldset class="lesson-details" data-lesson-details>
-    <legend class="field__label">${t.licao}</legend>
-    <label class="field">
-      <span class="field__label">${t.tipoLicao}</span>
-      <select class="input" data-lesson-type-select>
-        ${accepted.map((type) => typeOptionHtml(type, state.tipo))}
-        ${
-          others.length
-            ? html`<optgroup label="${RESTRICTED_TYPE_TEXTS.outrosTipos}" data-other-types>
-                ${others.map((type) => typeOptionHtml(type, state.tipo))}
-              </optgroup>`
-            : ''
-        }
-      </select>
-    </label>
+  return html`<label class="field">
+    <span class="field__label">${LESSON_DETAILS_TEXTS.tipoLicao}</span>
+    <select class="input" data-lesson-type-select>
+      ${accepted.map((type) => typeOptionHtml(type, state.tipo))}
+      ${
+        others.length
+          ? html`<optgroup label="${RESTRICTED_TYPE_TEXTS.outrosTipos}" data-other-types>
+              ${others.map((type) => typeOptionHtml(type, state.tipo))}
+            </optgroup>`
+          : ''
+      }
+    </select>
+  </label>`;
+}
+
+/**
+ * Os dados do conteúdo: o tipo (sem `typeHost`, que o desenha à parte), os campos do tipo e as
+ * etiquetas. Com `plain` (em "Mais opções"), sem a moldura "Dados do conteúdo".
+ */
+function detailsHtml(state, context) {
+  const t = LESSON_DETAILS_TEXTS;
+  const { help, plain, typeHost } = context;
+  const keys = typeFieldKeys(state.tipo);
+  const stored = keys.length > 0 || Object.keys(state.campos).length > 0;
+  const body = html`${typeHost ? '' : typeFieldHtml(state, context)}
     ${
       keys.length
         ? html`<div class="lesson-details__fields" role="group" aria-label="${t.campos}">
@@ -295,9 +329,13 @@ function detailsHtml(state, { notebookType, mode, help, original, only }) {
           </div>`
         : ''
     }
-    <p class="field__help">${t.camposGuardados}</p>
+    ${!plain || stored ? html`<p class="field__help">${t.camposGuardados}</p>` : ''}
     ${tagsBlockHtml(state)}
-    ${help ? html`<p class="field__help">${t.detailsHelp}</p>` : ''}
+    ${help ? html`<p class="field__help">${t.detailsHelp}</p>` : ''}`;
+  if (plain) return html`<div data-lesson-details>${body}</div>`;
+  return html`<fieldset class="lesson-details" data-lesson-details>
+    <legend class="field__label">${t.licao}</legend>
+    ${body}
   </fieldset>`;
 }
 
@@ -313,12 +351,15 @@ function detailsHtml(state, { notebookType, mode, help, original, only }) {
  * @param {string[]} [options.only] só estes tipos no seletor (o "Novo conteúdo" de Idiomas, parte
  *   1c do Prompt 3: os outros tipos vão ao editor geral)
  * @param {string} [options.tipo] o tipo já escolhido (o "Novo conteúdo" depois da escolha do tipo)
- * @returns {{read: () => object, setNotebookType: (type: string) => void}}
- * `read` devolve `{tipo, campos, etiquetas}`, com a etiqueta digitada e ainda não
+ * @param {boolean} [options.plain] sem a moldura, dentro de "Mais opções"
+ * @param {HTMLElement} [options.typeHost] onde desenhar o seletor do tipo, fora de "Mais opções"
+ * @returns {{read: () => object, setNotebookType: (type: string) => void, summary: () => object[]}}
+ * `summary` dá as partes do resumo de "Mais opções". `read` devolve `{tipo, campos, etiquetas}`, com a etiqueta digitada e ainda não
  * acrescentada (lança `NotebookError` se ela for recusada).
  */
 export function lessonDetailsEditor(host, options) {
   const context = { ...options, original: options.details?.tipo };
+  const { typeHost } = options;
   const suggestionsFor = (tags) => (context.notebook ? tagSuggestions(context.notebook, tags) : []);
   const state = {
     tipo:
@@ -344,8 +385,9 @@ export function lessonDetailsEditor(host, options) {
     state.rascunho = host.querySelector('[data-new-tag]').value;
   };
   const draw = (focus) => {
+    if (typeHost) render(typeHost, typeFieldHtml(state, context));
     render(host, detailsHtml(state, context));
-    if (focus) host.querySelector(focus)?.focus();
+    if (focus) (typeHost?.querySelector(focus) ?? host.querySelector(focus)).focus();
   };
   const showError = (error) => {
     host.querySelector('[data-tags-status]').textContent = translate(error.message, uiLanguage());
@@ -370,7 +412,7 @@ export function lessonDetailsEditor(host, options) {
     if (!changeTags((tags) => addTag(tags, tag), '[data-new-tag]')) input.value = tag;
   };
 
-  host.addEventListener('change', (e) => {
+  (typeHost ?? host).addEventListener('change', (e) => {
     if (!e.target.matches('[data-lesson-type-select]')) return;
     // Os campos do tipo anterior ficam guardados (Decisão 55d) e voltam se o tipo voltar.
     keep();
@@ -407,6 +449,17 @@ export function lessonDetailsEditor(host, options) {
         campos: Object.keys(state.campos).length ? { ...state.campos } : undefined,
         etiquetas: tags,
       };
+    },
+    summary() {
+      const t = MORE_OPTIONS_TEXTS;
+      const filled = Object.values(formValues()).filter((value) => value.trim()).length;
+      return [
+        ...(typeHost ? [] : [{ rotulo: t.tipo, valor: lessonTypeName(state.tipo, uiLanguage()) }]),
+        ...(typeFieldKeys(state.tipo).length
+          ? [{ rotulo: t.campos, valor: filled ? String(filled) : '' }]
+          : []),
+        { rotulo: t.etiquetas, valor: state.etiquetas.map((tag) => `#${tag}`).join(', ') },
+      ];
     },
     setNotebookType(type) {
       keep();

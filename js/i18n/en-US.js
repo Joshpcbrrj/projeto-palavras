@@ -1374,7 +1374,6 @@ export default {
   'Escreva o que quiser, do seu jeito': 'Write whatever you want, your way',
   'Frases (citações)': 'Sentences (quotes)',
   'Editar um conteúdo': 'Edit an entry',
-  'Escolha o conteúdo do Caderno e edite.': 'Choose the notebook entry and edit it.',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'The bookmark is the .json file of your progress: open it to pick up where you left off.',
   'Conteúdo salvo': 'Saved entry',
@@ -1922,4 +1921,16 @@ export default {
   'Ver como': 'View as',
   'Ver na prévia': 'See in the preview',
   'Ver na prévia · Conteúdo {n}': 'See in the preview · Entry {n}',
+
+  // Diálogos do Caderno e do conteúdo (Prompt 6, parte 2).
+  criador: 'creator',
+  'modo de revisão': 'review mode',
+  variante: 'variant',
+  tipo: 'type',
+  'campos do conteúdo': 'entry fields',
+  etiquetas: 'tags',
+  'Primeiro conteúdo': 'First entry',
+  'Conteúdos do Caderno': 'Notebook entries',
+  'O que você mudou acima é salvo antes de sair daqui.':
+    'What you changed above is saved before you leave.',
 };

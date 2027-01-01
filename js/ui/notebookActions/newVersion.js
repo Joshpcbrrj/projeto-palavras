@@ -35,8 +35,8 @@ function repeatedSummaryHtml(summary) {
 
 /**
  * Versão nova do Caderno para download (P5g): status do caderno, o aviso de revisões
- * pendentes (quando há lições atrasadas ou para hoje), as lições e o painel de download
- * (Prompts 10 e 21), aberto, com "Salvar meu Caderno" (o JSON) como ação principal. Todos os arquivos usam o mesmo momento
+ * pendentes (quando há lições atrasadas ou para hoje), o painel de download (Prompts 10 e 21), aberto,
+ * e as lições, recolhidas (Prompt 6). O painel tem "Salvar meu Caderno" (o JSON) como ação principal. Todos os arquivos usam o mesmo momento
  * (nome-base) e a mesma versão (`notebookForDownload`, que consome o aviso da cópia
  * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
  * editada (Prompt 13).
@@ -70,12 +70,16 @@ export function showNewVersion(
             : ''
         }
         ${repeatedSummaryHtml(state.repetidas)}
-        <p class="field__label">${t.licoes}</p>
-        ${lessonListHtml(notebook)}
         ${notebookDownloadHtml('novo', notebook, {
           avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
           openEntry: true,
         })}
+        <details class="more-options more-options--dialog" data-version-contents>
+          <summary class="more-options__title">
+            <span><span>${t.licoes}</span> (${notebook.sessoes.length})</span>
+          </summary>
+          ${lessonListHtml(notebook)}
+        </details>
       </div>
       <div class="dialog__actions">
         <button type="button" class="btn btn--secondary" data-close>${t.fechar}</button>

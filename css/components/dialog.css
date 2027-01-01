@@ -68,3 +68,28 @@
   width: 100%;
   overflow-wrap: anywhere;
 }
+
+/* Dois campos curtos lado a lado, quando cabem. */
+.dialog__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0 0.75rem;
+  align-items: start;
+}
+
+.dialog__section {
+  margin: 0.75rem 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--borda);
+}
+
+.dialog__heading {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+.dialog__value {
+  margin: 0;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}

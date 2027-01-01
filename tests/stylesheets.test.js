@@ -49,9 +49,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // A parte 2 (3.62.0) junta as duas telas do Gerenciar numa só (screens/manage.css): a ordem dos cartões,
 // "Ver como PDF ou EPUB" e "Abrir outro Caderno" entram, a folga da prévia acima dos controles sai, e o
 // material do EPUB deixa de herdar o cartão do app: de 845 para 853 regras.
+// O segundo PR da parte 2 (3.63.0) acrescenta "Mais opções" nos diálogos (components/more-options.css) e
+// os pares, as seções e os títulos deles (components/dialog.css): de 853 para 860 regras.
 const REFERENCE = Object.freeze({
-  sha256: 'fd40bcaebbeebb3d751f115a827dd9e160bddd01639148bb5921d981f226f4e9',
-  rules: 853,
+  sha256: '5b2939a3adff90b85de4abc1531aeabdbcf084823b5e9c47ff68725d1c87a004',
+  rules: 860,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

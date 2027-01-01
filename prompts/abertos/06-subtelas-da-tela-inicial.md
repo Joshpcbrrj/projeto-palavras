@@ -103,7 +103,7 @@ ID 6 da matriz. Critério da revisão de qualidade (Decisão 94): cobrir links a
 
 ## Pendências e retomada
 
-A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. A parte 1/3 do código (Revisar, Cadernos abertos e a volta do Calendário e da Fila do dia) saiu na 3.61.0. A parte 2/3 sai em dois PRs: o Gerenciar Caderno numa tela só saiu na 3.62.0. Próximo passo: os diálogos do Caderno e do conteúdo, com o plano já aprovado (essencial primeiro, "Mais opções" com os valores atuais e aberta quando há erro nela). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
+A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. A parte 1/3 do código (Revisar, Cadernos abertos e a volta do Calendário e da Fila do dia) saiu na 3.61.0. A parte 2/3 saiu em dois PRs: o Gerenciar Caderno numa tela só (3.62.0) e os diálogos do Caderno e do conteúdo (3.63.0). Próximo passo: o plano da parte 3/3 (Idiomas, fim do estudo e a questão 4). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
 
 ## Encerramento
 

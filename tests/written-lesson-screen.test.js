@@ -91,11 +91,11 @@ describe('"Criar Caderno" com o tipo do atalho (E13)', () => {
 });
 
 describe('"Criar Caderno" na tela inicial', () => {
-  test('primeiro o tipo do Caderno; Idiomas oferece só Palavras, Frases e Texto', () => {
+  test('primeiro o título e o tipo do Caderno; Idiomas oferece só Palavras, Frases e Texto', () => {
     openCreateWrittenNotebook();
     const d = last();
     const fields = [...d.querySelectorAll('select, input, textarea')].map((e) => e.id || e.dataset);
-    expect(fields[0]).toBe('notebookType');
+    expect(fields.slice(0, 3)).toEqual(['notebookTitle', 'notebookType', 'writtenLanguage']);
     expect(d.querySelector('#notebookType').value).toBe('idiomas');
     expect(typeOptions(d)).toEqual(['palavras', 'frases', 'texto']);
     expect(d.querySelector('#writtenLanguage').value).toBe('en-US');
