@@ -1,3 +1,5 @@
+import { TYPES } from '../js/config.js';
+import { createPackage } from '../js/contracts/package.js';
 import {
   WORDS,
   open,
@@ -73,6 +75,66 @@ test('salva o Marcador e o abre em "Continuar" na tela inicial', async ({ page }
   await expect(page.getByText(TITLE).first()).toBeVisible();
   await checkAccessibility(page, 'Progresso aberto');
 });
+
+/** Materiais avulsos com muitos botões na lista: palavras vencidas e um texto. */
+function busyMaterials() {
+  const overdue = { nivel: 'fraca', revisadoEm: '2026-01-01', revisarEm: '2026-01-02' };
+  return [
+    createPackage({
+      tipo: TYPES.WORDS,
+      titulo: TITLE,
+      idioma: 'en-US',
+      itens: WORDS,
+      progresso: WORDS.map(() => overdue),
+    }),
+    createPackage({
+      tipo: TYPES.TEXT,
+      titulo: 'Texto de teste',
+      idioma: 'en-US',
+      texto: ['The house is near the water.'],
+    }),
+  ];
+}
+
+// 760 px era a última largura com os botões embaixo do nome; acima dela, eles espremiam o título.
+for (const width of [320, 761, 1280]) {
+  test(`em ${width} px, o título do arquivo avulso não é espremido pelos botões`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, 'revisar');
+    const files = busyMaterials();
+    await page.setInputFiles(
+      '#filesInput',
+      files.map((material, i) => ({
+        name: `material-${i}.json`,
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(material)),
+      }))
+    );
+    const rows = page.locator('li.material');
+    await expect(rows).toHaveCount(files.length);
+    await expect(rows.first().getByRole('button', { name: /Revisar vencidas/ })).toBeVisible();
+
+    for (const row of await rows.all()) {
+      const card = await row.boundingBox();
+      const title = await row.locator('.material__title').boundingBox();
+      const actions = await row.locator('.material__actions').boundingBox();
+      expect(title.width).toBeGreaterThan(card.width / 2);
+      expect(actions.y).toBeGreaterThanOrEqual(title.y + title.height);
+    }
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(extra).toBe(0);
+
+    for (const theme of ['light', 'dark']) {
+      if (theme === 'dark') await page.click('#btnTheme');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await checkAccessibility(page, `Revisar com arquivos avulsos em ${width} px (${theme})`);
+    }
+  });
+}
 
 /**
  * pdf.js 4.10 (Prompt 23): no navegador, com a CSP do site, o app carrega a biblioteca como

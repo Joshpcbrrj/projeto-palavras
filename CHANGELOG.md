@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.60.2] - 2026-12-31
+
+### Corrigido
+
+- No Revisar, no computador, os botões de um arquivo avulso ficam embaixo do nome, como já era no celular. Antes, eles podiam tomar a linha toda e deixar o título com uma letra por linha.
+
 ### Documentação
 
 - Ciclo 05 do Prompt 5: validação e aprendizado no diário, Prompt 6 reescrito no modelo e Prompt 27c (estudo avulso em `.shn`) na fila, antes do 28. A revisão em contexto limpo continua (Decisão 122).

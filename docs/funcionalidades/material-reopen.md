@@ -18,7 +18,7 @@ Continuar a revisão de um material avulso pelo próprio arquivo, sem agenda gua
 
 ## Comportamento
 
-- A tela Revisar lista os materiais abertos nesta visita, com a fila "Para hoje" e os itens fracos e vencidos de cada um.
+- A tela Revisar lista os materiais abertos nesta visita, com a fila "Para hoje" e os itens fracos e vencidos de cada um. Os botões de cada material ficam embaixo do nome, em qualquer largura de tela.
 - Abrir um material leva à tela do modo com os itens, para estudar de novo.
 - **Combinar:** arquivos do mesmo tipo e idioma podem virar uma lista só, com os contextos e os metadados juntos.
 - Ao concluir o estudo de um material aberto, a revisão avança uma etapa em memória. Baixar um arquivo novo grava a data.

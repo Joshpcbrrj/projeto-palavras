@@ -42,9 +42,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // acrescenta o visualizador de arquivos (screens/file-viewer.css): 33 regras. A parte
 // 1b (3.59.0) acrescenta as páginas do PDF e do EPUB, as vistas e o progresso da leitura: 22 regras.
 // A parte 2 (3.60.0) troca o subtítulo pelos destinos do trecho e pela seleção livre: 3 regras a mais.
+// A 3.60.2 põe os botões do arquivo avulso embaixo do nome em qualquer largura e tira a regra que só
+// valia até 760 px (screens/review.css): 3 regras a menos.
 const REFERENCE = Object.freeze({
-  sha256: '1cbfebfcf21027ed8c118498f75ac49d05b344ada3b705648e19485152591328',
-  rules: 842,
+  sha256: '6aaec1a062bef72103163bdaf2857d9e5cfaafdeb1d76d05a5767aaa1e9a4f60',
+  rules: 839,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');
