@@ -12,6 +12,7 @@ import {
   expect,
   notebookFile,
   open,
+  startStudy,
   studyWords,
   test,
   uploadFile,
@@ -114,7 +115,7 @@ for (const theme of ['light', 'dark']) {
     await page.fill('#textInput', 'apple\nhouse\nwater');
     await page.click('#btnContinue');
     await page.selectOption('#cfgLanguage', 'en-US');
-    await page.click('#btnStart');
+    await startStudy(page, 'apple');
     await endStudy(page);
     await page.click('#btnList');
     const outputs = page.locator('[data-study-outputs]');
