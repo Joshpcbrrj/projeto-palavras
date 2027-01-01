@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.63.0',
+  versao: '3.63.1',
 });
 
 export const TYPES = Object.freeze({
@@ -231,7 +231,7 @@ export const CDN = Object.freeze({
   pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs',
   kokoro: 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm',
   lame: 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm',
-  fflate: 'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',
+  fflate: 'https://cdn.jsdelivr.net/npm/fflate@0.8.4/esm/browser.js',
 });
 
 /**

@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.63.1] - 2027-01-01
+
+### Alterado
+
+- A biblioteca que abre e grava o `.shn` e o EPUB (fflate) passa da 0.8.3 para a 0.8.4. Ela recusa mais cedo um arquivo que declara um tamanho impossível; os limites do app continuam os mesmos.
+
+### Ferramentas
+
+- Ferramentas de desenvolvimento atualizadas a partir do PR #217 do Dependabot: Playwright 1.66.1, ESLint 10.17.0, globals 17.15.1, lint-staged 17.7.1, Prettier 3.10.3, sharp 0.35.6, Vite 8.4.6 e jsdom 31.2.0. O jsdom 31.3.0 fica de fora porque o Vitest 5.1.2 não lê os Blobs dele.
+- O pdf.js continua na 4.10.38: a versão 6 deixaria de abrir PDF em navegadores que o app atende. O Dependabot deixa de propor versões principais novas dele, mas as correções de segurança continuam chegando.
+- Os testes de tamanho falso do `.shn` usam arquivos de tamanho possível, para continuar conferindo os limites do app, e não só a recusa do fflate.
+
 ## [3.63.0] - 2027-01-01
 
 ### Alterado

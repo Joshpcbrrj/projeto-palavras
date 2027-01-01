@@ -1,5 +1,6 @@
 // @vitest-environment node
 /** Escrever e ler o `.shn` (Prompt 4c, parte 1): ida e volta e arquivos adulterados. */
+import { randomBytes } from 'node:crypto';
 import * as fflate from 'fflate';
 import { describe, expect, test, vi } from 'vitest';
 import { NOTEBOOK_TYPE_CATALOG, TYPES } from '../js/config.js';
@@ -359,6 +360,16 @@ describe('leitura recusada', () => {
     return new Uint8Array(out);
   }
 
+  /**
+   * Troca um arquivo por bytes que não comprimem. Desde a 0.8.4, o fflate recusa sozinho um
+   * tamanho declarado acima de 1032 vezes o compactado; com estes bytes, o tamanho falso é
+   * possível, e quem recusa são os limites do app.
+   */
+  const withDenseFile = (bytes, path) =>
+    rezip(bytes, (files) => {
+      files[path] = new Uint8Array(randomBytes(32 * 1024));
+    });
+
   test('tamanho declarado enorme é recusado sem descompactar o arquivo', async () => {
     const extracted = [];
     const spy = (data, options) => {
@@ -366,7 +377,8 @@ describe('leitura recusada', () => {
       extracted.push(...Object.keys(files));
       return files;
     };
-    const forged = declareSize(await write(), 'caderno.json', SHN_LIMITS.principal + 1);
+    const dense = withDenseFile(await write(), 'caderno.json');
+    const forged = declareSize(dense, 'caderno.json', SHN_LIMITS.principal + 1);
     await expect(readShn(forged, { unzipSync: spy })).rejects.toMatchObject({
       motivo: 'textoGrande',
     });
@@ -375,12 +387,23 @@ describe('leitura recusada', () => {
 
   test('manifesto com tamanho declarado acima do limite não é descompactado', async () => {
     await rejects(
-      declareSize(await write(), 'manifest.json', SHN_LIMITS.manifesto + 1),
+      declareSize(
+        withDenseFile(await write(), 'manifest.json'),
+        'manifest.json',
+        SHN_LIMITS.manifesto + 1
+      ),
       'manifesto'
     );
   });
 
   test('tamanho declarado diferente do real', async () => {
+    const bytes = await write();
+    const real = unzipSync(bytes)['caderno.json'].length;
+    await rejects(declareSize(bytes, 'caderno.json', real + 1), 'corrompido');
+    await rejects(declareSize(bytes, 'caderno.json', real - 1), 'alterado');
+  });
+
+  test('tamanho declarado impossível para o compactado', async () => {
     await rejects(declareSize(await write(), 'caderno.json', SHN_LIMITS.principal), 'corrompido');
   });
 
