@@ -7,6 +7,15 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # As versões principais novas do pdf.js deixam de atender o piso de navegadores do README.
+      # As correções de segurança continuam chegando: esta regra só vale para as de versão.
+      - dependency-name: pdfjs-dist
+        update-types: ['version-update:semver-major']
+      # O Vitest 5.1.2 não lê os Blobs do jsdom 31.3.0 (tests/pdf-libs.test.js). Tirar quando o
+      # Vitest corrigir.
+      - dependency-name: jsdom
+        versions: ['31.3.0']
   - package-ecosystem: github-actions
     directory: /
     schedule:

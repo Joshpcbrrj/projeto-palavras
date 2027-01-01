@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.63.0';
+const VERSION = 'v3.63.1';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -295,7 +295,7 @@ const CDN_FILES = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs',
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs',
-  'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',
+  'https://cdn.jsdelivr.net/npm/fflate@0.8.4/esm/browser.js',
 ];
 
 self.addEventListener('install', (event) => {
