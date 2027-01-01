@@ -297,7 +297,7 @@ export function openEditLesson(
           chosen = details.read();
         } catch (error) {
           showNotebookError(dialog, error);
-          more.reveal('[data-new-tag]');
+          more.reveal(error);
           return;
         }
         // Outro tipo que o Caderno não aceita: o aviso e "Tornar Misto" (E12). A lição de um
@@ -318,7 +318,7 @@ export function openEditLesson(
           );
         } catch (error) {
           showNotebookError(dialog, error);
-          more.reveal();
+          more.reveal(error);
           return;
         }
         close();

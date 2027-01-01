@@ -8,7 +8,12 @@ import { settings } from '../js/services/settings.js';
 import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
 import { createWrittenNotebook } from '../js/study/written-lesson.js';
 import { openEditNotebook } from '../js/ui/editNotebook.js';
-import { MORE_OPTIONS_TEXTS, moreOptionsSummary } from '../js/ui/moreOptions.js';
+import {
+  MORE_OPTIONS_TEXTS,
+  bindMoreOptions,
+  moreOptionsHtml,
+  moreOptionsSummary,
+} from '../js/ui/moreOptions.js';
 import { openCreateNotebook, showNewVersion } from '../js/ui/notebookActions.js';
 import { openEditLesson } from '../js/ui/notebookEdit.js';
 import { toast } from '../js/ui/toast.js';
@@ -127,21 +132,21 @@ describe('"Criar Caderno"', () => {
     expect(document.activeElement).toBe($('[data-new-tag]'));
   });
 
-  test('dias da revisão inválidos: o campo; escondido, não conta', () => {
+  test('dias da revisão inválidos: o campo; com outra recusa antes, as opções não abrem', () => {
     openCreateWrittenNotebook();
-    $('#notebookTitle').value = 'Inglês';
-    $('#writtenLessonText').value = 'apple';
     set('#notebookReviewMode', 'intervalo');
-    set('#notebookReviewDays', '');
-    $('[data-create-notebook]').click();
+    set('#notebookReviewDays', '0');
+    const button = $('[data-create-notebook]');
+    button.focus();
+    button.click();
+    expect($('[data-notebook-status]').textContent).toBe('Escreva o texto do conteúdo.');
+    expect(more().open).toBe(false);
+    expect(document.activeElement).toBe(button);
+
+    $('#writtenLessonText').value = 'apple';
+    button.click();
     expect(more().open).toBe(true);
     expect(document.activeElement).toBe($('#notebookReviewDays'));
-
-    more().open = false;
-    set('#notebookReviewMode', 'escada');
-    $('#writtenLessonText').value = '';
-    $('[data-create-notebook]').click();
-    expect(more().open).toBe(false);
   });
 
   test('a partir do material: a mesma ordem, com o idioma à vista e os erros das opções', () => {
@@ -161,6 +166,13 @@ describe('"Criar Caderno"', () => {
     $('[data-create-notebook]').click();
     expect(more().open).toBe(true);
   });
+});
+
+test('recusa de um campo que este diálogo não tem: as opções continuam fechadas', () => {
+  const host = document.createElement('div');
+  host.innerHTML = String(moreOptionsHtml(''));
+  bindMoreOptions(host, () => []).reveal({ motivo: 'campo' });
+  expect(host.querySelector('details').open).toBe(false);
 });
 
 test('"Novo conteúdo": só as etiquetas ficam em "Mais opções", que abre no erro delas', () => {

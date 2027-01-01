@@ -151,7 +151,7 @@ export function openCreateNotebook(
           chosen = readNotebookOptions(dialog);
         } catch (error) {
           showNotebookError(dialog, error);
-          more.reveal('[data-new-tag]');
+          more.reveal(error);
           return;
         }
         // Tipo de lição que o tipo escolhido não aceita: o aviso e "Tornar Misto" (E12).
@@ -175,7 +175,7 @@ export function openCreateNotebook(
             : createNotebookFromMaterial(material, options);
         } catch (error) {
           showNotebookError(dialog, error);
-          more.reveal();
+          more.reveal(error);
           return;
         }
         close();

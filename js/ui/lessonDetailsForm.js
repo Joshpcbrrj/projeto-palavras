@@ -119,7 +119,6 @@ export function reviewModeFieldsHtml() {
           min="${min}"
           max="${max}"
           value="7"
-          required
         />
       </label>`;
 }

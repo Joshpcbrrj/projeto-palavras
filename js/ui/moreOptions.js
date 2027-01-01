@@ -20,6 +20,19 @@ export const MORE_OPTIONS_TEXTS = Object.freeze({
   etiquetas: 'etiquetas',
 });
 
+const TAG_FIELD = '[data-new-tag]';
+const LESSON_FIELD = '[data-lesson-field]';
+/** Motivo da recusa (`NotebookError`) → os campos das opções de que ela fala. */
+const ERROR_FIELDS = Object.freeze({
+  etiqueta: TAG_FIELD,
+  etiquetaRepetida: TAG_FIELD,
+  muitasEtiquetas: TAG_FIELD,
+  modoRevisao: '#notebookReviewDays',
+  ano: LESSON_FIELD,
+  data: LESSON_FIELD,
+  campo: LESSON_FIELD,
+});
+
 const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
 
 /**
@@ -50,8 +63,8 @@ export function moreOptionsHtml(body) {
  * Liga o resumo, que acompanha os campos, e a abertura no erro.
  * @param {HTMLElement} dialog
  * @param {() => {rotulo: string, valor?: string}[]} parts
- * @returns {{reveal: (selector?: string) => void}} `reveal`, numa recusa: se há um campo inválido nas
- *   opções (ou o de `selector`, quando quem chama já sabe qual é), abre a parte e leva o foco até ele
+ * @returns {{reveal: (error: Error) => void}} `reveal`, numa recusa: se o erro é de um campo das
+ *   opções, abre a parte e leva o foco até ele
  */
 export function bindMoreOptions(dialog, parts) {
   const details = dialog.querySelector('[data-more-options]');
@@ -68,12 +81,11 @@ export function bindMoreOptions(dialog, parts) {
   }
   refresh();
   return {
-    reveal(selector) {
-      const field = selector
-        ? details.querySelector(selector)
-        : [...details.querySelectorAll('input')].find(
-            (input) => !input.validity.valid && !input.closest('[hidden]')
-          );
+    reveal(error) {
+      const selector = ERROR_FIELDS[error.motivo];
+      if (!selector) return;
+      const fields = [...details.querySelectorAll(selector)];
+      const field = fields.find((input) => !input.validity.valid) ?? fields[0];
       if (!field) return;
       details.open = true;
       field.focus();

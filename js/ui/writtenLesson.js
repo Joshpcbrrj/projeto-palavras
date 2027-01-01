@@ -240,7 +240,7 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
           options = readNotebookOptions(dialog);
         } catch (error) {
           showError(dialog, error);
-          more.reveal('[data-new-tag]');
+          more.reveal(error);
           return;
         }
         const answer = needsMixed({ tipo: options.tipo }, written.tipo)
@@ -263,7 +263,7 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
           created = answer.turnMixed ? { notebook, previousType: options.tipo } : { notebook };
         } catch (error) {
           showError(dialog, error);
-          more.reveal();
+          more.reveal(error);
           return;
         }
         close();
@@ -332,7 +332,7 @@ export function openNewLesson(notebook, { add, only, tipo }) {
           written = { ...lesson.read(), idioma: dialog.querySelector('#writtenLanguage').value };
         } catch (error) {
           showError(dialog, error);
-          more.reveal('[data-new-tag]');
+          more.reveal(error);
           return;
         }
         const answer = needsMixed(notebook, written.tipo)
@@ -343,7 +343,7 @@ export function openNewLesson(notebook, { add, only, tipo }) {
           add(written, answer);
         } catch (error) {
           showError(dialog, error);
-          more.reveal();
+          more.reveal(error);
           return;
         }
         done = true;
