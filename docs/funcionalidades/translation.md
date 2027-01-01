@@ -5,7 +5,7 @@
 | Ficha    |                                                                                                                                                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Estado   | Disponível, com limites                                                                                                                                             |
-| Acesso   | Opção de tradução no cartão de exportação (PDF e EPUB)                                                                                                              |
+| Acesso   | Opção de tradução em "Opções dos arquivos", no cartão "Guardar este estudo" (PDF e EPUB)                                                                            |
 | Módulos  | [`pdf/translate.js`](../../js/pdf/translate.js), [`services/export.js`](../../js/services/export.js), [`services/export-epub.js`](../../js/services/export-epub.js) |
 | Testes   | [`translate.test.js`](../../tests/translate.test.js), [`export-epub.test.js`](../../tests/export-epub.test.js)                                                      |
 | Formatos | [FORMATO-PDF, "Layout visível"](../FORMATO-PDF.md#layout-visível) (página "Tradução (português)")                                                                   |

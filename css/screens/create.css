@@ -11,14 +11,6 @@
   padding: 0.35rem 0;
 }
 
-.create__tag {
-  color: var(--primaria-texto);
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
 .create__title {
   margin-top: 0.15rem;
   font-size: clamp(1.55rem, 4vw, 2.15rem);

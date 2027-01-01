@@ -27,7 +27,7 @@ import {
   shortWeekday,
   summaryText,
 } from '../study/review-calendar-texts.js';
-import { backLinkHtml, openFrom } from '../ui/backLink.js';
+import { backLinkHtml, buttonWith, openFrom } from '../ui/backLink.js';
 import { segmented } from '../ui/components.js';
 import { hasNotebookInUse, openNotebookEntries, startOpenReview } from '../ui/openNotebooks.js';
 import {
@@ -260,7 +260,16 @@ export class CalendarScreen {
     if (openQueue !== undefined) {
       openFrom(ROUTES.QUEUE, { from: ROUTES.CALENDAR, focus: '[data-open-queue]' });
     } else if (calendarReview !== undefined) {
-      if (startOpenReview(notebookId, calendarReview)) return;
+      const origin = {
+        from: ROUTES.CALENDAR,
+        focus: (root) => {
+          const find = () => buttonWith({ calendarReview, notebookId })(root);
+          // O calendário volta recolhido: o botão pode estar depois de "Mostrar mais".
+          if (!find()) buttonWith({ showMore: isoDate() })(root)?.click();
+          return find();
+        },
+      };
+      if (startOpenReview(notebookId, calendarReview, origin)) return;
       toast.aviso(t.gone);
       this.draw();
     } else if (gridDay) {

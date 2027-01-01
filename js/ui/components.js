@@ -4,37 +4,11 @@
 
 import { REVIEW_STEPS, LANGUAGES, SPEECH_RATE } from '../config.js';
 import { $, html, render } from '../core/dom.js';
-import { ROUTES } from '../core/nav.js';
 import { speaker, voices } from '../audio/index.js';
 import { VOICE_STATUS, baseLanguage, isHighQualityVoice } from '../audio/voices.js';
 import { detectSystem, installHelp } from '../audio/voice-help.js';
 import { settings } from '../services/settings.js';
 import { keepFocusInPlace } from './focusScroll.js';
-
-export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
-  return html`
-    <header class="screen__header">
-      <div class="screen__icon" aria-hidden="true">${icon}</div>
-      <div class="screen__titles">
-        <h2 class="screen__title">${title}</h2>
-        ${subtitle ? html`<p class="screen__subtitle">${subtitle}</p>` : ''}
-      </div>
-      ${extra}
-    </header>
-  `;
-}
-
-/**
- * Caminho de volta das telas de Textos, Frases e Palavras para a subpágina Idiomas (E13), que
- * tem o "Voltar ao início". Sempre o mesmo destino: nada guarda de onde a pessoa veio.
- */
-export function languagesBackLink() {
-  return html`<p class="back-link">
-    <a href="#/${ROUTES.LANGUAGES}" data-back-languages
-      ><span aria-hidden="true">←</span> Idiomas</a
-    >
-  </p>`;
-}
 
 /** Indicador de etapas (1 Texto → 2 Configurar → 3 Estudar → 4 Resultado). */
 export function steps(names, current) {
@@ -396,12 +370,16 @@ export function reviewBadge(status) {
   return html`<span class="badge ${REVIEW_CLASSES[status.state]}">${status.texto}</span>`;
 }
 
-/** Opções de agendamento da próxima revisão usadas nas exportações. */
-export function reviewSelect({ id, suggestedStep = 0, intervals = REVIEW_STEPS }) {
+/** Opções de agendamento da próxima revisão usadas nas exportações, com a ajuda (`help`) embaixo. */
+export function reviewSelect({ id, suggestedStep = 0, intervals = REVIEW_STEPS, help = '' }) {
   return html`
     <div class="field">
       <label class="field__label" for="${id}">Próxima revisão</label>
-      <select id="${id}" class="input">
+      <select
+        id="${id}"
+        class="input"
+        ${help ? html`aria-describedby="${id}Help"` : ''}
+      >
         ${intervals.map(
           (days, i) =>
             html`<option
@@ -415,6 +393,7 @@ export function reviewSelect({ id, suggestedStep = 0, intervals = REVIEW_STEPS }
         )}
         <option value="0">Não agendar</option>
       </select>
+      ${help ? html`<span class="field__help" id="${id}Help">${help}</span>` : ''}
     </div>
   `;
 }

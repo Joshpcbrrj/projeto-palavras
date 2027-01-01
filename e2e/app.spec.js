@@ -15,9 +15,9 @@ test('abre o app sem erros no console nem violação da CSP', async ({ page }) =
   await checkAccessibility(page, 'Início');
 
   for (const [route, title] of [
-    ['texto', 'Cole seu texto aqui'],
-    ['palavras', 'Estudar palavras'],
-    ['frases', 'Estudar frases'],
+    ['texto', 'Idiomas · Textos'],
+    ['palavras', 'Idiomas · Palavras'],
+    ['frases', 'Idiomas · Frases'],
     ['revisar', 'Abrir arquivo'],
     ['idiomas', 'Idiomas'],
     ['apoie', '💜 Apoie o projeto'],

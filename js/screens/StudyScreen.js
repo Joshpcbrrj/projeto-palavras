@@ -14,14 +14,16 @@
  * `study-export.js`).
  */
 
-import { TYPES, typeName } from '../config.js';
+import { DEFAULT_UI_LANGUAGE, TYPES, typeName } from '../config.js';
 import { createEventScope, html, render } from '../core/dom.js';
+import { ROUTES } from '../core/nav.js';
 import { speaker } from '../audio/index.js';
 import { settings } from '../services/settings.js';
 import { SESSION_STATES } from '../study/session.js';
 import { sessionProgress } from '../study/study-result.js';
 import { extractSentences, extractWords } from '../text/extract.js';
-import { screenHeader, bindVoiceStatus, steps, languagesBackLink } from '../ui/components.js';
+import { backLinkHtml } from '../ui/backLink.js';
+import { bindVoiceStatus, steps } from '../ui/components.js';
 import { confirmLeaveUnsaved } from '../ui/dialog.js';
 import {
   confirmLeaveReview,
@@ -143,6 +145,11 @@ export class StudyScreen {
     );
   }
 
+  /** O endereço desta tela. */
+  get route() {
+    return this.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS;
+  }
+
   get nome() {
     return typeName(this.tipo);
   }
@@ -245,15 +252,14 @@ export class StudyScreen {
       this.root,
       html`
         <section class="screen ${this.etapa === 1 ? 'screen--steady' : ''}">
-          ${languagesBackLink()}
-          <div class="card">
-            ${screenHeader({
-              icon: this.tipo === TYPES.SENTENCES ? '💬' : '📖',
-              titulo: `Estudar ${this.nome}`,
-              subtitle,
-            })}
-            ${steps(STEPS, this.etapa)}
-          </div>
+          ${backLinkHtml(this.route, DEFAULT_UI_LANGUAGE)}
+          <header class="create__header">
+            <h1 class="create__title">
+              ${this.tipo === TYPES.SENTENCES ? 'Idiomas · Frases' : 'Idiomas · Palavras'}
+            </h1>
+            ${this.lessonReview ? '' : html`<p class="create__subtitle">${subtitle}</p>`}
+          </header>
+          <div class="card">${steps(STEPS, this.etapa)}</div>
           ${this.lessonReview ? lessonReviewBannerHtml(this.lessonReview) : ''} ${content}
         </section>
       `
@@ -396,7 +402,7 @@ export class StudyScreen {
     return itemDetailsHtml(this, item, i);
   }
 
-  /** Cartão "Exportar para estudar depois" do resultado (escondido na revisão da lição). */
+  /** "Guardar este estudo", no resultado (escondido na revisão da lição). */
   exportCardHtml(options) {
     return exportCardHtml(this, options);
   }

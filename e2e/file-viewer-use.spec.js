@@ -77,7 +77,7 @@ test('falas de um SRT viram Frases', async ({ page }) => {
   await page.getByRole('checkbox', { name: /line number 2/ }).check();
   await page.getByRole('checkbox', { name: /line number 3/ }).check();
   await page.locator('[data-study="frases"]').click();
-  await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Idiomas · Frases' })).toBeVisible();
   await expect(page.locator('#cfgAmount')).toHaveAttribute('max', '2');
 });
 

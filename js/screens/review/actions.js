@@ -6,7 +6,7 @@
 
 import { TYPES, typeName } from '../../config.js';
 import { $, downloadFile } from '../../core/dom.js';
-import { ROUTES, navigate } from '../../core/nav.js';
+import { ROUTES } from '../../core/nav.js';
 import { formatDateBR, slug } from '../../core/utils.js';
 import {
   combinedContexts,
@@ -21,6 +21,7 @@ import {
 import { settings } from '../../services/settings.js';
 import { knownTranslations } from '../../services/export.js';
 import { generateAnkiTsv } from '../../services/tsv.js';
+import { openFrom } from '../../ui/backLink.js';
 import { confirmDialog } from '../../ui/dialog.js';
 import { exportEpubFromButton, exportPdfFromButton } from '../../ui/exportActions.js';
 import { openCreateNotebook } from '../../ui/notebookActions.js';
@@ -43,7 +44,10 @@ export function bindMaterials(screen) {
     }
     if (notebookClick(button, () => screen.updateList())) return;
     const { combine, combinePdf, combineEpub, language } = button.dataset;
-    if (combine) return screen.studyCombined(combine, language);
+    if (combine) {
+      const focus = `[data-combine="${combine}"][data-language="${language}"]`;
+      return screen.studyCombined(combine, language, focus);
+    }
     if (combinePdf) return screen.exportCombined(button, combinePdf, language, 'PDF');
     if (combineEpub) return screen.exportCombined(button, combineEpub, language, 'EPUB');
 
@@ -51,15 +55,18 @@ export function bindMaterials(screen) {
     const material = openMaterialsList()[Number(button.dataset.i ?? button.dataset.queueI)];
     if (!material) return;
 
-    switch (button.dataset.action) {
+    const { action, i, queueI } = button.dataset;
+    const position = i === undefined ? `[data-queue-i="${queueI}"]` : `[data-i="${i}"]`;
+    const focus = `${position}[data-action="${action}"]`;
+    switch (action) {
       case 'estudar':
-        screen.navigateStudy(material, material.itens);
+        screen.navigateStudy(material, material.itens, focus);
         break;
       case 'fracas':
-        screen.navigateStudy(material, weakItems(material));
+        screen.navigateStudy(material, weakItems(material), focus);
         break;
       case 'vencidas':
-        screen.navigateStudy(material, dueItems(material));
+        screen.navigateStudy(material, dueItems(material), focus);
         break;
       case 'tsv':
         screen.exportTsv(material);
@@ -69,19 +76,20 @@ export function bindMaterials(screen) {
         openCreateNotebook(material, { converter: true });
         break;
       case 'ouvir':
-        navigate(ROUTES.TEXT, { material });
+        openFrom(ROUTES.TEXT, { from: ROUTES.REVISAR, focus, params: { material } });
         break;
       case 'palavras':
       case 'frases': {
         const items = textStudyItems(
           material,
-          button.dataset.action === 'frases' ? TYPES.SENTENCES : TYPES.WORDS,
+          action === 'frases' ? TYPES.SENTENCES : TYPES.WORDS,
           { skipCommonWords: settings.get('ignorarComuns') }
         );
         if (!items.length) return toast.aviso('Nada encontrado neste texto.');
-        navigate(button.dataset.action === 'frases' ? ROUTES.SENTENCES : ROUTES.WORDS, {
-          itens: items,
-          idioma: material.idioma,
+        openFrom(action === 'frases' ? ROUTES.SENTENCES : ROUTES.WORDS, {
+          from: ROUTES.REVISAR,
+          focus,
+          params: { itens: items, idioma: material.idioma },
         });
         break;
       }
@@ -99,11 +107,13 @@ export function bindMaterials(screen) {
   };
 }
 
-export function navigateStudy(screen, material, items) {
-  navigate(
-    material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS,
-    studyParams(material, items)
-  );
+/** `focus`: o botão usado, que recebe o foco na volta. */
+export function navigateStudy(screen, material, items, focus) {
+  openFrom(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
+    from: ROUTES.REVISAR,
+    focus,
+    params: studyParams(material, items),
+  });
 }
 
 export function exportTsv(screen, material) {
@@ -118,15 +128,19 @@ export function exportTsv(screen, material) {
   );
 }
 
-export function studyCombined(screen, type, language) {
+export function studyCombined(screen, type, language, focus) {
   const items = combinedItems(openMaterialsList(), type, language);
-  navigate(type === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
-    itens: items,
-    contextos: combinedContexts(openMaterialsList(), type, language, items),
-    ...combinedMetadata(openMaterialsList(), type, language, items),
-    idioma: language,
-    // As traduções dos PDFs originais são reaproveitadas no PDF combinado.
-    known: knownTranslations(...groupMaterials(openMaterialsList(), type, language)),
+  openFrom(type === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
+    from: ROUTES.REVISAR,
+    focus,
+    params: {
+      itens: items,
+      contextos: combinedContexts(openMaterialsList(), type, language, items),
+      ...combinedMetadata(openMaterialsList(), type, language, items),
+      idioma: language,
+      // As traduções dos PDFs originais são reaproveitadas no PDF combinado.
+      known: knownTranslations(...groupMaterials(openMaterialsList(), type, language)),
+    },
   });
 }
 

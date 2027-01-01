@@ -41,27 +41,17 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     screen = new TextScreen();
     mountScreen(screen, root);
 
-    const exportButtons = [...root.querySelectorAll('.actions--export button')];
-    expect(exportButtons.map((button) => button.id)).toEqual([
-      'btnKit',
-      'btnExportText',
-      'btnKitEpub',
-      'btnExportEpub',
-      'btnExportMp3',
-      'btnSaveProgress',
-      // Caderno (Prompt 12), junto das opções PDF e EPUB.
-      'btnCreateNotebook',
-      'btnAppendNotebook',
-    ]);
-    expect(exportButtons.map((button) => button.textContent.trim())).toEqual([
-      '📦 Exportar kit (PDF + MP3)',
-      '📄 Exportar apenas PDF',
-      '📦 Exportar kit (EPUB + MP3)',
-      '📚 Exportar EPUB',
-      '🎵 Exportar apenas áudio MP3',
-      '🔖 Salvar marcador',
-      '📓 Criar Caderno',
-      '➕ Incrementar ao Caderno',
+    // O Caderno primeiro, depois os arquivos e, por último, o Marcador (Prompt 6).
+    const outputs = [...root.querySelectorAll('[data-study-outputs] button')];
+    expect(outputs.map((button) => [button.id, button.textContent.trim()])).toEqual([
+      ['btnCreateNotebook', '📓 Criar Caderno'],
+      ['btnAppendNotebook', '➕ Incrementar ao Caderno'],
+      ['btnKit', '📦 Kit (PDF + MP3)'],
+      ['btnKitEpub', '📦 Kit (EPUB + MP3)'],
+      ['btnExportText', '⬇ Baixar PDF'],
+      ['btnExportEpub', '⬇ Baixar EPUB'],
+      ['btnExportMp3', '⬇ Baixar MP3'],
+      ['btnSaveProgress', '🔖 Salvar marcador'],
     ]);
 
     const title = root.querySelector('#textTitle');

@@ -27,8 +27,9 @@ Revisar cada conteúdo na data certa, estudando-o nos modos que já existem e re
 ## Alternativas e cancelamento
 
 - Revisar antes da data: o botão "Revisar" existe também nos conteúdos futuros.
+- O link do topo volta para a tela que abriu a revisão ("Cadernos abertos", Fila do dia ou Calendário), com o foco no botão usado.
 - Sair no meio, com o estudo começado, pede confirmação, e nada é registrado nesse conteúdo.
-- Durante a revisão, a tela esconde o seletor de idioma, o cartão de exportação e as ações que mudariam o conteúdo.
+- Durante a revisão, a tela esconde o seletor de idioma, o cartão "Guardar este estudo" e as ações que mudariam o conteúdo.
 
 ## Regras
 

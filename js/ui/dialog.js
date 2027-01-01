@@ -183,7 +183,7 @@ export function confirmLeaveUnsaved() {
   return confirmDialog({
     titulo: 'Sair sem salvar o progresso?',
     message:
-      'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.',
+      'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.',
     confirmDialog: 'Sair sem salvar',
     cancel: 'Continuar aqui',
     perigo: true,

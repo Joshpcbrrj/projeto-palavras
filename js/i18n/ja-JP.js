@@ -58,10 +58,6 @@ export default {
   'Atualizar o app': 'アプリを更新',
   'Ative o JavaScript para usar o Aprendendo Palavras.':
     'Aprendendo Palavras を使うには JavaScript を有効にしてください。',
-  'Seu material': '学習教材',
-  'Cole seu texto aqui': 'ここにテキストを貼り付け',
-  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
-    'テキストを入力、貼り付け、または開きます。聞いて練習し、復習用の PDF をダウンロードできます。',
   Editar: '編集',
   Ouvir: '聞く',
   Título: 'タイトル',
@@ -76,12 +72,7 @@ export default {
     '任意。文ごとに1行、同じ順序で翻訳を入力してください。',
   '🧹 Limpar': '🧹 クリア',
   '🎧 Ouvir texto': '🎧 テキストを聞く',
-  'Exportar para estudar depois': '後で学習するためにエクスポート',
   'Próxima revisão': '次回の復習',
-  'Incluir a tradução no final do PDF': 'PDF の最後に翻訳を含める',
-  '📦 Exportar kit (PDF + MP3)': '📦 学習セットをエクスポート (PDF + MP3)',
-  '📄 Exportar apenas PDF': '📄 PDF のみエクスポート',
-  '🎵 Exportar apenas áudio MP3': '🎵 MP3 のみエクスポート',
   'Arraste os arquivos aqui ou clique para escolher':
     'ファイルをここにドロップするか、クリックして選択',
   'Cole suas palavras soltas': '単語を貼り付ける',
@@ -123,7 +114,6 @@ export default {
   Parar: '停止',
   'Ativar modo claro': 'ライトモードに切り替え',
   'Ativar modo escuro': 'ダークモードに切り替え',
-  'Opções de exportação': 'エクスポート設定',
   'Texto. Clique em uma frase para ouvir a partir dela.':
     'テキスト。文を選択すると、その文から再生します。',
   'Ouvir tradução da frase {n}': '文 {n} の翻訳を聞く',
@@ -149,10 +139,6 @@ export default {
   'ouvir/pausar ·': '再生/一時停止 ·',
   'frase anterior/próxima ·': '前/次の文 ·',
   parar: '停止',
-  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
-    '変更はこのページにのみあります。保持するには新しい PDF をダウンロードしてください。書き出さずに移動すると失われます。',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
-    'PDF + MP3、PDF のみ、または音声のみを選択してください。テキストは次回の訪問まで保存されません。',
   'Amanhã (recomendado)': '明日（おすすめ）',
   'Em 3 dias': '3 日後',
   'Em 7 dias': '7 日後',
@@ -164,7 +150,6 @@ export default {
     '翻訳文を含む追加ページです。ブラウザーの翻訳 API が必要です。',
   'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
     'MP3 は英語の Kokoro 音声を使用し、初回に 90～330 MB のモデルをダウンロードします。',
-  'Transforme este texto em flashcards:': 'このテキストをフラッシュカードに変換:',
   'Estudar as palavras': '単語を学習',
   'Estudar as frases': '文を学習',
   'Frase {atual} de {total}': '文 {atual}/{total}',
@@ -213,7 +198,7 @@ export default {
   'Preciso revisar novamente.': 'もう一度復習する必要がある。',
   'A lista abaixo contém apenas os itens marcados para revisão.':
     '以下のリストには復習対象としてマークした項目のみ表示されます。',
-  'Inclua todos os itens': 'すべての項目を含める',
+  'Inclua todos os itens': 'この学習のすべての項目を含める',
   'Inclua apenas os itens para revisar': '復習対象のみを含める',
   'Minhas marcações': 'マークした項目',
   'Não foi possível abrir o arquivo.': 'ファイルを開けませんでした。',
@@ -278,7 +263,6 @@ export default {
 
   // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
   '📚 Exportar EPUB': '📚 EPUB をエクスポート',
-  '📦 Exportar kit (EPUB + MP3)': '📦 学習キットをエクスポート（EPUB + MP3）',
   'Gerando EPUB…': 'EPUB を作成中…',
   'EPUB gerado: {x}': 'EPUB を作成しました：{x}',
   'Não foi possível gerar o EPUB. {t}': 'EPUB を作成できませんでした。{t}',
@@ -441,17 +425,12 @@ export default {
   'de estudo': '学習時間',
   'Baixe um novo PDF para guardar a próxima revisão:':
     '次回の復習日を保存するには新しい PDF をダウンロードしてください：',
-  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
-    'PDF と MP3 のセット、PDF のみ、音声のみから選べます。アプリは教材を次回の訪問まで保存しません。',
-  'Incluir no PDF': 'PDF に含める',
   'Para revisar ({n})': '要復習 ({n})',
   'Entendi ({n})': '理解できた ({n})',
   'Estudadas ({n})': '学習済み ({n})',
   'Todas ({n})': 'すべて ({n})',
-  'Incluir seção “Minhas palavras importantes” no PDF': 'PDF に「大切な単語」欄を含める',
   'Marque palavras ou frases importantes na lista de estudo.':
     '学習リストで大切な単語や文に印を付けます。',
-  'Exportar TSV para Anki': 'Anki 用 TSV を書き出す',
   'Estudar de novo': 'もう一度学習',
   'Ver palavras': '単語を表示',
   'Ver frases': '文を表示',
@@ -745,8 +724,8 @@ export default {
     'このしおりは別のバージョンのアプリで保存されたため、開けません。',
   'O Marcador está incompleto ou corrompido.': 'しおりが不完全か、壊れています。',
   'Sair sem salvar o progresso?': '進捗を保存せずに移動しますか？',
-  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'このセッションの進捗はこのページにしかありません。離れる前にしおりを保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador, guarde-o num Caderno ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'このセッションの進捗はこのページにしかありません。離れる前にしおりかノートに保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
   'Sair sem salvar': '保存せずに移動',
   'Continuar aqui': 'このページに残る',
 
@@ -925,8 +904,6 @@ export default {
   'Criar Caderno': 'ノートを作成',
   'Incrementar ao Caderno': 'ノートに追加',
   'Converter em Caderno': 'ノートに変換',
-  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'ノートは同じ言語のコンテンツをまとめ、間隔をあけて復習します。現在の教材を進捗ごと使います。',
   'Título do Caderno': 'ノートのタイトル',
   'Criado por (opcional)': '作成者（任意）',
   'Idioma do Caderno': 'ノートの言語',
@@ -1936,4 +1913,42 @@ export default {
   'Conteúdos do Caderno': 'ノートのコンテンツ',
   'O que você mudou acima é salvo antes de sair daqui.':
     '上で変更した内容は、移動する前に保存されます。',
+
+  // Idiomas e fim do estudo (Prompt 6, parte 3).
+  'Idiomas · Textos': '語学 · 文章',
+  'Idiomas · Frases': '語学 · フレーズ',
+  'Idiomas · Palavras': '語学 · 単語',
+  'Digite, cole ou abra um texto. Depois ouça e pratique.':
+    'テキストを入力、貼り付け、または開きます。そのあと、聞いて練習できます。',
+  'Voltar a Idiomas': '語学に戻る',
+  'Voltar à Fila do dia': '今日の復習リストに戻る',
+  'Voltar aos arquivos abertos': '開いているファイルに戻る',
+  'Para juntar os conteúdos que você estuda, com revisão.':
+    '学習する内容をまとめて、復習できます。',
+  'Praticar este texto': 'この文章で練習する',
+  'Guardar este estudo': 'この学習を保存',
+  'O progresso existe só nesta página. Guarde-o num Caderno ou num arquivo antes de sair.':
+    '進捗はこのページにしかありません。離れる前に、ノートかファイルに保存してください。',
+  'Para os arquivos e o marcador.': 'ファイルとしおりに使われます。',
+  'Guardar no Caderno': 'ノートに残す',
+  'Leva todos os itens deste estudo, com o progresso. A próxima revisão segue o modo do Caderno.':
+    'すべての項目を進捗と一緒に入れます。次回の復習はノートのモードに従います。',
+  'Leva o texto inteiro, com o progresso. A próxima revisão segue o modo do Caderno.':
+    '文章全体を進捗と一緒に入れます。次回の復習はノートのモードに従います。',
+  'Opções dos arquivos': 'ファイルのオプション',
+  itens: '項目',
+  'palavras importantes': '重要な単語',
+  'tradução no final': '最後の翻訳',
+  sim: 'はい',
+  não: 'いいえ',
+  'Para revisar': '要復習',
+  Estudadas: '学習済み',
+  Todas: 'すべて',
+  'Incluir seção “Minhas palavras importantes”': '「重要な単語」欄を含める',
+  'Incluir a tradução no final': '最後に翻訳を含める',
+  'Kit (PDF + MP3)': '学習セット (PDF + MP3)',
+  'Kit (EPUB + MP3)': '学習セット (EPUB + MP3)',
+  'Baixar MP3': 'MP3 をダウンロード',
+  'Baixar TSV para Anki': 'Anki 用 TSV をダウンロード',
+  'Continuar depois': 'あとで続ける',
 };

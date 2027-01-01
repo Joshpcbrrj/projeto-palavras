@@ -52,16 +52,16 @@ export {
 export { goToLesson, lessonListHtml } from './notebookActions/lessonList.js';
 export { showNewVersion } from './notebookActions/newVersion.js';
 
-/** Botões do Caderno na área de exportação, junto das opções PDF e EPUB. */
-export function notebookButtonsHtml() {
+/** Botões do Caderno no fim do estudo, com o que vai para ele (`help`). */
+export function notebookButtonsHtml(help) {
   const t = CREATE_NOTEBOOK_TEXTS;
-  return html`<div class="actions actions--export" role="group" aria-label="${t.group}">
-      <button type="button" class="btn btn--secondary" id="btnCreateNotebook">${t.create}</button>
+  return html`<div class="actions">
+      <button type="button" class="btn btn--primary" id="btnCreateNotebook">${t.create}</button>
       <button type="button" class="btn btn--secondary" id="btnAppendNotebook">
         ${t.append}
       </button>
     </div>
-    <p class="field__help">${t.areaHelp}</p>`;
+    <p class="field__help">${help}</p>`;
 }
 
 /**
@@ -69,15 +69,17 @@ export function notebookButtonsHtml() {
  * @param {HTMLElement} root
  * @param {() => object|null} getMaterial campos de `createPackage` do material atual (ou
  *   null, se não houver material para usar)
+ * @param {{onSaved?: (material: object) => void}} [options] `onSaved`, depois de baixar um arquivo que
+ *   guarda o Caderno
  */
-export function bindNotebookButtons(root, getMaterial) {
+export function bindNotebookButtons(root, getMaterial, { onSaved } = {}) {
   root.querySelector('#btnCreateNotebook')?.addEventListener('click', () => {
     const material = getMaterial();
-    if (material) openCreateNotebook(material);
+    if (material) openCreateNotebook(material, { onSaved: () => onSaved?.(material) });
   });
   root.querySelector('#btnAppendNotebook')?.addEventListener('click', () => {
     const material = getMaterial();
-    if (material) openAppendLesson(material);
+    if (material) openAppendLesson(material, { onSaved: () => onSaved?.(material) });
   });
 }
 
@@ -86,12 +88,12 @@ export function bindNotebookButtons(root, getMaterial) {
  * inicial: o título, o tipo e o idioma do Caderno; a variante e o tipo do conteúdo; e "Mais opções".
  * O idioma-base do Caderno vem da variante e não muda depois.
  * @param {object} material campos de `createPackage` (o material atual ou o arquivo aberto)
- * @param {{converter?: boolean, hoje?: () => Date}} [options]
+ * @param {{converter?: boolean, hoje?: () => Date, onSaved?: () => void}} [options]
  * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
  */
 export function openCreateNotebook(
   material,
-  { converter: convert = false, hoje: today = () => new Date() } = {}
+  { converter: convert = false, hoje: today = () => new Date(), onSaved } = {}
 ) {
   const t = CREATE_NOTEBOOK_TEXTS;
   let created = null;
@@ -180,7 +182,7 @@ export function openCreateNotebook(
         }
         close();
         toast.sucesso(t.created);
-        showNewVersion(created, { hoje: moment });
+        showNewVersion(created, { hoje: moment, onSaved });
       });
     },
   });

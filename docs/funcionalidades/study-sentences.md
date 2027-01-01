@@ -21,7 +21,7 @@ Praticar frases completas em flashcards, ouvindo e repetindo.
 1. **Material:** colar um texto com frases completas ou abrir um arquivo. As frases são extraídas respeitando a pontuação do idioma.
 2. **Configurar:** idioma, quantidade (padrão: até 30), embaralhar (ligado por padrão), áudio, velocidade, repetições e pausa entre os itens (padrão 3 s, de 0,5 a 30 s).
 3. **Estudar:** o laço mostra o item, fala, espera o intervalo e avança. Pausar, voltar e avançar cancelam o laço atual antes de outro.
-4. **Resultado:** números da sessão, itens com favoritos, significado e nota, "Estudar de novo" e "Novo estudo", e o cartão de exportação.
+4. **Resultado:** números da sessão, itens com favoritos, significado e nota, "Estudar de novo", "Ver lista", "Novo estudo" e "Início". Depois, o cartão "Guardar este estudo" ([Exportar material](material-export.md)).
 
 ## Modos
 

@@ -148,7 +148,7 @@ test('"Abrir Caderno" e o Ler: o Caderno vai ao card; o SRT, para estudar', asyn
   });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('filme.srt');
   await page.locator('[data-study="frases"]').click();
-  await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Idiomas · Frases' })).toBeVisible();
 });
 
 test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {
@@ -161,8 +161,8 @@ test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {
   await checkAccessibility(page, 'Subpágina Idiomas');
 
   await page.locator('.mode', { hasText: 'Palavras' }).click();
-  await expect(page.getByRole('heading', { name: 'Estudar palavras' })).toBeVisible();
-  await page.getByRole('link', { name: 'Idiomas', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Idiomas · Palavras' })).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar a Idiomas' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas');
   await page.getByRole('link', { name: 'Voltar ao início' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você quer fazer hoje?');
@@ -179,9 +179,9 @@ test('"Apoie o projeto": a linha do rodapé abre a página com os QR codes', asy
 
 test('os endereços antigos continuam abrindo as mesmas telas', async ({ page }) => {
   for (const [route, check] of [
-    ['texto', () => page.getByRole('heading', { name: 'Cole seu texto aqui' })],
-    ['frases', () => page.getByRole('heading', { name: 'Estudar frases' })],
-    ['palavras', () => page.getByRole('heading', { name: 'Estudar palavras' })],
+    ['texto', () => page.getByRole('heading', { name: 'Idiomas · Textos' })],
+    ['frases', () => page.getByRole('heading', { name: 'Idiomas · Frases' })],
+    ['palavras', () => page.getByRole('heading', { name: 'Idiomas · Palavras' })],
     ['gerenciar-pdf', () => page.getByRole('heading', { name: 'Gerenciar Caderno' })],
     ['gerenciar-epub', () => page.getByRole('heading', { name: 'Gerenciar Caderno' })],
   ]) {

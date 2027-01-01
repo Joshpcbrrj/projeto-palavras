@@ -14,6 +14,7 @@ import { applyUiLanguage, catalogKeys } from '../js/services/i18n.js';
 import { settings } from '../js/services/settings.js';
 import { QUEUE_TEXTS } from '../js/study/daily-queue-texts.js';
 import { createWrittenNotebook } from '../js/study/written-lesson.js';
+import { finishBack } from '../js/ui/backLink.js';
 import { finishLessonReview } from '../js/ui/lessonReview.js';
 import {
   clearNotebooks,
@@ -325,7 +326,7 @@ describe('seguir ou parar', () => {
 describe('a volta de "Concluir revisão"', () => {
   async function finish(options) {
     const a = openNotebook('A', ['2026-12-30']);
-    startOpenReview(a.id, 'A-1', options);
+    startOpenReview(a.id, 'A-1', { from: ROUTES.MENU, focus: '#nada', ...options });
     const { lessonReview } = last().params;
     const finished = finishLessonReview(lessonReview, lessonReview.content);
     await Promise.resolve();
@@ -356,4 +357,22 @@ test('os textos existem nos 8 idiomas', () => {
       expect(keys.has(key), `${language}: ${key}`).toBe(true);
     }
   }
+});
+
+describe('volta à fila (Prompt 6)', () => {
+  test('com o mesmo id em dois Cadernos, o foco volta ao botão do Caderno certo', () => {
+    openNotebook('A', ['2026-12-30']);
+    openNotebook('B', ['2026-12-30']);
+    for (const { caderno } of openNotebookEntries()) caderno.sessoes[0].id = 'licao-1';
+    const before = mountQueue();
+    finishBack(ROUTES.QUEUE, root);
+    const second = () => $$('[data-queue-review]')[1];
+    expect(second().dataset.queueReview).toBe($('[data-queue-review]').dataset.queueReview);
+    second().click();
+    before.unmount();
+    finishBack(last().route, document.createElement('div'));
+    mountQueue();
+    finishBack(ROUTES.QUEUE, root);
+    expect(document.activeElement).toBe(second());
+  });
 });

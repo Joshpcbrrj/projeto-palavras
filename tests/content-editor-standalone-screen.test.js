@@ -523,11 +523,11 @@ describe('Marcador (Decisões 77 e 83k)', () => {
 
   test('nenhum texto da interface chama o progresso de "JSON"', async () => {
     const { MenuScreen } = await import('../js/screens/MenuScreen.js');
-    const { exportButtons } = await import('../js/ui/exportActions.js');
+    const { studyOutputsHtml } = await import('../js/ui/studyOutputs.js');
     const { confirmLeaveUnsaved } = await import('../js/ui/dialog.js');
     mountScreen(new MenuScreen(), root);
     const panel = document.createElement('div');
-    render(panel, exportButtons('btnPdf'));
+    render(panel, studyOutputsHtml({ noticeId: 'aviso', pdfId: 'btnPdf' }));
     confirmLeaveUnsaved();
     const leave = [...document.querySelectorAll('dialog')].at(-1);
     for (const element of [root, panel, leave]) {

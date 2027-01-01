@@ -48,11 +48,11 @@ export function moreOptionsSummary(parts, language = uiLanguage()) {
   return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
 }
 
-/** A parte recolhida; `bindMoreOptions` escreve o resumo. */
-export function moreOptionsHtml(body) {
+/** A parte recolhida; `bindMoreOptions` escreve o resumo. O fim do estudo usa outro título. */
+export function moreOptionsHtml(body, title = MORE_OPTIONS_TEXTS.titulo) {
   return html`<details class="more-options more-options--dialog" data-more-options>
     <summary class="more-options__title">
-      <span>${MORE_OPTIONS_TEXTS.titulo}</span>
+      <span>${title}</span>
       <span class="more-options__summary" data-more-summary data-i18n-ignore></span>
     </summary>
     ${body}
@@ -61,26 +61,27 @@ export function moreOptionsHtml(body) {
 
 /**
  * Liga o resumo, que acompanha os campos, e a abertura no erro.
- * @param {HTMLElement} dialog
- * @param {() => {rotulo: string, valor?: string}[]} parts
- * @returns {{reveal: (error: Error) => void}} `reveal`, numa recusa: se o erro é de um campo das
- *   opções, abre a parte e leva o foco até ele
+ * @param {HTMLElement} dialog o diálogo ou o cartão que contém a parte recolhida
+ * @param {(language: string) => {rotulo: string, valor?: string}[]} parts
+ * @returns {{refresh: (language?: string) => void, reveal: (error: Error) => void}} `refresh` reescreve o resumo;
+ *   `reveal`, numa recusa: se o erro é de um campo das opções, abre a parte e leva o foco até ele
  */
 export function bindMoreOptions(dialog, parts) {
   const details = dialog.querySelector('[data-more-options]');
   const summary = details.querySelector('[data-more-summary]');
-  const refresh = () => {
-    const text = moreOptionsSummary(parts());
+  const refresh = (language = uiLanguage()) => {
+    const text = moreOptionsSummary(parts(language), language);
     // O toque no resumo tira o foco de um campo, e o `change` dele chega antes do clique: trocar o
     // texto sob o ponteiro sem necessidade faz o WebKit descartar o clique.
     if (summary.textContent !== text) summary.textContent = text;
   };
   // Os campos são redesenhados pelos próprios eventos, que chegam ao diálogo depois.
   for (const event of ['input', 'change', 'click', 'keydown']) {
-    dialog.addEventListener(event, refresh);
+    dialog.addEventListener(event, () => refresh());
   }
   refresh();
   return {
+    refresh,
     reveal(error) {
       const selector = ERROR_FIELDS[error.motivo];
       if (!selector) return;

@@ -12,6 +12,7 @@ import { ROUTES, navigate } from '../core/nav.js';
 import { suggestResult } from '../study/lesson-review.js';
 import { LESSON_REVIEW_TEXTS, bannerText } from '../study/lesson-review-flow.js';
 import { recordOpenLessonReview } from './openNotebooks.js';
+import { forgetOrigin } from './backLink.js';
 import { choose, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
@@ -100,8 +101,9 @@ export async function finishLessonReview(review, content, { hoje: today } = {}) 
     toast.erro(error.message);
     return false;
   }
+  // Com a revisão concluída, a volta não é ao botão que a abriu: cada tela mostra o registro.
+  forgetOrigin();
   if (review.returnTo) {
-    // A fila do dia mostra e anuncia o registro na própria tela.
     navigate(review.returnTo, { concluded: review.lessonTitle });
     return true;
   }

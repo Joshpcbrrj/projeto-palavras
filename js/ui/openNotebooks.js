@@ -14,7 +14,7 @@
  */
 
 import { TYPES } from '../config.js';
-import { ROUTES, navigate } from '../core/nav.js';
+import { ROUTES } from '../core/nav.js';
 import { NOTEBOOK_FILES } from '../files/importer.js';
 import { NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { NOTEBOOK_FILE_TEXTS } from '../study/notebook-content.js';
@@ -30,7 +30,7 @@ import {
 import { dueNotebook } from '../study/review-calendar.js';
 import { NOTEBOOK_ACTIONS } from '../study/home-actions.js';
 import { addContentToOpen } from '../study/content-editor.js';
-import { NOTEBOOKS_ORIGIN, openFrom } from './backLink.js';
+import { NOTEBOOKS_ORIGIN, buttonWith, openFrom } from './backLink.js';
 import { goToLesson } from './notebookActions.js';
 import { toast } from './toast.js';
 import { FULL_OPENED_NOTICE, cardHtml, updateCardLanguage } from './openNotebooks/card.js';
@@ -99,12 +99,13 @@ const STUDY_ROUTES = {
  * Abre uma lição do Caderno aberto na tela de estudo do modo dela, para revisar (Prompt 22).
  * @param {number} index Caderno na lista
  * @param {string} lessonId
- * @param {{returnTo?: string}} [options] a rota da volta ao concluir (`lessonStudyParams`)
+ * @param {{from: string, focus: string, returnTo?: string}} options a origem, para o link de volta
+ *   (`openFrom`), e a rota da volta ao concluir (`lessonStudyParams`)
  */
-export function startLessonReview(index, lessonId, options) {
+export function startLessonReview(index, lessonId, { from, focus, returnTo }) {
   const { caderno: notebook } = state.notebooks[index];
-  const { tipo: type, params } = lessonStudyParams(notebook, lessonId, options);
-  navigate(STUDY_ROUTES[type], params);
+  const { tipo: type, params } = lessonStudyParams(notebook, lessonId, { returnTo });
+  openFrom(STUDY_ROUTES[type], { from, focus, params });
 }
 
 /**
@@ -112,7 +113,8 @@ export function startLessonReview(index, lessonId, options) {
  * Caderno pode ter sido fechado, ou o conteúdo, apagado, tirado da revisão ou já revisado.
  * @param {string} notebookId
  * @param {string} lessonId
- * @param {{returnTo?: string}} [options] a fila do dia pede a volta para ela
+ * @param {{from: string, focus: string, returnTo?: string}} options a tela que abriu a revisão; a fila do
+ *   dia também pede a volta para ela ao concluir
  * @returns {boolean} a revisão abriu
  */
 export function startOpenReview(notebookId, lessonId, options) {
@@ -290,7 +292,11 @@ export function notebookClick(button, onChange) {
     return true;
   }
   if (button.dataset.reviewLesson !== undefined) {
-    startLessonReview(Number(button.dataset.notebook), button.dataset.reviewLesson);
+    const { notebook: index, reviewLesson: lessonId } = button.dataset;
+    startLessonReview(Number(index), lessonId, {
+      from: NOTEBOOKS_ORIGIN,
+      focus: buttonWith({ reviewLesson: lessonId, notebook: index }),
+    });
     return true;
   }
   if (button.dataset.reviewQueue !== undefined) {
@@ -298,7 +304,10 @@ export function notebookClick(button, onChange) {
     const today = new Date();
     const notebook = dueNotebook(state.notebooks[index], { hoje: today });
     const [first] = lessonQueue(notebook, { hoje: today });
-    startLessonReview(index, first.id);
+    startLessonReview(index, first.id, {
+      from: NOTEBOOKS_ORIGIN,
+      focus: `[data-review-queue="${index}"]`,
+    });
     return true;
   }
   if (button.dataset.notebookCalendarOpen !== undefined) {

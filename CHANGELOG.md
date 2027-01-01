@@ -5,6 +5,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.64.0] - 2027-01-01
+
+### Alterado
+
+- Idiomas separa "Caderno" e "Continuar", e as telas de estudo têm o título "Idiomas · Textos", "Idiomas · Frases" ou "Idiomas · Palavras" (Prompt 6, parte 3 do código, Decisão 124).
+- O link do topo das telas de estudo volta para quem as abriu (Idiomas, Cadernos abertos, arquivos abertos, Fila do dia ou Calendário), com o foco no botão usado.
+- O fim do estudo e a tela Textos ganham o cartão "Guardar este estudo": primeiro o Caderno, depois os arquivos para baixar e, por último, o Marcador. As opções dos arquivos ficam recolhidas, com os valores atuais à vista. Nenhuma ação saiu.
+- No fim do estudo, "Estudar de novo", "Ver lista", "Novo estudo" e "Início" ficam junto do resultado. Em Textos, estudar as palavras ou as frases fica em "Praticar este texto".
+
+### Corrigido
+
+- O aviso de progresso não guardado sai depois de baixar um Caderno criado ou incrementado com o estudo. Antes, só os outros arquivos o tiravam.
+- No celular estreito, a palavra da lista do resultado não fica mais espremida em uma letra por linha.
+
 ## [3.63.1] - 2027-01-01
 
 ### Alterado

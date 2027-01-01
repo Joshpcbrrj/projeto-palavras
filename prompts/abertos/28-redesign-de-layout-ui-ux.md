@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do Prompt 6 (3.64.0, 01/01/2027):** O fim do estudo e a tela Textos usam o cartão "Guardar este estudo" (`js/ui/studyOutputs.js`), com "Guardar no Caderno", "Baixar" e "Continuar depois", e Idiomas separa "Caderno" e "Continuar". Este prompt cuida do visual, sem mudar a ordem dos grupos nem tirar ações.
+
 > **Ajuste das Decisões 118 e 119 (30/12/2026):** Os textos passam a "Marcador com imagens" (`.shn`) e "Marcador sem imagens" (JSON), nos 8 idiomas, junto com os ícones. Pré-condição: o estudo avulso já salvar em `.shn`, com o ponto de parada (119d, no [Prompt 27c](27c-estudo-avulso-em-shn.md)). Usar as [cinco imagens](../planejamento/saidas/telas/identidade/identidade-proposta.png): o livro do app, o marcador e o carimbo do Caderno (`.shn` e JSON) e as mãos e a agulha do avulso (`.shn` e JSON), estes quatro junto das ações e dos cards que salvam, abrem ou mostram cada arquivo. O nome do arquivo continua escrito ao lado do ícone. Mostrar a demo e conferir o contraste nos dois temas.
 
 > **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** Entram neste prompt os atalhos de teclado com o painel "?" e o modo foco (Decisão 102l). Os atalhos não disputam teclas com o navegador, com o leitor de tela nem com a digitação, e o painel lista só os que valem na tela aberta. O modo foco esconde o que não é estudo, tem saída visível e pelo Esc, e vale só na visita. O desenho cobre também as telas novas: calendário, fila do dia, `.shn`, imagem da palavra, digitar a resposta, importar TSV e Caderno de exemplo. O Diagrama e o Mapa mental não existem nesta etapa (Decisão 100d). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.

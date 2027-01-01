@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.63.1',
+  versao: '3.64.0',
 });
 
 export const TYPES = Object.freeze({

@@ -51,9 +51,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // material do EPUB deixa de herdar o cartão do app: de 845 para 853 regras.
 // O segundo PR da parte 2 (3.63.0) acrescenta "Mais opções" nos diálogos (components/more-options.css) e
 // os pares, as seções e os títulos deles (components/dialog.css): de 853 para 860 regras.
+// A parte 3 (3.64.0) acrescenta os dois cartões de Idiomas (screens/home.css) e os grupos de "Guardar
+// este estudo" (screens/study.css), deixa a lista do resultado quebrar a linha em tela estreita e tira
+// o cabeçalho antigo das telas de estudo (layout/screen.css, screens/create.css): de 860 para 861 regras.
 const REFERENCE = Object.freeze({
-  sha256: '5b2939a3adff90b85de4abc1531aeabdbcf084823b5e9c47ff68725d1c87a004',
-  rules: 860,
+  sha256: '3d6a5020a7d68660c4458e6f802d8c3df167043c88e24cae7be6f60b198d9a99',
+  rules: 861,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

@@ -2,15 +2,15 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Cadernos
 
-| Ficha    |                                                                                                                                                                                                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                                                                                                                                                        |
-| Acesso   | Cartão de exportação das telas Textos, Frases e Palavras ("Criar Caderno" e "Incrementar ao Caderno"); tela Revisar, num PDF ou EPUB avulso aberto ("Converter em Caderno")                                                                                       |
-| Módulos  | [`study/notebook-material.js`](../../js/study/notebook-material.js), [`services/uploaded-notebook.js`](../../js/services/uploaded-notebook.js), [`ui/notebookActions.js`](../../js/ui/notebookActions.js) e [`ui/notebookActions/`](../../js/ui/notebookActions/) |
-| Testes   | [`material.test.js`](../../tests/material.test.js), [`notebook-create.test.js`](../../tests/notebook-create.test.js), [`shared-import.test.js`](../../tests/shared-import.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js)                          |
-| Formatos | [FORMATO-CADERNO, "Criar, converter e incrementar"](../FORMATO-CADERNO.md#criar-converter-e-incrementar-p5)                                                                                                                                                       |
-| Decisões | 22 (idioma-base e variante), 11 (leve e completo), 97 e 102 (`.shn` e JSON), 34(b), 70 (nome do arquivo)                                                                                                                                                          |
-| Origem   | [Prompt 12 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/12-criar-converter-e-incrementar-o-caderno.md)                                                                                    |
+| Ficha    |                                                                                                                                                                                                                                                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                                                                                                                                                                             |
+| Acesso   | "Guardar no Caderno", no cartão "Guardar este estudo" das telas Textos, Frases e Palavras ("Criar Caderno" e "Incrementar ao Caderno"); tela Revisar, num PDF ou EPUB avulso aberto ("Converter em Caderno")                                                                                                           |
+| Módulos  | [`study/notebook-material.js`](../../js/study/notebook-material.js), [`services/uploaded-notebook.js`](../../js/services/uploaded-notebook.js), [`ui/studyOutputs.js`](../../js/ui/studyOutputs.js), [`ui/notebookActions.js`](../../js/ui/notebookActions.js) e [`ui/notebookActions/`](../../js/ui/notebookActions/) |
+| Testes   | [`material.test.js`](../../tests/material.test.js), [`notebook-create.test.js`](../../tests/notebook-create.test.js), [`shared-import.test.js`](../../tests/shared-import.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js)                                                                               |
+| Formatos | [FORMATO-CADERNO, "Criar, converter e incrementar"](../FORMATO-CADERNO.md#criar-converter-e-incrementar-p5)                                                                                                                                                                                                            |
+| Decisões | 22 (idioma-base e variante), 11 (leve e completo), 97 e 102 (`.shn` e JSON), 34(b), 70 (nome do arquivo)                                                                                                                                                                                                               |
+| Origem   | [Prompt 12 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/12-criar-converter-e-incrementar-o-caderno.md)                                                                                                                                         |
 
 ## Objetivo
 
@@ -18,7 +18,7 @@ Guardar num Caderno o material que a pessoa está estudando, com o progresso.
 
 ## Comportamento
 
-- **Criar:** o material aberto para estudo, com o progresso, vira o primeiro conteúdo de um Caderno novo.
+- **Criar:** o material aberto para estudo, com todos os itens do estudo e o progresso, vira o primeiro conteúdo de um Caderno novo.
 - **Converter:** um PDF ou EPUB de material avulso no formato atual (pacote v3) vira o primeiro conteúdo de um Caderno novo, com o progresso preservado.
 - **Incrementar:** a pessoa envia o `.shn`, o JSON, o PDF ou o EPUB de um Caderno, e o material entra como conteúdo novo no fim. O app baixa a versão nova; o arquivo enviado não muda.
 - **Diálogo de criar e converter:** na mesma ordem do [Criar Caderno](notebook-create.md) da tela inicial, com "Mais opções" (Decisão 124c).

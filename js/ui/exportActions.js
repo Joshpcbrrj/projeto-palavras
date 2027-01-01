@@ -7,59 +7,28 @@ import { downloadFile, html, render, saveChildren } from '../core/dom.js';
 import { exportMaterialPdf, kitBaseName } from '../services/export.js';
 import { exportMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
-import {
-  BOOKMARK_HELP,
-  createProgress,
-  progressFileName,
-  serializeProgress,
-} from '../study/progress.js';
+import { createProgress, progressFileName, serializeProgress } from '../study/progress.js';
 import { toggle } from './components.js';
 import { openMp3Export } from './mp3Dialog.js';
 import { toast } from './toast.js';
 
 const inPortuguese = (language) => String(language || '').startsWith('pt');
 
-/** As opções de exportação, na mesma ordem em todas as telas. */
-export function exportButtons(pdfId) {
-  return html`
-    <div class="actions actions--export" role="group" aria-label="Opções de exportação">
-      <button type="button" class="btn btn--primary" id="btnKit">
-        📦 Exportar kit (PDF + MP3)
-      </button>
-      <button type="button" class="btn btn--secondary" id="${pdfId}">
-        📄 Exportar apenas PDF
-      </button>
-      <button type="button" class="btn btn--secondary" id="btnKitEpub">
-        📦 Exportar kit (EPUB + MP3)
-      </button>
-      <button type="button" class="btn btn--secondary" id="btnExportEpub">
-        📚 Exportar EPUB
-      </button>
-      <button type="button" class="btn btn--secondary" id="btnExportMp3">
-        🎵 Exportar apenas áudio MP3
-      </button>
-      <button
-        type="button"
-        class="btn btn--secondary"
-        id="btnSaveProgress"
-        aria-describedby="saveProgressHelp"
-      >
-        🔖 Salvar marcador
-      </button>
-    </div>
-    <p class="field__help" id="saveProgressHelp">${BOOKMARK_HELP}</p>
-  `;
-}
-
-/** Opção "Incluir tradução no final" (oculta para material em português). */
-export function translationToggle(language) {
+/**
+ * Opção "Incluir a tradução no final" (oculta para material em português).
+ * @param {string} language idioma do material
+ * @param {(option: object) => object} [wrap] o que some junto com a opção, em volta dela
+ */
+export function translationToggle(language, wrap = (option) => option) {
   return html`<div class="translation-area" ${inPortuguese(language) ? html`hidden` : ''}>
-    ${toggle({
-      id: 'includeTranslation',
-      label: 'Incluir a tradução no final do PDF',
-      help: 'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.',
-      marked: settings.get('incluirTraducao'),
-    })}
+    ${wrap(
+      toggle({
+        id: 'includeTranslation',
+        label: 'Incluir a tradução no final',
+        help: 'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.',
+        marked: settings.get('incluirTraducao'),
+      })
+    )}
   </div>`;
 }
 
