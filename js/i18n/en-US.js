@@ -1066,9 +1066,6 @@ export default {
   'A data já passou: o conteúdo fica com a revisão atrasada.':
     'The date has already passed: the entry review will be overdue.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
-  'Gerenciar Caderno (PDF)': 'Manage notebook (PDF)',
-  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'See the pages of the notebook, delete pages and entries, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
   'Abrir outro Caderno?': 'Open another notebook?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'The changes to this notebook have not been downloaded yet and will be lost.',
@@ -1096,8 +1093,6 @@ export default {
   'Apagar esta página?': 'Delete this page?',
   'Estes itens saem do conteúdo:': 'These items leave the entry:',
   Apagar: 'Delete',
-  'Ver no PDF': 'See in the PDF',
-  'Ver no PDF · Conteúdo {n}': 'See in the PDF · Entry {n}',
   'Mover o Conteúdo {n} para cima': 'Move Entry {n} up',
   'Mover o Conteúdo {n} para baixo': 'Move Entry {n} down',
   'Apagar conteúdo': 'Delete entry',
@@ -1138,9 +1133,6 @@ export default {
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Large notebook: the preview is created only when you ask, in "Update preview".',
   // Gerenciar Caderno (EPUB) (Prompt 26).
-  'Gerenciar Caderno (EPUB)': 'Manage notebook (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'See the chapters of the notebook, delete sections and entries, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
   'Capítulos do Caderno': 'Notebook chapters',
   Capítulo: 'Chapter',
   'Capítulo {n} de {total}': 'Chapter {n} of {total}',
@@ -1158,8 +1150,6 @@ export default {
   'Itens desta seção': 'Items in this section',
   'Apagar seção': 'Delete section',
   'Apagar esta seção?': 'Delete this section?',
-  'Ver no EPUB': 'See in the EPUB',
-  'Ver no EPUB · Conteúdo {n}': 'See in the EPUB · Entry {n}',
   'Conteúdo {n}: seção {total} apagada': 'Entry {n}: section {total} deleted',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Note {n}',
@@ -1345,7 +1335,6 @@ export default {
   'Novo, ainda não baixado': 'New, not downloaded yet',
   'Escolha o conteúdo': 'Choose the entry',
   'Qual conteúdo você quer editar?': 'Which entry do you want to edit?',
-  'Caderno já aberto': 'Notebook already open',
   'Gerenciar páginas e conteúdos': 'Manage pages and entries',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Documentation',
@@ -1652,20 +1641,6 @@ export default {
   'Só refazendo, com perdas': 'Only by rebuilding, with losses',
   'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
     'The point where you stopped studying does not go in any of them: use the bookmark.',
-  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Drag the EPUB, the .shn or the JSON of the notebook here or click to choose',
-  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn or JSON of the notebook',
-  'Envie o EPUB, o .shn ou o JSON do Caderno.':
-    'Upload the EPUB, the .shn or the JSON of the notebook.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
-    '"{arquivo}" is a PDF. For it, use Manage notebook (PDF). Here, upload the EPUB, the .shn or the JSON of the notebook.',
-  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Drag the PDF, the .shn or the JSON of the notebook here or click to choose',
-  'PDF, .shn ou JSON do Caderno': 'PDF, .shn or JSON of the notebook',
-  'Envie o PDF, o .shn ou o JSON do Caderno.':
-    'Upload the PDF, the .shn or the JSON of the notebook.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
-    '"{arquivo}" is an EPUB. For it, use Manage notebook (EPUB). Here, upload the PDF, the .shn or the JSON of the notebook.',
   'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     "Reminder: the .shn is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
@@ -1931,4 +1906,20 @@ export default {
   '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
     '{n} audio files skipped: the kit files already hold the content and the review.',
   Baixar: 'Download',
+
+  // Gerenciar Caderno numa tela só (Prompt 6, parte 2).
+  'Voltar aos Cadernos abertos': 'Back to open notebooks',
+  'Gerenciar Caderno': 'Manage notebook',
+  'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Change the order and the review dates, mark items and delete what you no longer want. The uploaded file does not change: the app creates a new version to download.',
+  'Arraste o Caderno aqui ou clique para escolher': 'Drag the notebook here or click to choose',
+  '.shn, JSON, PDF ou EPUB do Caderno': '.shn, JSON, PDF or EPUB of the notebook',
+  'O arquivo que você abriu não muda. Salve para baixar a versão nova.':
+    'The file you opened does not change. Save to download the new version.',
+  'Baixar em outros formatos': 'Download in other formats',
+  'Dados do Caderno': 'Notebook details',
+  'Prévia do Caderno': 'Notebook preview',
+  'Ver como': 'View as',
+  'Ver na prévia': 'See in the preview',
+  'Ver na prévia · Conteúdo {n}': 'See in the preview · Entry {n}',
 };

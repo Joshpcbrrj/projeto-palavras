@@ -101,12 +101,12 @@ test('o Calendário e a Fila do dia voltam à tela de origem, com o foco no bot�
   const back = page.locator('.back-link a');
 
   await opener.click();
-  await expect(back).toHaveText('← Cadernos abertos');
+  await expect(back).toHaveText('← Voltar aos Cadernos abertos');
   await page.locator('[data-open-queue]').first().click();
   await expect(back).toHaveText('← Calendário de revisões');
   await back.click();
   await expect(page.locator('[data-open-queue]').first()).toBeFocused();
-  await expect(back).toHaveText('← Cadernos abertos');
+  await expect(back).toHaveText('← Voltar aos Cadernos abertos');
   await back.click();
   await expect(opener).toBeFocused();
 

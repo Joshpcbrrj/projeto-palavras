@@ -1080,9 +1080,6 @@ export default {
   'A data já passou: o conteúdo fica com a revisão atrasada.':
     'La date est déjà passée : la révision du contenu sera en retard.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
-  'Gerenciar Caderno (PDF)': 'Gérer le cahier (PDF)',
-  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Voyez les pages du cahier, supprimez des pages et des contenus, changez l’ordre et les dates de révision et marquez les éléments. Le fichier envoyé ne change pas : l’app crée une nouvelle version à télécharger.',
   'Abrir outro Caderno?': 'Ouvrir un autre cahier ?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Les modifications de ce cahier n’ont pas encore été téléchargées et seront perdues.',
@@ -1110,8 +1107,6 @@ export default {
   'Apagar esta página?': 'Supprimer cette page ?',
   'Estes itens saem do conteúdo:': 'Ces éléments quittent le contenu :',
   Apagar: 'Supprimer',
-  'Ver no PDF': 'Voir dans le PDF',
-  'Ver no PDF · Conteúdo {n}': 'Voir dans le PDF · Contenu {n}',
   'Mover o Conteúdo {n} para cima': 'Monter le Contenu {n}',
   'Mover o Conteúdo {n} para baixo': 'Descendre le Contenu {n}',
   'Apagar conteúdo': 'Supprimer le contenu',
@@ -1152,9 +1147,6 @@ export default {
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Grand cahier : l’aperçu n’est créé que si vous le demandez, avec « Mettre à jour l’aperçu ».',
   // Gerenciar Caderno (EPUB) (Prompt 26).
-  'Gerenciar Caderno (EPUB)': 'Gérer le cahier (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Voyez les chapitres du cahier, supprimez des sections et des contenus, changez l’ordre et les dates de révision et marquez les éléments. Le fichier envoyé ne change pas : l’app crée une nouvelle version à télécharger.',
   'Capítulos do Caderno': 'Chapitres du cahier',
   Capítulo: 'Chapitre',
   'Capítulo {n} de {total}': 'Chapitre {n} sur {total}',
@@ -1172,8 +1164,6 @@ export default {
   'Itens desta seção': 'Éléments de cette section',
   'Apagar seção': 'Supprimer la section',
   'Apagar esta seção?': 'Supprimer cette section ?',
-  'Ver no EPUB': 'Voir dans l’EPUB',
-  'Ver no EPUB · Conteúdo {n}': 'Voir dans l’EPUB · Contenu {n}',
   'Conteúdo {n}: seção {total} apagada': 'Contenu {n} : section {total} supprimée',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Note {n}',
@@ -1364,7 +1354,6 @@ export default {
   'Novo, ainda não baixado': 'Nouveau, pas encore téléchargé',
   'Escolha o conteúdo': 'Choisissez le contenu',
   'Qual conteúdo você quer editar?': 'Quel contenu voulez-vous modifier ?',
-  'Caderno já aberto': 'Cahier déjà ouvert',
   'Gerenciar páginas e conteúdos': 'Gérer les pages et les contenus',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Documentation',
@@ -1676,18 +1665,6 @@ export default {
   'Só refazendo, com perdas': 'Seulement en le refaisant, avec des pertes',
   'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
     'L’endroit où vous vous êtes arrêté dans l’étude n’est dans aucun d’eux : utilisez le marque-page.',
-  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Glissez ici l’EPUB, le .shn ou le JSON du cahier ou cliquez pour choisir',
-  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn ou JSON du cahier',
-  'Envie o EPUB, o .shn ou o JSON do Caderno.': 'Envoyez l’EPUB, le .shn ou le JSON du cahier.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
-    '« {arquivo} » est un PDF. Pour lui, utilisez Gérer le cahier (PDF). Ici, envoyez l’EPUB, le .shn ou le JSON du cahier.',
-  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Glissez ici le PDF, le .shn ou le JSON du cahier ou cliquez pour choisir',
-  'PDF, .shn ou JSON do Caderno': 'PDF, .shn ou JSON du cahier',
-  'Envie o PDF, o .shn ou o JSON do Caderno.': 'Envoyez le PDF, le .shn ou le JSON du cahier.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
-    '« {arquivo} » est un EPUB. Pour lui, utilisez Gérer le cahier (EPUB). Ici, envoyez le PDF, le .shn ou le JSON du cahier.',
   'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Rappel : le .shn est le fichier principal du cahier, et le site n’enregistre rien. Le PDF et l’EPUB servent à lire et à étudier.',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
@@ -1959,4 +1936,20 @@ export default {
   '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
     'Fichiers audio ignorés : {n}. Les fichiers des kits contiennent déjà le contenu et la révision.',
   Baixar: 'Télécharger',
+
+  // Gerenciar Caderno numa tela só (Prompt 6, parte 2).
+  'Voltar aos Cadernos abertos': 'Revenir aux cahiers ouverts',
+  'Gerenciar Caderno': 'Gérer le cahier',
+  'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Changez l’ordre et les dates de révision, marquez des éléments et supprimez ce que vous ne voulez plus. Le fichier envoyé ne change pas : l’app crée une nouvelle version à télécharger.',
+  'Arraste o Caderno aqui ou clique para escolher': 'Glissez le cahier ici ou cliquez pour choisir',
+  '.shn, JSON, PDF ou EPUB do Caderno': '.shn, JSON, PDF ou EPUB du cahier',
+  'O arquivo que você abriu não muda. Salve para baixar a versão nova.':
+    'Le fichier que vous avez ouvert ne change pas. Enregistrez pour télécharger la nouvelle version.',
+  'Baixar em outros formatos': 'Télécharger dans d’autres formats',
+  'Dados do Caderno': 'Informations du cahier',
+  'Prévia do Caderno': 'Aperçu du cahier',
+  'Ver como': 'Afficher en',
+  'Ver na prévia': 'Voir dans l’aperçu',
+  'Ver na prévia · Conteúdo {n}': 'Voir dans l’aperçu · Contenu {n}',
 };

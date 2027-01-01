@@ -11,7 +11,7 @@ import { htmlElement } from '../../core/dom.js';
 import { LANGUAGE_TYPES, contentRoute } from '../../study/content-editor.js';
 import { newLessonTypes, opensInEditor } from '../../study/content-edit.js';
 import { suggestedLessonTypes, notebookType } from '../../study/notebook-types.js';
-import { navigate } from '../../core/nav.js';
+import { ROUTES, navigate } from '../../core/nav.js';
 import { NOTEBOOK_FILES } from '../../files/importer.js';
 import {
   NOTEBOOK_FORMATS,
@@ -40,6 +40,7 @@ import { downloadFromPanel, keepsNotebook } from '../notebookDownload.js';
 import { showSaveStatus } from '../saveStatus.js';
 import { openEditLesson } from '../notebookEdit.js';
 import { openNotesPanel } from '../notebookNotes.js';
+import { NOTEBOOKS_ORIGIN, openFrom } from '../backLink.js';
 import { openEditNotebook } from '../editNotebook.js';
 import { chooseLesson } from '../chooseNotebook.js';
 import { openNewLesson } from '../writtenLesson.js';
@@ -182,7 +183,11 @@ export async function editOpenNotebook(visit, index, onChange) {
     lessons: true,
     manage: () => {
       let selected = visit.state.notebooks.find((c) => c.id === id);
-      navigate(manageHref(selected).slice(2), {
+      // Da tela inicial ou do card: a volta leva à tela de onde a pessoa veio (Prompt 6).
+      const origin = document.querySelector(`[data-edit-notebook="${index}"]`)
+        ? { from: NOTEBOOKS_ORIGIN, focus: `[data-edit-notebook="${index}"]` }
+        : { from: ROUTES.MENU, focus: '[data-home-action="edit"]' };
+      const params = {
         entry: selected,
         fullWithoutJson: !hasNotebookData(selected.arquivos),
         onSaved(version) {
@@ -200,7 +205,8 @@ export async function editOpenNotebook(visit, index, onChange) {
           };
           selected = saved;
         },
-      });
+      };
+      openFrom(manageHref(selected).slice(2), { ...origin, params });
     },
   });
   if (outcome) onChange();

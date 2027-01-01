@@ -1,6 +1,6 @@
 /**
- * Textos e constantes do Gerenciar Caderno, comuns à base (`ManageNotebookScreen.js`), às telas do
- * PDF e do EPUB e aos módulos desta pasta. `ManageNotebookScreen.js` os reexporta.
+ * Textos e constantes do Gerenciar Caderno, comuns à tela (`ManageNotebookScreen.js`), às vistas
+ * do PDF e do EPUB e aos módulos desta pasta. `ManageNotebookScreen.js` os reexporta.
  */
 
 import { DEFAULT_UI_LANGUAGE } from '../../config.js';
@@ -16,9 +16,24 @@ export const PREVIEW_DELAY = 1500;
  */
 export const AUTO_PREVIEW_LIMIT = 3;
 
-/** Textos comuns às duas telas (traduzidos pelo catálogo, nos 8 idiomas). */
+/** Como a prévia mostra o Caderno. */
+export const MANAGE_VIEWS = Object.freeze({ PDF: 'pdf', EPUB: 'epub' });
+
+/** Textos comuns às duas vistas (traduzidos pelo catálogo, nos 8 idiomas). */
 export const MANAGE_TEXTS = Object.freeze({
-  jaAberto: 'Caderno já aberto',
+  titulo: 'Gerenciar Caderno',
+  subtitulo:
+    'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
+  enviar: 'Arraste o Caderno aqui ou clique para escolher',
+  enviarHelp: '.shn, JSON, PDF ou EPUB do Caderno',
+  semArquivo: 'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.',
+  arquivoNaoMuda: 'O arquivo que você abriu não muda. Salve para baixar a versão nova.',
+  outrosFormatos: 'Baixar em outros formatos',
+  dados: 'Dados do Caderno',
+  previa: 'Prévia do Caderno',
+  verComo: 'Ver como',
+  verNaPrevia: 'Ver na prévia',
+  verLicao: 'Ver na prévia · Conteúdo {n}',
   trocarTitulo: 'Abrir outro Caderno?',
   trocarMensagem: 'As alterações deste Caderno ainda não foram baixadas e serão perdidas.',
   trocar: 'Abrir outro Caderno',

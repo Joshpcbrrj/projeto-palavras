@@ -46,9 +46,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // valia até 760 px (screens/review.css): 3 regras a menos.
 // A parte 1 do Prompt 6 (3.61.0) organiza os Cadernos abertos em grupos, deixa uma área de arquivos só
 // (screens/review.css) e tira o estado vazio (components/empty-state.css): de 839 para 845 regras.
+// A parte 2 (3.62.0) junta as duas telas do Gerenciar numa só (screens/manage.css): a ordem dos cartões,
+// "Ver como PDF ou EPUB" e "Abrir outro Caderno" entram, a folga da prévia acima dos controles sai, e o
+// material do EPUB deixa de herdar o cartão do app: de 845 para 853 regras.
 const REFERENCE = Object.freeze({
-  sha256: '578cfacab3088a6031b667d88549eea0023a0197341f8638b0660f575ab83cb0',
-  rules: 845,
+  sha256: '8ae6eeed0896ab4395c803b33e52ad8ddb2044fced0b2cc0890f18af14188a09',
+  rules: 853,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

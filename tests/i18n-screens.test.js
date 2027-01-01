@@ -40,8 +40,8 @@ const { isoDate, addDays } = await import('../js/core/utils.js');
 const { openMp3Export } = await import('../js/ui/mp3Dialog.js');
 const { confirmDialog } = await import('../js/ui/dialog.js');
 const { setNavigator } = await import('../js/core/nav.js');
-const { ManagePdfScreen } = await import('../js/screens/ManagePdfScreen.js');
-const { ManageEpubScreen } = await import('../js/screens/ManageEpubScreen.js');
+const { MANAGE_VIEWS, ManageNotebookScreen } =
+  await import('../js/screens/ManageNotebookScreen.js');
 const { buildNotebookEpubFiles } = await import('../js/epub/notebook.js');
 const { notebookEntry } = await import('../js/pdf/importer.js');
 const { createNotebookFromMaterial } = await import('../js/study/notebook-material.js');
@@ -476,7 +476,7 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
       }),
     };
     build(
-      new ManagePdfScreen(
+      new ManageNotebookScreen(
         {},
         {
           readPdf: async () => [notebookEntry(notebook, 'zzq.json')],
@@ -538,8 +538,8 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
       return result;
     };
     build(
-      new ManageEpubScreen(
-        {},
+      new ManageNotebookScreen(
+        { view: MANAGE_VIEWS.EPUB },
         {
           readPdf: async () => [notebookEntry(notebook, 'zzq.json')],
           buildEpubPreview: async (current, options) => ({

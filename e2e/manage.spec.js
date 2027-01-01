@@ -49,7 +49,7 @@ test('Gerenciar Caderno (PDF): visualizador, apagar página, desfazer, marcar e 
 
   const lessons = page.locator('.manage-lesson');
   await expect(lessons).toHaveCount(2);
-  await page.getByRole('button', { name: 'Ver no PDF · Conteúdo 1' }).click();
+  await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 1' }).click();
   await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 1 · página 1');
   const onPage = await page.locator('.manage-items__item').count();
   expect(onPage).toBeGreaterThan(5);
@@ -66,7 +66,7 @@ test('Gerenciar Caderno (PDF): visualizador, apagar página, desfazer, marcar e 
   await page.getByRole('button', { name: '↶ Desfazer a última alteração' }).click();
   await expect(page.locator('[data-changes] li')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Ver no PDF · Conteúdo 2' }).click();
+  await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 2' }).click();
   await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 2 · página 1');
   await page.getByRole('checkbox', { name: 'Bye now.' }).check();
   await page.getByRole('button', { name: 'Revisar', exact: true }).click();
@@ -106,7 +106,7 @@ test('Gerenciar Caderno (PDF): sair com alterações não baixadas pede confirma
     dialog.getByRole('heading', { name: 'Sair sem baixar o Caderno alterado?' })
   ).toBeVisible();
   await dialog.getByRole('button', { name: 'Continuar aqui' }).click();
-  await expect(page.getByRole('heading', { name: 'Gerenciar Caderno (PDF)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gerenciar Caderno' })).toBeVisible();
 });
 
 test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apagar, desfazer e baixar', async ({
@@ -139,7 +139,7 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   expect(await page.evaluate(() => getSelection().toString())).toBe('Bye now.');
 
   // Seções: as mesmas páginas do PDF, com a marca no capítulo.
-  await page.getByRole('button', { name: 'Ver no EPUB · Conteúdo 1' }).click();
+  await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 1' }).click();
   const sections = page.locator('[data-action="section"]');
   expect(await sections.count()).toBeGreaterThan(1);
   await expect(viewer.locator('[data-section]')).toHaveCount(await sections.count());
@@ -161,7 +161,7 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   await page.getByRole('button', { name: '↶ Desfazer a última alteração' }).click();
   await expect(page.locator('[data-changes] li')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Ver no EPUB · Conteúdo 2' }).click();
+  await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 2' }).click();
   await page.getByRole('checkbox', { name: 'Bye now.' }).check();
   await page.getByRole('button', { name: 'Revisar', exact: true }).click();
   // A marcação entra nas alterações: uma prévia atrasada não pode apagar a seleção antes dela.
@@ -215,3 +215,83 @@ test('Gerenciar Caderno (PDF): renomear entra nas alterações e muda o nome do 
   expect(undone.nome).toBe('meu-ingles.shn');
   expect((await readNotebook(undone)).titulo).toBe(TITLE);
 });
+
+test('Ver como PDF ou EPUB: a troca mantém as alterações, o lugar e o que é salvo', async ({
+  page,
+}) => {
+  const { notebook, file } = notebookFile();
+  await open(page, 'gerenciar-pdf');
+  await uploadFile(page, '#manageFiles', file);
+  await expect(page.locator('#manageTitle')).toBeFocused();
+  const status = page.locator('#managePreviewStatus');
+  await expect(status).toHaveText(/Prévia atualizada em/, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 2' }).click();
+  await page.getByRole('checkbox', { name: 'Bye now.' }).check();
+  await page.getByRole('button', { name: 'Revisar', exact: true }).click();
+
+  const epub = page.getByRole('radio', { name: 'EPUB' });
+  await epub.check();
+  await expect(epub).toBeFocused();
+  await expect(page.locator('#manageChapter')).toHaveValue('sessao-2.xhtml', { timeout: 30_000 });
+  await expect(page.locator('[data-changes] li')).toHaveCount(1);
+  await expect(page.locator('#manageEpubPage [data-item="1"]')).toHaveClass('revisar');
+
+  await page.getByRole('radio', { name: 'PDF' }).check();
+  await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 2 · página 1', {
+    timeout: 30_000,
+  });
+  const saved = await download(page, () =>
+    page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const json = await readNotebook(saved);
+  expect(json.versaoConteudo).toBe(notebook.versaoConteudo + 1);
+  expect(json.sessoes[1].conteudo.progresso[1].nivel).toBe('fraca');
+});
+
+test('do card ao Gerenciar e de volta, pelo link e pelo navegador, com o foco no botão', async ({
+  page,
+}) => {
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', notebookFile().file);
+  const edit = page.locator('[data-edit-notebook="0"]');
+  const manage = async () => {
+    await edit.click();
+    await page.locator('dialog [data-manage-notebook]').click();
+    await expect(page.locator('#manageTitle')).toHaveText(TITLE);
+  };
+  await manage();
+  const back = page.locator('.back-link a');
+  await expect(back).toHaveText('← Voltar aos Cadernos abertos');
+  await back.click();
+  await expect(edit).toBeFocused();
+  await manage();
+  await page.goBack();
+  await expect(edit).toBeFocused();
+});
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`em 320 px, o Gerenciar cabe na tela nas duas vistas (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open(page, 'gerenciar-epub');
+    await uploadFile(page, '#manageFiles', notebookFile().file);
+    const status = page.locator('#managePreviewStatus');
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+    await expect(status).toHaveText(/Prévia atualizada em/, { timeout: 30_000 });
+    await page.getByRole('button', { name: 'Ver na prévia · Conteúdo 2' }).click();
+    await page.locator('#manageChanges > summary').click();
+    await page.locator('#manageDownload > summary').click();
+    await page.locator('#manageOpenTitle').click();
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await checkAccessibility(page, `Gerenciar em 320 px, EPUB (${colorScheme})`);
+
+    await page.getByRole('radio', { name: 'PDF' }).check();
+    await expect(page.locator('#manageCanvas')).toBeVisible();
+    await expect(status).toHaveText(/Prévia atualizada em/, { timeout: 30_000 });
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await checkAccessibility(page, `Gerenciar em 320 px, PDF (${colorScheme})`);
+  });
+}

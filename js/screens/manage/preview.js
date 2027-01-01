@@ -32,8 +32,11 @@ export function schedulePreview(screen) {
   screen.previewTimer = setTimeout(() => screen.updatePreview(), screen.deps.previewDelay);
 }
 
-/** Gera a prévia do Caderno atual e a mostra no visualizador, medindo o tempo. */
-export async function updatePreview(screen) {
+/**
+ * Gera a prévia do Caderno atual e a mostra na vista escolhida, medindo o tempo.
+ * @param {{id: string, pagina: number}|null} [place] o lugar da outra vista, na troca do "Ver como"
+ */
+export async function updatePreview(screen, place = null) {
   clearTimeout(screen.previewTimer);
   const T = screen.T;
   const notebook = screen.notebook;
@@ -44,13 +47,13 @@ export async function updatePreview(screen) {
   button.disabled = true;
   const start = performance.now();
   try {
-    const preview = await screen.buildPreview(notebook, () => turn === screen.previewTurn);
+    const preview = await screen.view.buildPreview(notebook, () => turn === screen.previewTurn);
     if (turn !== screen.previewTurn) return;
     screen.preview = { notebook, ...preview };
     screen.previewSeconds = (performance.now() - start) / 1000;
     status.textContent = fill(T.atualizada, { v: screen.previewSeconds.toFixed(1) });
     screen.selected.clear();
-    await screen.showPreview();
+    await screen.view.showPreview(place);
   } catch (error) {
     if (turn !== screen.previewTurn) return;
     console.error(error);
@@ -63,17 +66,18 @@ export async function updatePreview(screen) {
 
 /** Redesenha a navegação e o painel dos itens da página ou seção mostrada. */
 export function renderLocation(screen) {
-  render($('#manageNav', screen.root), screen.navHtml());
+  render($('#manageNav', screen.root), screen.view.navHtml());
   render($('#managePagePanel', screen.root), screen.pagePanelHtml());
+  screen.view.describeLocation();
 }
 
 export function pagePanelHtml(screen) {
   const T = screen.T;
-  if (!screen.preview) return '';
+  if (!screen.preview) return screen.view.emptyPanelHtml();
   if (!screen.previewCurrent) {
     return html`<p class="notebook-notice" data-stale-preview role="note">${T.desatualizada}</p>`;
   }
-  const located = screen.located();
+  const located = screen.view.located();
   if (!located) return html`<p class="field__help" data-page-info>${T.semLicao}</p>`;
   const heading = html`<p class="field__label" data-page-info>
     ${fill(T.paginaDaLicao, { n: located.numero, total: located.pagina })}
@@ -147,4 +151,20 @@ export function pagePanelHtml(screen) {
         ${T.apagarPagina}
       </button>
     </div>`;
+}
+
+/**
+ * "Ver como": troca a vista da prévia, sem mexer no Caderno, nas alterações nem no "Desfazer". A
+ * vista nova abre no conteúdo e na página (ou seção) que a outra mostrava.
+ */
+export function setView(screen, format) {
+  const place = screen.preview ? screen.view.located() : null;
+  screen.view.destroy();
+  screen.preview = null;
+  screen.selected.clear();
+  screen.useView(format);
+  render($('#manageViewer', screen.root), screen.view.viewerHtml());
+  screen.view.mount();
+  screen.renderLocation();
+  return screen.updatePreview(place);
 }

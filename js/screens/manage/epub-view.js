@@ -1,41 +1,33 @@
 /**
- * Gerenciar Caderno (EPUB) (Prompt 26, fase P8c, Decisões 8, 21, 23 e 53): as mesmas ações do
- * Gerenciar Caderno (PDF), vendo os capítulos do EPUB do Caderno. O que é comum às duas telas
- * fica em `ManageNotebookScreen.js`.
+ * Vista "EPUB" da prévia do Gerenciar Caderno (Prompt 26, fase P8c; tela única desde o Prompt 6,
+ * Decisão 124b): os capítulos do EPUB do Caderno, com as mesmas ações da vista do PDF. O que não
+ * depende do formato fica em `ManageNotebookScreen.js`.
  *
  * O visualizador (`js/ui/epubViewer.js`) desenha o EPUB gerado pelo app a partir do Caderno
  * atual, nunca o arquivo enviado: um capítulo por vez, com navegação por capítulo e pelo
  * sumário. O EPUB não tem página fixa: as "páginas" são as do PDF (mapa de páginas do Prompt
  * 24, `notebookPageMap`, com os mesmos parâmetros do PDF), mostradas como seções numeradas
  * dentro do capítulo da lição. Assim, "apagar seção" apaga os mesmos itens que "apagar
- * página" no PDF, e o mesmo Caderno editado pelas duas telas dá o mesmo JSON.
+ * página" no PDF, e o mesmo Caderno editado pelas duas vistas dá o mesmo JSON.
  */
 
-import { $, html } from '../core/dom.js';
-import { buildNotebookEpubFiles } from '../epub/notebook.js';
-import { getJsPdf } from '../pdf/libs.js';
-import { notebookPageMap } from '../pdf/notebook.js';
-import { translate } from '../services/i18n.js';
-import { acceptFor } from '../study/notebook-file-types.js';
-import { locateSection, sectionStarts } from '../study/manage-session.js';
-import { createEpubViewer, scopeStylesheet } from '../ui/epubViewer.js';
-import { toast } from '../ui/toast.js';
-import { MANAGE_TEXTS, ManageNotebookScreen, fill, uiLanguage } from './ManageNotebookScreen.js';
+import { $, html } from '../../core/dom.js';
+import { buildNotebookEpubFiles } from '../../epub/notebook.js';
+import { getJsPdf } from '../../pdf/libs.js';
+import { notebookPageMap } from '../../pdf/notebook.js';
+import { translate } from '../../services/i18n.js';
+import { locateSection, sectionStarts } from '../../study/manage-session.js';
+import { createEpubViewer, scopeStylesheet } from '../../ui/epubViewer.js';
+import { toast } from '../../ui/toast.js';
+import { MANAGE_TEXTS, fill, uiLanguage } from './texts.js';
 
 /** Escopo do estilo do EPUB na tela. */
 const PAGE_SCOPE = '.epub-page';
 const STYLESHEET_FILE = 'OEBPS/estilo.css';
 
-/** Textos da tela (traduzidos pelo catálogo, nos 8 idiomas). */
+/** Textos da vista (traduzidos pelo catálogo, nos 8 idiomas). */
 export const MANAGE_EPUB_TEXTS = Object.freeze({
   ...MANAGE_TEXTS,
-  titulo: 'Gerenciar Caderno (EPUB)',
-  subtitulo:
-    'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
-  enviar: 'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher',
-  enviarHelp: 'EPUB, .shn ou JSON do Caderno',
-  semArquivo: 'Envie o EPUB, o .shn ou o JSON do Caderno.',
-  pdf: '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.',
   visualizador: 'Capítulos do Caderno',
   capitulo: 'Capítulo',
   capituloDe: 'Capítulo {n} de {total}',
@@ -50,12 +42,7 @@ export const MANAGE_EPUB_TEXTS = Object.freeze({
   itensDaPagina: 'Itens desta seção',
   apagarPagina: '🗑 Apagar seção',
   apagarPaginaTitulo: 'Apagar esta seção?',
-  verNoPdf: 'Ver no EPUB',
-  verLicao: 'Ver no EPUB · Conteúdo {n}',
 });
-
-/** Arquivo do PDF, pela extensão ou pelo tipo informado pelo navegador. */
-const isPdfFile = (file) => /\.pdf$/i.test(file?.name ?? '') || file?.type === 'application/pdf';
 
 /** Capítulo de uma lição no EPUB do Caderno. */
 const lessonFile = (number) => `sessao-${number}.xhtml`;
@@ -79,13 +66,10 @@ export async function buildEpubPreview(
   return { files, pages };
 }
 
-export class ManageEpubScreen extends ManageNotebookScreen {
-  /**
-   * @param {object} [params] parâmetros da rota (não usados)
-   * @param {object} [deps] dependências injetáveis para testes
-   */
-  constructor(params = {}, deps = {}) {
-    super(params, { buildEpubPreview, ...deps });
+export class EpubView {
+  /** @param {import('../ManageNotebookScreen.js').ManageNotebookScreen} screen */
+  constructor(screen) {
+    this.screen = screen;
     this.chapter = null;
     this.section = 1;
   }
@@ -94,26 +78,16 @@ export class ManageEpubScreen extends ManageNotebookScreen {
     return MANAGE_EPUB_TEXTS;
   }
 
-  get accept() {
-    return acceptFor('epub', 'shn', 'json');
+  get root() {
+    return this.screen.root;
   }
 
-  /** O PDF vai para o Gerenciar Caderno (PDF). */
-  isWrongFormat(file) {
-    return isPdfFile(file);
-  }
-
-  get outroFormato() {
-    return this.T.pdf;
+  get preview() {
+    return this.screen.preview;
   }
 
   get pageChangeKey() {
     return 'apagarSecao';
-  }
-
-  resetLocation() {
-    this.chapter = null;
-    this.section = 1;
   }
 
   // --- Visualizador ------------------------------------------------------------------------
@@ -131,22 +105,23 @@ export class ManageEpubScreen extends ManageNotebookScreen {
     </div>`;
   }
 
-  mountViewer() {
+  mount() {
     this.viewer = createEpubViewer($('#manageEpubPage', this.root), {
       onNavigate: (file) => this.showChapter(file),
       sectionLabel: (n) => translate(fill(this.T.secao, { n }), uiLanguage()),
     });
   }
 
-  destroyViewer() {
+  destroy() {
     this.viewer?.destroy();
     this.viewer = null;
   }
 
   /** Monta os capítulos do Caderno atual e o mapa de páginas, e os abre no visualizador. */
   async buildPreview(notebook, isCurrent) {
-    const { files, pages } = await this.deps.buildEpubPreview(notebook, {
-      hoje: this.deps.hoje(),
+    const { buildEpubPreview: build = buildEpubPreview, hoje } = this.screen.deps;
+    const { files, pages } = await build(notebook, {
+      hoje: hoje(),
       idiomaInterface: uiLanguage(),
     });
     if (!isCurrent()) return {};
@@ -158,9 +133,17 @@ export class ManageEpubScreen extends ManageNotebookScreen {
     return { pages, chapters };
   }
 
-  /** Mostra a prévia nova no mesmo capítulo (ou no último, se a lição saiu). */
-  async showPreview() {
-    const { chapters } = this.preview;
+  /**
+   * Mostra a prévia nova no mesmo capítulo (ou no primeiro, se a lição saiu).
+   * @param {{id: string, pagina: number}|null} [place] o lugar mostrado na outra vista
+   */
+  async showPreview(place) {
+    const { chapters, pages } = this.preview;
+    const lesson = place && pages.find((entry) => entry.id === place.id);
+    if (lesson) {
+      this.showChapter(lessonFile(lesson.numero), place.pagina);
+      return;
+    }
     const index = chapters.findIndex((c) => c.arquivo === this.chapter);
     const file = index >= 0 ? this.chapter : chapters[0].arquivo;
     this.showChapter(file, this.section);
@@ -182,19 +165,19 @@ export class ManageEpubScreen extends ManageNotebookScreen {
     const chapter = this.preview.chapters.find((c) => c.arquivo === file);
     if (!chapter) return;
     const entry = chapter.licao ? this.preview.pages.find((e) => e.numero === chapter.licao) : null;
-    if (file !== this.chapter || section !== this.section) this.selected.clear();
+    if (file !== this.chapter || section !== this.section) this.screen.selected.clear();
     this.viewer.show(file, { starts: entry ? sectionStarts(entry.paginas) : [] });
     this.chapter = file;
     this.section = entry ? Math.min(Math.max(1, section), entry.paginas.length) : 1;
-    this.renderLocation();
+    this.screen.renderLocation();
     if (section > 1) this.viewer.scrollToSection(this.section);
   }
 
   /** Mostra uma seção do capítulo da lição (o painel e a marca no texto). */
   showSection(section) {
-    if (section !== this.section) this.selected.clear();
+    if (section !== this.section) this.screen.selected.clear();
     this.section = section;
-    this.renderLocation();
+    this.screen.renderLocation();
     this.viewer.scrollToSection(section);
   }
 
@@ -203,8 +186,7 @@ export class ManageEpubScreen extends ManageNotebookScreen {
     return number ? locateSection(this.preview.pages, number, this.section) : null;
   }
 
-  renderLocation() {
-    super.renderLocation();
+  describeLocation() {
     const chapters = this.preview?.chapters;
     const index = chapters?.findIndex((c) => c.arquivo === this.chapter) ?? -1;
     if (index < 0) return;
@@ -213,6 +195,10 @@ export class ManageEpubScreen extends ManageNotebookScreen {
       'aria-label',
       fill(this.T.capituloDe, { n: index + 1, total: chapters.length })
     );
+  }
+
+  emptyPanelHtml() {
+    return '';
   }
 
   navHtml() {

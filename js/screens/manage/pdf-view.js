@@ -1,42 +1,23 @@
 /**
- * Gerenciar Caderno (PDF) (Prompt 25, fases P8b e P8d, Decisões 8, 21, 23 e 53): editar o
- * Caderno como um todo, vendo as páginas do PDF dele. O que é comum ao EPUB (envio, sessão,
- * lições, alterações, ações e download) fica em `ManageNotebookScreen.js`.
+ * Vista "PDF" da prévia do Gerenciar Caderno (Prompt 25, fase P8b; tela única desde o Prompt 6,
+ * Decisão 124b): as páginas do PDF do Caderno. O que não depende do formato fica em
+ * `ManageNotebookScreen.js`.
  *
  * O visualizador desenha o PDF gerado pelo app a partir do Caderno atual, nunca o arquivo
  * enviado (decisão de segurança do Prompt 25, em `js/ui/pdfViewer.js`), então as páginas
  * sempre batem com o mapa (`notebookPageMap`).
  */
 
-import { $, html } from '../core/dom.js';
-import { isEpubFile } from '../epub/importer.js';
-import { generateNotebookPdf } from '../pdf/notebook.js';
-import { acceptFor } from '../study/notebook-file-types.js';
-import { lessonStartPage, locatePage } from '../study/manage-session.js';
-import { createPdfViewer } from '../ui/pdfViewer.js';
-import { anchorManageControls } from '../ui/manageFocus.js';
-import { toast } from '../ui/toast.js';
-import {
-  AUTO_PREVIEW_LIMIT,
-  MANAGE_TEXTS,
-  ManageNotebookScreen,
-  PREVIEW_DELAY,
-  fill,
-  uiLanguage,
-} from './ManageNotebookScreen.js';
+import { $, html } from '../../core/dom.js';
+import { generateNotebookPdf } from '../../pdf/notebook.js';
+import { lessonStartPage, locatePage } from '../../study/manage-session.js';
+import { createPdfViewer } from '../../ui/pdfViewer.js';
+import { toast } from '../../ui/toast.js';
+import { MANAGE_TEXTS, fill, uiLanguage } from './texts.js';
 
-export { AUTO_PREVIEW_LIMIT, PREVIEW_DELAY };
-
-/** Textos da tela (traduzidos pelo catálogo, nos 8 idiomas). */
+/** Textos da vista (traduzidos pelo catálogo, nos 8 idiomas). */
 export const MANAGE_PDF_TEXTS = Object.freeze({
   ...MANAGE_TEXTS,
-  titulo: 'Gerenciar Caderno (PDF)',
-  subtitulo:
-    'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
-  enviar: 'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher',
-  enviarHelp: 'PDF, .shn ou JSON do Caderno',
-  semArquivo: 'Envie o PDF, o .shn ou o JSON do Caderno.',
-  epub: '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.',
   visualizador: 'Páginas do Caderno',
   pagina: 'Página',
   desatualizada:
@@ -47,17 +28,12 @@ export const MANAGE_PDF_TEXTS = Object.freeze({
   itensDaPagina: 'Itens desta página',
   apagarPagina: '🗑 Apagar página',
   apagarPaginaTitulo: 'Apagar esta página?',
-  verNoPdf: 'Ver no PDF',
-  verLicao: 'Ver no PDF · Conteúdo {n}',
 });
 
-export class ManagePdfScreen extends ManageNotebookScreen {
-  /**
-   * @param {object} [params] parâmetros da rota e Caderno escolhido na visita
-   * @param {object} [deps] dependências injetáveis para testes
-   */
-  constructor(params = {}, deps = {}) {
-    super(params, { generatePdf: generateNotebookPdf, loadPdfJs: undefined, ...deps });
+export class PdfView {
+  /** @param {import('../ManageNotebookScreen.js').ManageNotebookScreen} screen */
+  constructor(screen) {
+    this.screen = screen;
     this.page = 1;
   }
 
@@ -65,25 +41,16 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     return MANAGE_PDF_TEXTS;
   }
 
-  get accept() {
-    return acceptFor('pdf', 'shn', 'json');
+  get root() {
+    return this.screen.root;
   }
 
-  /** O EPUB vai para o Gerenciar Caderno (EPUB) (Prompt 26). */
-  isWrongFormat(file) {
-    return isEpubFile(file);
-  }
-
-  get outroFormato() {
-    return this.T.epub;
+  get preview() {
+    return this.screen.preview;
   }
 
   get pageChangeKey() {
     return 'apagarPagina';
-  }
-
-  resetLocation() {
-    this.page = 1;
   }
 
   // --- Visualizador ------------------------------------------------------------------------
@@ -99,23 +66,23 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     </div>`;
   }
 
-  mountViewer() {
-    this.anchor = anchorManageControls(this.root);
+  mount() {
+    const { deps } = this.screen;
     this.viewer = createPdfViewer(
       $('#manageCanvas', this.root),
-      this.deps.loadPdfJs ? { loadPdfJs: this.deps.loadPdfJs } : {}
+      deps.loadPdfJs ? { loadPdfJs: deps.loadPdfJs } : {}
     );
   }
 
-  destroyViewer() {
-    this.anchor?.disconnect();
+  destroy() {
     this.viewer?.destroy().catch(() => {});
   }
 
   /** Gera o PDF do Caderno atual (leve) e o abre no visualizador. */
   async buildPreview(notebook, isCurrent) {
-    const { bytes, pages } = await this.deps.generatePdf(notebook, {
-      hoje: this.deps.hoje(),
+    const { generatePdf = generateNotebookPdf, hoje } = this.screen.deps;
+    const { bytes, pages } = await generatePdf(notebook, {
+      hoje: hoje(),
       idiomaInterface: uiLanguage(),
     });
     if (!isCurrent()) return {};
@@ -123,7 +90,13 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     return { pages, total };
   }
 
-  async showPreview() {
+  /**
+   * Mostra a prévia nova.
+   * @param {{id: string, pagina: number}|null} [place] o lugar mostrado na outra vista
+   */
+  async showPreview(place) {
+    const lesson = place && this.preview.pages.find((entry) => entry.id === place.id);
+    if (lesson) this.page = Math.min(lesson.inicio + place.pagina - 1, lesson.fim);
     this.page = Math.min(this.page, this.preview.total);
     await this.showPage(this.page);
   }
@@ -132,15 +105,15 @@ export class ManagePdfScreen extends ManageNotebookScreen {
   async showPage(number) {
     if (!this.preview) return;
     const page = Math.min(Math.max(1, Math.trunc(Number(number)) || 1), this.preview.total);
-    if (page !== this.page) this.selected.clear();
+    if (page !== this.page) this.screen.selected.clear();
     this.page = page;
-    this.renderLocation();
-    const turn = this.previewTurn;
+    this.screen.renderLocation();
+    const turn = this.screen.previewTurn;
     try {
       await this.viewer.show(page);
     } catch (error) {
       // Desmontar a tela encerra o transporte do PDF mesmo com a página em desenho.
-      if (turn !== this.previewTurn) return;
+      if (turn !== this.screen.previewTurn) return;
       console.error(error);
       toast.erro(this.T.falhou);
     }
@@ -150,23 +123,19 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     return locatePage(this.preview.pages, this.page);
   }
 
-  renderLocation() {
-    super.renderLocation();
-    // "Página 3 de 10", traduzido pelo modelo do catálogo.
-    if (this.preview) {
-      $('#manageCanvas', this.root).setAttribute(
-        'aria-label',
-        `Página ${this.page} de ${this.preview.total}`
-      );
-    }
+  /** "Página 3 de 10", traduzido pelo modelo do catálogo. */
+  describeLocation() {
+    if (!this.preview) return;
+    $('#manageCanvas', this.root).setAttribute(
+      'aria-label',
+      `Página ${this.page} de ${this.preview.total}`
+    );
   }
 
-  // A primeira página é a capa. Reservar também a altura da legenda e da navegação
-  // evita deslocar os controles enquanto a pessoa pressiona Salvar.
-  pagePanelHtml() {
-    return this.preview
-      ? super.pagePanelHtml()
-      : html`<p class="field__help manage__caption" inert>${this.T.semLicao}</p>`;
+  // A primeira página é a capa. Reservar também a altura da legenda e da navegação evita que o
+  // resto da tela desça quando a prévia fica pronta.
+  emptyPanelHtml() {
+    return html`<p class="field__help manage__caption" inert>${this.T.semLicao}</p>`;
   }
 
   navHtml() {

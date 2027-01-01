@@ -71,7 +71,7 @@ export function onClick(screen, e) {
   const id = button.dataset.lessonId;
   const actions = {
     preview: () => screen.updatePreview(),
-    goto: () => screen.gotoLesson(id),
+    goto: () => screen.view.gotoLesson(id),
     up: () => screen.move(id, -1),
     down: () => screen.move(id, 1),
     'remove-lesson': () => screen.removeLesson(id),
@@ -80,14 +80,18 @@ export function onClick(screen, e) {
     'edit-notebook': () => screen.editNotebook(),
     level: () => screen.setLevel(button.dataset.level),
     undo: () => screen.undo(),
-    ...screen.viewerActions(button),
+    ...screen.view.viewerActions(button),
   };
   actions[button.dataset.action]?.();
 }
 
 export function onChange(screen, e) {
   const field = e.target;
-  if (screen.onViewerChange(field)) return;
+  if (field.name === 'manageView') {
+    screen.setView(field.value);
+    return;
+  }
+  if (screen.view.onViewerChange(field)) return;
   if (field.dataset.item !== undefined) {
     const index = Number(field.dataset.item);
     if (field.checked) screen.selected.add(index);
@@ -130,7 +134,7 @@ export async function removePage(screen) {
   const T = screen.T;
   if (!screen.previewCurrent) return;
   const { pages } = screen.preview;
-  const located = screen.located();
+  const located = screen.view.located();
   const items = lessonItems(screen.notebook, located.id, located.itens);
   const ok = await confirmDialog({
     titulo: T.apagarPaginaTitulo,
@@ -144,7 +148,7 @@ export async function removePage(screen) {
   if (!ok) return;
   screen.apply(
     (notebook) => removeNotebookPage(notebook, pages, located.id, located.pagina),
-    describeChange(screen.pageChangeKey, { n: located.numero, total: located.pagina })
+    describeChange(screen.view.pageChangeKey, { n: located.numero, total: located.pagina })
   );
 }
 
@@ -165,7 +169,7 @@ export function setLevel(screen, level) {
     toast.aviso(screen.T.escolhaItem);
     return;
   }
-  const located = screen.located();
+  const located = screen.view.located();
   // O nível muda o desenho do item ("Revisar" ganha destaque): a prévia é gerada de novo,
   // como nas outras alterações.
   screen.apply(
@@ -206,7 +210,7 @@ export function changeMode(screen) {
   } catch (error) {
     toast.erro(notebookErrorMessage(error, uiLanguage()));
     // Os campos voltam ao modo que o Caderno tem.
-    render($('#manageInfo', screen.root), screen.infoHtml());
+    render($('#manageData', screen.root), screen.dataHtml());
     return;
   }
   // A descrição usa o texto do painel, em português (traduzido pelo modelo na tela).
@@ -317,5 +321,5 @@ export async function download(screen, panel, button) {
   }
   shared?.onSaved(saved.version);
   screen.session = saved.session;
-  render($('#manageChanges', screen.root), screen.changesHtml());
+  render($('#managePending', screen.root), screen.pendingHtml());
 }

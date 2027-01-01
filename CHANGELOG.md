@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.62.0] - 2027-01-01
+
+### Alterado
+
+- O Gerenciar Caderno é uma tela só para `.shn`, JSON, PDF e EPUB (Prompt 6, parte 2 do código, Decisão 124). "Ver como PDF ou EPUB" troca a prévia e mantém as alterações, o "Desfazer" e o conteúdo à vista. Os dois endereços continuam, cada um na vista dele.
+- "Salvar meu Caderno", "Desfazer" e a lista de alterações ficam no topo. Depois vêm os conteúdos, os dados do Caderno e a prévia. "Baixar em outros formatos" e "Abrir outro Caderno" ficam recolhidos. Nenhuma ação saiu.
+- O Gerenciar volta para a tela de onde a pessoa veio, com o foco no botão usado.
+
+### Corrigido
+
+- No tema escuro, a lista de itens da prévia do EPUB volta a ser legível. Antes, o texto escuro ficava sobre um cartão escuro do app.
+
 ## [3.61.0] - 2027-01-01
 
 ### Alterado

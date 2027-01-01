@@ -10,8 +10,7 @@ import { MenuScreen } from './screens/MenuScreen.js';
 import { StudyScreen } from './screens/StudyScreen.js';
 import { TextScreen } from './screens/TextScreen.js';
 import { ReviewScreen } from './screens/ReviewScreen.js';
-import { ManagePdfScreen } from './screens/ManagePdfScreen.js';
-import { ManageEpubScreen } from './screens/ManageEpubScreen.js';
+import { MANAGE_VIEWS, ManageNotebookScreen } from './screens/ManageNotebookScreen.js';
 import { LanguagesScreen } from './screens/LanguagesScreen.js';
 import { SupportScreen } from './screens/SupportScreen.js';
 import { CalendarScreen } from './screens/CalendarScreen.js';
@@ -55,8 +54,8 @@ function start() {
       [ROUTES.TEXT]: (p) => new TextScreen(withDraft(ROUTES.TEXT, p)),
       [ROUTES.REVISAR]: (p) => new ReviewScreen(p),
       [ROUTES.FILE]: (p) => new FileViewerScreen(p),
-      [ROUTES.MANAGE_PDF]: (p) => new ManagePdfScreen(p),
-      [ROUTES.MANAGE_EPUB]: (p) => new ManageEpubScreen(p),
+      [ROUTES.MANAGE_PDF]: (p) => new ManageNotebookScreen({ ...p, view: MANAGE_VIEWS.PDF }),
+      [ROUTES.MANAGE_EPUB]: (p) => new ManageNotebookScreen({ ...p, view: MANAGE_VIEWS.EPUB }),
       [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
       [ROUTES.SUPPORT]: () => new SupportScreen(),
       [ROUTES.CALENDAR]: (p) => new CalendarScreen(p),
@@ -107,8 +106,8 @@ function routeTitle(route, params = {}) {
     [ROUTES.TEXT]: 'Ler e ouvir',
     [ROUTES.REVISAR]: hasNotebookInUse() ? 'Cadernos abertos' : 'Abrir arquivo',
     [ROUTES.FILE]: 'Ver arquivo',
-    [ROUTES.MANAGE_PDF]: 'Gerenciar Caderno (PDF)',
-    [ROUTES.MANAGE_EPUB]: 'Gerenciar Caderno (EPUB)',
+    [ROUTES.MANAGE_PDF]: 'Gerenciar Caderno',
+    [ROUTES.MANAGE_EPUB]: 'Gerenciar Caderno',
     [ROUTES.LANGUAGES]: 'Idiomas',
     [ROUTES.SUPPORT]: 'Apoie o projeto',
     [ROUTES.CALENDAR]: 'Calendário de revisões',

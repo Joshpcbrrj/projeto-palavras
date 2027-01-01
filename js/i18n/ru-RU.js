@@ -1065,9 +1065,6 @@ export default {
   'A data já passou: o conteúdo fica com a revisão atrasada.':
     'Дата уже прошла: повторение записи будет просрочено.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
-  'Gerenciar Caderno (PDF)': 'Управление тетрадью (PDF)',
-  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Смотрите страницы тетради, удаляйте страницы и записи, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
   'Abrir outro Caderno?': 'Открыть другую тетрадь?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Изменения этой тетради ещё не скачаны и будут потеряны.',
@@ -1095,8 +1092,6 @@ export default {
   'Apagar esta página?': 'Удалить эту страницу?',
   'Estes itens saem do conteúdo:': 'Эти элементы будут удалены из записи:',
   Apagar: 'Удалить',
-  'Ver no PDF': 'Показать в PDF',
-  'Ver no PDF · Conteúdo {n}': 'Показать в PDF · Запись {n}',
   'Mover o Conteúdo {n} para cima': 'Переместить запись {n} вверх',
   'Mover o Conteúdo {n} para baixo': 'Переместить запись {n} вниз',
   'Apagar conteúdo': 'Удалить запись',
@@ -1137,9 +1132,6 @@ export default {
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Большая тетрадь: предпросмотр создаётся только по запросу, кнопкой «Обновить предпросмотр».',
   // Gerenciar Caderno (EPUB) (Prompt 26).
-  'Gerenciar Caderno (EPUB)': 'Управление тетрадью (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Смотрите главы тетради, удаляйте разделы и записи, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
   'Capítulos do Caderno': 'Главы тетради',
   Capítulo: 'Глава',
   'Capítulo {n} de {total}': 'Глава {n} из {total}',
@@ -1157,8 +1149,6 @@ export default {
   'Itens desta seção': 'Элементы этого раздела',
   'Apagar seção': 'Удалить раздел',
   'Apagar esta seção?': 'Удалить этот раздел?',
-  'Ver no EPUB': 'Посмотреть в EPUB',
-  'Ver no EPUB · Conteúdo {n}': 'Посмотреть в EPUB · Запись {n}',
   'Conteúdo {n}: seção {total} apagada': 'Запись {n}: раздел {total} удалён',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Заметка {n}',
@@ -1343,7 +1333,6 @@ export default {
   'Novo, ainda não baixado': 'Новая, ещё не скачана',
   'Escolha o conteúdo': 'Выберите запись',
   'Qual conteúdo você quer editar?': 'Какую запись вы хотите изменить?',
-  'Caderno já aberto': 'Тетрадь уже открыта',
   'Gerenciar páginas e conteúdos': 'Управлять страницами и записями',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Документация',
@@ -1653,18 +1642,6 @@ export default {
   'Só refazendo, com perdas': 'Только через восстановление, с потерями',
   'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
     'Место, на котором вы остановились в учёбе, не входит ни в один из них: используйте закладку.',
-  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Перетащите сюда EPUB, .shn или JSON тетради или нажмите, чтобы выбрать',
-  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn или JSON тетради',
-  'Envie o EPUB, o .shn ou o JSON do Caderno.': 'Загрузите EPUB, .shn или JSON тетради.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
-    '«{arquivo}» — это PDF. Для него используйте «Управление тетрадью (PDF)». Здесь загрузите EPUB, .shn или JSON тетради.',
-  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Перетащите сюда PDF, .shn или JSON тетради или нажмите, чтобы выбрать',
-  'PDF, .shn ou JSON do Caderno': 'PDF, .shn или JSON тетради',
-  'Envie o PDF, o .shn ou o JSON do Caderno.': 'Загрузите PDF, .shn или JSON тетради.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
-    '«{arquivo}» — это EPUB. Для него используйте «Управление тетрадью (EPUB)». Здесь загрузите PDF, .shn или JSON тетради.',
   'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Напоминание: .shn — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
@@ -1930,4 +1907,21 @@ export default {
   '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
     'Пропущено аудиофайлов: {n}. Содержимое и повторение уже есть в файлах комплектов.',
   Baixar: 'Скачать',
+
+  // Gerenciar Caderno numa tela só (Prompt 6, parte 2).
+  'Voltar aos Cadernos abertos': 'К открытым тетрадям',
+  'Gerenciar Caderno': 'Управление тетрадью',
+  'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Меняйте порядок и даты повторения, отмечайте элементы и удаляйте лишнее. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
+  'Arraste o Caderno aqui ou clique para escolher':
+    'Перетащите тетрадь сюда или нажмите, чтобы выбрать',
+  '.shn, JSON, PDF ou EPUB do Caderno': '.shn, JSON, PDF или EPUB тетради',
+  'O arquivo que você abriu não muda. Salve para baixar a versão nova.':
+    'Открытый вами файл не меняется. Сохраните, чтобы скачать новую версию.',
+  'Baixar em outros formatos': 'Скачать в других форматах',
+  'Dados do Caderno': 'Данные тетради',
+  'Prévia do Caderno': 'Предпросмотр тетради',
+  'Ver como': 'Показать как',
+  'Ver na prévia': 'Показать в предпросмотре',
+  'Ver na prévia · Conteúdo {n}': 'Показать в предпросмотре · Запись {n}',
 };

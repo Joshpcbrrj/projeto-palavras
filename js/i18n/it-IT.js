@@ -1073,9 +1073,6 @@ export default {
   'A data já passou: o conteúdo fica com a revisão atrasada.':
     'La data è già passata: il ripasso del contenuto sarà in ritardo.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
-  'Gerenciar Caderno (PDF)': 'Gestisci quaderno (PDF)',
-  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Guarda le pagine del quaderno, elimina pagine e contenuti, cambia l’ordine e le date di ripasso e segna gli elementi. Il file inviato non cambia: l’app crea una nuova versione da scaricare.',
   'Abrir outro Caderno?': 'Aprire un altro quaderno?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Le modifiche a questo quaderno non sono ancora state scaricate e andranno perse.',
@@ -1103,8 +1100,6 @@ export default {
   'Apagar esta página?': 'Eliminare questa pagina?',
   'Estes itens saem do conteúdo:': 'Questi elementi escono dal contenuto:',
   Apagar: 'Elimina',
-  'Ver no PDF': 'Vedi nel PDF',
-  'Ver no PDF · Conteúdo {n}': 'Vedi nel PDF · Contenuto {n}',
   'Mover o Conteúdo {n} para cima': 'Sposta su il Contenuto {n}',
   'Mover o Conteúdo {n} para baixo': 'Sposta giù il Contenuto {n}',
   'Apagar conteúdo': 'Elimina contenuto',
@@ -1146,9 +1141,6 @@ export default {
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Quaderno grande: l’anteprima viene creata solo quando la chiedi, con "Aggiorna anteprima".',
   // Gerenciar Caderno (EPUB) (Prompt 26).
-  'Gerenciar Caderno (EPUB)': 'Gestisci quaderno (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Guarda i capitoli del quaderno, elimina sezioni e contenuti, cambia l’ordine e le date di ripasso e segna gli elementi. Il file caricato non cambia: l’app crea una nuova versione da scaricare.',
   'Capítulos do Caderno': 'Capitoli del quaderno',
   Capítulo: 'Capitolo',
   'Capítulo {n} de {total}': 'Capitolo {n} di {total}',
@@ -1166,8 +1158,6 @@ export default {
   'Itens desta seção': 'Elementi di questa sezione',
   'Apagar seção': 'Elimina sezione',
   'Apagar esta seção?': 'Eliminare questa sezione?',
-  'Ver no EPUB': 'Vedi nell’EPUB',
-  'Ver no EPUB · Conteúdo {n}': 'Vedi nell’EPUB · Contenuto {n}',
   'Conteúdo {n}: seção {total} apagada': 'Contenuto {n}: sezione {total} eliminata',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Nota {n}',
@@ -1353,7 +1343,6 @@ export default {
   'Novo, ainda não baixado': 'Nuovo, non ancora scaricato',
   'Escolha o conteúdo': 'Scegli il contenuto',
   'Qual conteúdo você quer editar?': 'Quale contenuto vuoi modificare?',
-  'Caderno já aberto': 'Quaderno già aperto',
   'Gerenciar páginas e conteúdos': 'Gestisci pagine e contenuti',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Documentazione',
@@ -1664,18 +1653,6 @@ export default {
   'Só refazendo, com perdas': 'Solo rifacendolo, con perdite',
   'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
     'Il punto in cui hai interrotto lo studio non è in nessuno di essi: usa il segnalibro.',
-  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Trascina qui l’EPUB, il .shn o il JSON del quaderno o fai clic per scegliere',
-  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn o JSON del quaderno',
-  'Envie o EPUB, o .shn ou o JSON do Caderno.': 'Carica l’EPUB, il .shn o il JSON del quaderno.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
-    '"{arquivo}" è un PDF. Per questo, usa Gestisci quaderno (PDF). Qui, carica l’EPUB, il .shn o il JSON del quaderno.',
-  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'Trascina qui il PDF, il .shn o il JSON del quaderno o fai clic per scegliere',
-  'PDF, .shn ou JSON do Caderno': 'PDF, .shn o JSON del quaderno',
-  'Envie o PDF, o .shn ou o JSON do Caderno.': 'Carica il PDF, il .shn o il JSON del quaderno.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
-    '"{arquivo}" è un EPUB. Per questo, usa Gestisci quaderno (EPUB). Qui, carica il PDF, il .shn o il JSON del quaderno.',
   'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Promemoria: il .shn è il file principale del quaderno, e il sito non salva nulla. Il PDF e l’EPUB servono per leggere e studiare.',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
@@ -1946,4 +1923,21 @@ export default {
   '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
     'File audio ignorati: {n}. I file dei kit contengono già contenuto e ripasso.',
   Baixar: 'Scarica',
+
+  // Gerenciar Caderno numa tela só (Prompt 6, parte 2).
+  'Voltar aos Cadernos abertos': 'Torna ai quaderni aperti',
+  'Gerenciar Caderno': 'Gestisci quaderno',
+  'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Cambia l’ordine e le date di ripasso, segna gli elementi ed elimina ciò che non vuoi più. Il file inviato non cambia: l’app crea una nuova versione da scaricare.',
+  'Arraste o Caderno aqui ou clique para escolher':
+    'Trascina qui il quaderno o fai clic per scegliere',
+  '.shn, JSON, PDF ou EPUB do Caderno': '.shn, JSON, PDF o EPUB del quaderno',
+  'O arquivo que você abriu não muda. Salve para baixar a versão nova.':
+    'Il file che hai aperto non cambia. Salva per scaricare la nuova versione.',
+  'Baixar em outros formatos': 'Scarica in altri formati',
+  'Dados do Caderno': 'Dati del quaderno',
+  'Prévia do Caderno': 'Anteprima del quaderno',
+  'Ver como': 'Vedi come',
+  'Ver na prévia': 'Vedi nell’anteprima',
+  'Ver na prévia · Conteúdo {n}': 'Vedi nell’anteprima · Contenuto {n}',
 };

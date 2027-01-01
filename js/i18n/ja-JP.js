@@ -1066,9 +1066,6 @@ export default {
   'A data já passou: o conteúdo fica com a revisão atrasada.':
     'この日付は過ぎています。コンテンツの復習は遅れになります。',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
-  'Gerenciar Caderno (PDF)': 'ノートを管理（PDF）',
-  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'ノートのページを見ながら、ページやコンテンツの削除、順番と復習日の変更、項目の印付けができます。送ったファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
   'Abrir outro Caderno?': '別のノートを開きますか？',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'このノートの変更はまだダウンロードされておらず、失われます。',
@@ -1096,8 +1093,6 @@ export default {
   'Apagar esta página?': 'このページを削除しますか？',
   'Estes itens saem do conteúdo:': '次の項目がコンテンツから削除されます：',
   Apagar: '削除',
-  'Ver no PDF': 'PDF で見る',
-  'Ver no PDF · Conteúdo {n}': 'PDF で見る · コンテンツ {n}',
   'Mover o Conteúdo {n} para cima': 'コンテンツ {n} を上へ移動',
   'Mover o Conteúdo {n} para baixo': 'コンテンツ {n} を下へ移動',
   'Apagar conteúdo': 'コンテンツを削除',
@@ -1137,9 +1132,6 @@ export default {
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '大きなノートです。プレビューは「プレビューを更新」を押したときだけ作成します。',
   // Gerenciar Caderno (EPUB) (Prompt 26).
-  'Gerenciar Caderno (EPUB)': 'ノートを管理 (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'ノートの章を見て、セクションやコンテンツを削除し、順番と復習日を変え、項目に印を付けます。アップロードしたファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
   'Capítulos do Caderno': 'ノートの章',
   Capítulo: '章',
   'Capítulo {n} de {total}': '{total} 章中 {n} 章目',
@@ -1157,8 +1149,6 @@ export default {
   'Itens desta seção': 'このセクションの項目',
   'Apagar seção': 'セクションを削除',
   'Apagar esta seção?': 'このセクションを削除しますか?',
-  'Ver no EPUB': 'EPUB で見る',
-  'Ver no EPUB · Conteúdo {n}': 'EPUB で見る · コンテンツ {n}',
   'Conteúdo {n}: seção {total} apagada': 'コンテンツ {n}: セクション {total} を削除しました',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'ノート {n}',
@@ -1343,7 +1333,6 @@ export default {
   'Novo, ainda não baixado': '新規、未ダウンロード',
   'Escolha o conteúdo': 'コンテンツを選ぶ',
   'Qual conteúdo você quer editar?': 'どのコンテンツを編集しますか？',
-  'Caderno já aberto': 'ノートはすでに開いています',
   'Gerenciar páginas e conteúdos': 'ページとコンテンツを管理',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'ドキュメント',
@@ -1653,20 +1642,6 @@ export default {
   'Só refazendo, com perdas': '作り直しでのみ可能（一部は失われます）',
   'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
     '学習を中断した位置はどのファイルにも含まれません。しおりを使ってください。',
-  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'ノートの EPUB、.shn、JSON のいずれかをここにドラッグするか、クリックして選びます',
-  'EPUB, .shn ou JSON do Caderno': 'ノートの EPUB、.shn、JSON',
-  'Envie o EPUB, o .shn ou o JSON do Caderno.':
-    'ノートの EPUB、.shn、JSON のいずれかをアップロードしてください。',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
-    '「{arquivo}」は PDF です。PDF には「ノートを管理 (PDF)」を使ってください。ここではノートの EPUB、.shn、JSON のいずれかをアップロードしてください。',
-  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
-    'ノートの PDF、.shn、JSON のいずれかをここにドラッグするか、クリックして選びます',
-  'PDF, .shn ou JSON do Caderno': 'ノートの PDF、.shn、JSON',
-  'Envie o PDF, o .shn ou o JSON do Caderno.':
-    'ノートの PDF、.shn、JSON のいずれかをアップロードしてください。',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
-    '「{arquivo}」は EPUB です。EPUB には「ノートを管理 (EPUB)」を使ってください。ここではノートの PDF、.shn、JSON のいずれかをアップロードしてください。',
   'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'ご注意：.shn がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
@@ -1933,4 +1908,21 @@ export default {
   '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
     '音声ファイル{n}件を無視しました。内容と復習情報はセットのファイルに入っています。',
   Baixar: 'ダウンロード',
+
+  // Gerenciar Caderno numa tela só (Prompt 6, parte 2).
+  'Voltar aos Cadernos abertos': '開いているノートに戻る',
+  'Gerenciar Caderno': 'ノートを管理',
+  'Mude a ordem e as datas de revisão, marque itens e apague o que não quer mais. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    '順番や復習日の変更、項目の印付け、不要なものの削除ができます。送ったファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
+  'Arraste o Caderno aqui ou clique para escolher':
+    'ノートをここにドラッグするか、クリックして選びます',
+  '.shn, JSON, PDF ou EPUB do Caderno': 'ノートの .shn、JSON、PDF、EPUB',
+  'O arquivo que você abriu não muda. Salve para baixar a versão nova.':
+    '開いたファイルは変わりません。保存すると新しいバージョンをダウンロードできます。',
+  'Baixar em outros formatos': 'ほかの形式でダウンロード',
+  'Dados do Caderno': 'ノートの情報',
+  'Prévia do Caderno': 'ノートのプレビュー',
+  'Ver como': '表示形式',
+  'Ver na prévia': 'プレビューで見る',
+  'Ver na prévia · Conteúdo {n}': 'プレビューで見る · コンテンツ {n}',
 };

@@ -30,7 +30,7 @@ A E13 organizou a tela inicial pelo Caderno, e o Prompt 3 (feito) trocou a parte
 ## Leitura específica
 
 - PRs da E13 (#97 e #99), com a tabela "Sem perder caminhos" e a lista das subtelas deixadas para este prompt, do Prompt 3, do 4 e do 5 (#206, #208 e #210).
-- Telas em `js/screens/`: `ReviewScreen.js`, `ManageNotebookScreen.js`, `ManagePdfScreen.js`, `ManageEpubScreen.js`, `TextScreen.js`, `StudyScreen.js`, `LanguagesScreen.js`, `SupportScreen.js`, `CalendarScreen.js`, `DailyQueueScreen.js`, `ErrorSessionScreen.js`, `FileViewerScreen.js` e `ContentEditorScreen.js`.
+- Telas em `js/screens/`: `ReviewScreen.js`, `ManageNotebookScreen.js` (com as vistas em `manage/pdf-view.js` e `manage/epub-view.js`), `TextScreen.js`, `StudyScreen.js`, `LanguagesScreen.js`, `SupportScreen.js`, `CalendarScreen.js`, `DailyQueueScreen.js`, `ErrorSessionScreen.js`, `FileViewerScreen.js` e `ContentEditorScreen.js`.
 - Diálogos e partes em `js/ui/`: `writtenLesson.js`, `editNotebook.js`, `restrictedType.js`, `notebookEdit.js`, `lessonDetailsForm.js`, `notebookActions.js`, `notebookDownload.js`, `notebookNotes.js`, `chooseNotebook.js`, `fileCheck.js`, `rebuildNotebook.js`, `exportActions.js`, `homeActions.js` e `openNotebooks.js` (as ações do card "Cadernos abertos" e a ordem delas).
 - `css/screens/`, `e2e/` e a página de cada tela em [docs/funcionalidades/](../../docs/FUNCIONALIDADES.md).
 
@@ -103,7 +103,7 @@ ID 6 da matriz. Critério da revisão de qualidade (Decisão 94): cobrir links a
 
 ## Pendências e retomada
 
-A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. A parte 1/3 do código (Revisar, Cadernos abertos e a volta do Calendário e da Fila do dia) saiu na 3.61.0. Próximo passo: o plano da parte 2/3 (Gerenciar e os diálogos do Caderno e do conteúdo). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
+A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. A parte 1/3 do código (Revisar, Cadernos abertos e a volta do Calendário e da Fila do dia) saiu na 3.61.0. A parte 2/3 sai em dois PRs: o Gerenciar Caderno numa tela só saiu na 3.62.0. Próximo passo: os diálogos do Caderno e do conteúdo, com o plano já aprovado (essencial primeiro, "Mais opções" com os valores atuais e aberta quando há erro nela). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
 
 ## Encerramento
 
