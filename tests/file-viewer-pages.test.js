@@ -208,7 +208,7 @@ describe('EPUB no visualizador', () => {
     await screen.openOwnFile(own);
     expect(navigations.at(-1)).toEqual({
       route: 'revisar?area=epub',
-      params: { groups: [{ format: 'EPUB', files: [own] }], ownFile: true },
+      params: { files: [own] },
     });
   });
 });

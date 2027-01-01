@@ -44,9 +44,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // A parte 2 (3.60.0) troca o subtítulo pelos destinos do trecho e pela seleção livre: 3 regras a mais.
 // A 3.60.2 põe os botões do arquivo avulso embaixo do nome em qualquer largura e tira a regra que só
 // valia até 760 px (screens/review.css): 3 regras a menos.
+// A parte 1 do Prompt 6 (3.61.0) organiza os Cadernos abertos em grupos, deixa uma área de arquivos só
+// (screens/review.css) e tira o estado vazio (components/empty-state.css): de 839 para 845 regras.
 const REFERENCE = Object.freeze({
-  sha256: '6aaec1a062bef72103163bdaf2857d9e5cfaafdeb1d76d05a5767aaa1e9a4f60',
-  rules: 839,
+  sha256: '578cfacab3088a6031b667d88549eea0023a0197341f8638b0660f575ab83cb0',
+  rules: 845,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

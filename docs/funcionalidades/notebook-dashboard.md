@@ -19,6 +19,7 @@ Mostrar a constância do estudo e o que há para revisar.
 ## Comportamento
 
 - Sequência atual, maior sequência, total de dias de estudo, quando a sequência quebrou, revisões atrasadas, de hoje e a próxima revisão, e o status do Caderno.
+- No card "Cadernos abertos", a situação da revisão fica à vista. O calendário começa recolhido, e a linha dele já mostra a sequência atual e o recorde.
 - Calendário das últimas 12 semanas (`CALENDAR_WEEKS`), com a semana começando pelo dia do idioma da interface.
 - No PDF e no EPUB, `hoje` é a data da geração.
 - Caderno de recordação: sem fila nem "Próxima revisão". O status é "Caderno de recordação: sem revisões programadas", e o calendário continua.

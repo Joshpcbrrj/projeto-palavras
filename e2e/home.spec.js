@@ -190,9 +190,9 @@ test('os endereços antigos continuam abrindo as mesmas telas', async ({ page })
   }
   for (const [area, focused] of [
     ['pdf', '#fileArea'],
-    ['epub', '#epubArea'],
+    ['epub', '#fileArea'],
     ['cadernos-pdf', '#fileArea'],
-    ['cadernos-epub', '#epubArea'],
+    ['cadernos-epub', '#fileArea'],
   ]) {
     await open(page, `revisar?area=${area}`);
     await expect(page.locator(focused)).toBeFocused();

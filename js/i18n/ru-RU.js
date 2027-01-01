@@ -36,7 +36,6 @@ export default {
   'Estudar palavras': 'Изучать слова',
   'Estudar frases': 'Изучать фразы',
   'Ler e ouvir': 'Читать и слушать',
-  'Abrir arquivos': 'Открыть файлы',
   Original: 'Оригинал',
   Tradução: 'Перевод',
   'Marcar início A': 'Отметить начало A',
@@ -83,10 +82,8 @@ export default {
   '📦 Exportar kit (PDF + MP3)': '📦 Экспортировать комплект (PDF + MP3)',
   '📄 Exportar apenas PDF': '📄 Экспортировать только PDF',
   '🎵 Exportar apenas áudio MP3': '🎵 Экспортировать только MP3',
-  'Abrir arquivo para estudar ou revisar': 'Открыть файл для занятий или повторения',
   'Arraste os arquivos aqui ou clique para escolher':
     'Перетащите файлы сюда или нажмите, чтобы выбрать',
-  'Nenhum arquivo aberto': 'Нет открытых файлов',
   'Cole suas palavras soltas': 'Вставьте отдельные слова',
   'Cole um texto com frases': 'Вставьте текст с фразами',
   '✨ Usar exemplo': '✨ Использовать пример',
@@ -302,16 +299,6 @@ export default {
   'Gerando o EPUB e preparando a voz…': 'Создание EPUB и подготовка голоса…',
   'Traduzindo para o EPUB e preparando a voz…': 'Перевод для EPUB и подготовка голоса…',
   'Kit de estudo pronto: EPUB e MP3 baixados.': 'Учебный набор готов: EPUB и MP3 скачаны.',
-  'Arraste arquivos EPUB aqui ou clique para escolher':
-    'Перетащите сюда файлы EPUB или нажмите, чтобы выбрать',
-  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
-    'EPUB из приложения или других источников · несколько файлов сразу',
-  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
-    'MP3 пропущен: EPUB из набора уже содержит материал и данные повторения.',
-  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
-    'Пропущено аудиофайлов: {n}. EPUB из наборов уже содержат материал и данные повторения.',
-  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
-    '«{x}» — это EPUB. Откройте его в области EPUB ниже.',
   'Exportar EPUB combinado': 'Экспортировать объединённый EPUB',
   'Gerar um único EPUB com {n} palavras de {m} arquivos?':
     'Создать один EPUB из {n} слов из {m} файлов?',
@@ -537,10 +524,6 @@ export default {
     'Чтение завершено. В новом PDF следующее повторение будет {d}.',
   'Nenhuma palavra encontrada no texto.': 'В тексте не найдено слов.',
   'Nenhuma frase encontrada no texto.': 'В тексте не найдено предложений.',
-  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
-    'Открывайте PDF приложения или другие PDF с выделяемым текстом, файлы TXT/MD и копии JSON. Сканы без выделяемого текста не поддерживаются.',
-  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
-    'Откройте экспортированный PDF, чтобы продолжить повторение, или PDF с выделяемым текстом для изучения.',
   'Arquivos abertos ({n})': 'Открытые файлы ({n})',
   'Limpar lista': 'Очистить список',
   'Combinar palavras · {t}': 'Объединить слова · {t}',
@@ -575,10 +558,6 @@ export default {
   fraca: 'слабый',
   forte: 'сильный',
   'Nada encontrado neste texto.': 'В этом тексте ничего не найдено.',
-  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
-    'MP3 пропущен: содержимое и повторение уже есть в PDF комплекта.',
-  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
-    'Пропущено аудиофайлов: {n}. Содержимое и повторение уже есть в PDF комплектов.',
   'Lendo {x} ({a} de {b})…': 'Чтение {x} ({a} из {b})…',
   'Falha ao ler {x}.': 'Не удалось прочитать {x}.',
   'Arquivo aberto.': 'Файл открыт.',
@@ -1155,8 +1134,6 @@ export default {
     'После переименования скачанные файлы будут называться caderno_<название>.',
   'Caderno renomeado.': 'Тетрадь переименована.',
   'Caderno renomeado: {titulo}': 'Тетрадь переименована: {titulo}',
-  'Abra o EPUB do Caderno para revisar os conteúdos.':
-    'Откройте EPUB тетради, чтобы повторить записи.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Большая тетрадь: предпросмотр создаётся только по запросу, кнопкой «Обновить предпросмотр».',
   // Gerenciar Caderno (EPUB) (Prompt 26).
@@ -1692,8 +1669,6 @@ export default {
     'Напоминание: .shn — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
     'Внимание: начиная с версии 4.0.0 тетради (.shn и JSON), PDF, EPUB и закладки из этой версии перестанут открываться в приложении и не будут преобразованы. PDF и EPUB по-прежнему можно читать в любой программе.',
-  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'Откройте .shn, JSON или PDF тетради, чтобы повторить записи.',
   'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
     'Откройте тетрадь (.shn, JSON, PDF или EPUB), чтобы заниматься или повторять.',
   'Caderno atualizado para o download': 'Тетрадь обновлена для скачивания',
@@ -1738,8 +1713,6 @@ export default {
   'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
     'Тетрадь версии {n} не открыта: откройте её .shn или JSON, чтобы повторять самую новую версию.',
   'Baixar agora o .shn e o Caderno leve (ZIP)': 'Скачать сейчас .shn и облегчённую тетрадь (ZIP)',
-  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
-    'PDF, TXT, MD, .shn или JSON · можно несколько файлов',
   'Aguardando o Caderno': 'Ожидается тетрадь',
   'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
     'Формат не поддерживается: «{x}». Используйте PDF, TXT, MD, SRT, VTT, SHN или JSON.',
@@ -1942,4 +1915,19 @@ export default {
   'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
     'Просмотрите PDF, EPUB, субтитры или текст и выберите, что изучать',
   '📎 Abrir arquivo': '📎 Открыть файл',
+
+  // Cadernos abertos e Abrir arquivo (Prompt 6, parte 1).
+  'Abra um Caderno, um arquivo do app ou um texto seu. O app reconhece o formato e mostra o que dá para fazer com ele.':
+    'Откройте тетрадь, файл приложения или свой текст. Приложение распознает формат и покажет, что с ним можно сделать.',
+  '.shn, JSON, PDF, EPUB, TXT, MD, SRT ou VTT · vários arquivos de uma vez':
+    '.shn, JSON, PDF, EPUB, TXT, MD, SRT или VTT · можно несколько файлов',
+  'PDFs digitalizados sem texto selecionável não são suportados.':
+    'Сканы PDF без выделяемого текста не поддерживаются.',
+  'Abra o .shn, o JSON, o PDF ou o EPUB do Caderno para revisar os conteúdos.':
+    'Откройте .shn, JSON, PDF или EPUB тетради, чтобы повторить записи.',
+  'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.':
+    'MP3 пропущен: содержимое и повторение уже есть в файле комплекта.',
+  '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
+    'Пропущено аудиофайлов: {n}. Содержимое и повторение уже есть в файлах комплектов.',
+  Baixar: 'Скачать',
 };

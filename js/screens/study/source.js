@@ -54,7 +54,7 @@ ${screen.texto}</textarea
         </button>
       </div>
       <p class="text-soft text-small">
-        Tem um PDF exportado pelo app? Use <a href="#/${ROUTES.REVISAR}">Abrir arquivos</a> para
+        Tem um PDF exportado pelo app? Use <a href="#/${ROUTES.REVISAR}">Abrir arquivo</a> para
         retomar o estudo.
       </p>
     </div>

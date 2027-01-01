@@ -1,6 +1,6 @@
 /**
- * Áreas de arquivos da tela Revisar: a escolha por clique, teclado ou arrastar e soltar, e a
- * leitura dos arquivos no leitor de cada área (PDF e outros formatos, e EPUB).
+ * Área de arquivos da tela Revisar: a escolha por clique, teclado ou arrastar e soltar, e a
+ * leitura de cada arquivo no leitor do formato dele (EPUB, ou PDF e os outros).
  */
 
 import { ShnError } from '../../contracts/shn.js';
@@ -17,39 +17,31 @@ import { notifyOpenNotebooks, registerNotebookFile } from '../../ui/openNotebook
 import { toast } from '../../ui/toast.js';
 import { addMaterial } from './state.js';
 
-/** Textos e leitores de cada área de arquivos: PDF e outros formatos, e EPUB. */
-const FORMATS = {
-  PDF: {
-    read: readFile,
-    audio: 'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.',
-    audios: (n) =>
-      `${n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.`,
-  },
-  EPUB: {
-    read: readEpubFile,
-    audio: 'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.',
-    audios: (n) =>
-      `${n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.`,
-  },
-};
+/** O MP3 do kit fica de fora: o PDF e o EPUB já guardam o conteúdo e a revisão. */
+const ignoredAudioText = (n) =>
+  n === 1
+    ? 'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.'
+    : `${n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.`;
 
 export function bind(screen) {
-  const r = screen.root;
-  screen.bindArea($('#fileArea', r), $('#filesInput', r), 'PDF');
-  screen.bindArea($('#epubArea', r), $('#epubInput', r), 'EPUB');
+  bindArea(screen, $('#fileArea', screen.root), $('#filesInput', screen.root));
   screen.bindMaterials();
 }
 
-/** Seleção por clique, teclado ou arrastar e soltar numa área de arquivos. */
-export function bindArea(screen, area, input, format) {
+/** Seleção por clique, teclado ou arrastar e soltar. */
+function bindArea(screen, area, input) {
   // Um arquivo de fora, escolhido sozinho, abre no visualizador; vários seguem para a lista, onde
   // se combinam (D4 do Prompt 5). O PDF e o EPUB do app abrem aqui mesmo, sem passar por ele.
+  const openHere = async (files) => {
+    // O Caderno aberto fica no topo, longe da área: a pessoa vai até ele.
+    if ((await screen.open(files)) && area.isConnected) screen.showNotebooks();
+  };
   const choose = async (files) => {
     const [file] = files;
     const turn = (screen.choosing = {});
     const kind = files.length === 1 && viewerFormat(file);
     if (!kind) {
-      screen.open(files, format);
+      openHere(files);
       return;
     }
     if (kind === 'pdf' || kind === 'epub') {
@@ -60,7 +52,7 @@ export function bindArea(screen, area, input, format) {
       if (screen.choosing !== turn || !area.isConnected) return;
       status.textContent = '';
       if (own) {
-        screen.open(files, format);
+        openHere(files);
         return;
       }
     }
@@ -92,37 +84,35 @@ export function bindArea(screen, area, input, format) {
 }
 
 /**
- * Abre os arquivos escolhidos numa das áreas.
+ * Abre os arquivos escolhidos, de qualquer formato.
  * @param {File[]} selected
- * @param {'PDF'|'EPUB'} [format] área de origem: define o leitor usado
+ * @returns {Promise<boolean>} algum deles é um Caderno
  */
-export async function open(screen, selected, format = 'PDF') {
-  const { read, audio, audios: audiosText } = FORMATS[format];
+export async function open(screen, selected) {
   // O MP3 do kit costuma estar na mesma pasta do PDF/EPUB: é ignorado, pois o arquivo
   // já guarda todo o conteúdo e a data de revisão.
   const files = selected.filter((a) => !isAudioFile(a));
   const audios = selected.length - files.length;
-  if (audios) toast.info(audios === 1 ? audio : audiosText(audios));
-  if (!files.length) return;
+  if (audios) toast.info(ignoredAudioText(audios));
+  if (!files.length) return false;
   const status = $('#filesStatus', screen.root);
   const errors = [];
   let openedCount = 0;
   let openedFull = false;
   let openedBroken = false;
+  let openedNotebook = false;
 
   for (const [n, file] of files.entries()) {
     status.textContent = `Lendo ${file.name} (${n + 1} de ${files.length})…`;
     try {
-      if (format === 'PDF' && isEpubFile(file)) {
-        throw new Error(`"${file.name}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.`);
-      }
-      const materials = await read(file);
+      const materials = await (isEpubFile(file) ? readEpubFile(file) : readFile(file));
       for (const material of materials) {
         openedCount++;
         if (material.formato === NOTEBOOK_FORMAT) {
           if (material.arquivo === NOTEBOOK_FILES.FULL) openedFull = true;
           if (material.arquivo === NOTEBOOK_FILES.BROKEN) openedBroken = true;
           registerNotebookFile(material, file);
+          openedNotebook = true;
           if (material.caderno) screen.openedIds.push(material.caderno.id);
           continue;
         }
@@ -141,4 +131,5 @@ export async function open(screen, selected, format = 'PDF') {
     toast.sucesso(openedCount === 1 ? 'Arquivo aberto.' : `${openedCount} arquivos abertos.`);
   notifyOpenNotebooks({ openedFull, openedBroken });
   errors.forEach((message) => toast.erro(message));
+  return openedNotebook;
 }

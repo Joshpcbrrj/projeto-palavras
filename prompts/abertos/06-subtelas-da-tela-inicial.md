@@ -47,7 +47,7 @@ Entra a organização: título, volta, ação principal, agrupamento das secund�
 
 1. **Inventário e demos (feito em 31/12/2026)**, só documentação, com parada para a aprovação. Na mesma sessão saem as demos do [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md), cada uma aprovada antes do código do seu prompt (102n).
 2. **Código**, com o plano feito a partir das demos aprovadas, cada parte num PR com a própria versão. Sugestão:
-   - 1/3: Revisar e Cadernos abertos.
+   - 1/3: Revisar e Cadernos abertos (feito na 3.61.0).
    - 2/3: Gerenciar e os diálogos do Caderno e do conteúdo.
    - 3/3: Idiomas e as telas de estudo.
 
@@ -103,7 +103,7 @@ ID 6 da matriz. Critério da revisão de qualidade (Decisão 94): cobrir links a
 
 ## Pendências e retomada
 
-A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. Próximo passo: o plano da parte 1/3 do código (Revisar e Cadernos abertos). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
+A parte 1 está no [inventário](../planejamento/saidas/06-subtelas-inventario.md), com as demos aprovadas, a tabela de cada ação e onde o 7 e o 27c entram. A parte 1/3 do código (Revisar, Cadernos abertos e a volta do Calendário e da Fila do dia) saiu na 3.61.0. Próximo passo: o plano da parte 2/3 (Gerenciar e os diálogos do Caderno e do conteúdo). Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
 
 ## Encerramento
 

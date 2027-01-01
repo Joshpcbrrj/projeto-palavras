@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { SCREEN_TITLE_EVENT } from '../js/core/nav.js';
 
 const mocks = vi.hoisted(() => {
   const state = {
     routerOptions: null,
+    hasNotebookInUse: vi.fn(() => false),
     router: { navigate: vi.fn(), iniciar: vi.fn() },
     speaker: { unlock: vi.fn() },
     voices: { carregar: vi.fn() },
@@ -38,25 +40,11 @@ vi.mock('../js/config.js', () => ({
   APP: { nome: 'Aprendendo Palavras', versao: 'test-version' },
   TYPES: { WORDS: 'palavras', SENTENCES: 'frases' },
 }));
-vi.mock('../js/core/nav.js', () => ({
-  ROUTES: {
-    MENU: '',
-    WORDS: 'palavras',
-    SENTENCES: 'frases',
-    TEXT: 'texto',
-    REVISAR: 'revisar',
-    MANAGE_PDF: 'gerenciar-pdf',
-    MANAGE_EPUB: 'gerenciar-epub',
-    LANGUAGES: 'idiomas',
-    SUPPORT: 'apoie',
-    CALENDAR: 'calendario',
-    FILE: 'arquivo',
-    QUEUE: 'fila',
-    ERRORS: 'erros',
-    CONTENT: 'conteudo',
-  },
+vi.mock('../js/core/nav.js', async (original) => ({
+  ...(await original()),
   setNavigator: mocks.setNavigator,
 }));
+vi.mock('../js/ui/openNotebooks.js', () => ({ hasNotebookInUse: mocks.hasNotebookInUse }));
 vi.mock('../js/core/router.js', () => ({ createRouter: mocks.createRouter }));
 vi.mock('../js/audio/index.js', () => ({
   speaker: mocks.speaker,
@@ -210,7 +198,14 @@ describe('inicialização do aplicativo', () => {
       'page'
     );
     mocks.routerOptions.onNavigate('revisar');
-    expect(document.title).toBe('Abrir arquivos · Aprendendo Palavras');
+    expect(document.title).toBe('Abrir arquivo · Aprendendo Palavras');
+    // Um Caderno aberto ou fechado na própria tela troca o título da aba.
+    mocks.hasNotebookInUse.mockReturnValue(true);
+    document.dispatchEvent(new Event(SCREEN_TITLE_EVENT));
+    expect(document.title).toBe('Cadernos abertos · Aprendendo Palavras');
+    mocks.hasNotebookInUse.mockReturnValue(false);
+    document.dispatchEvent(new Event(SCREEN_TITLE_EVENT));
+    expect(document.title).toBe('Abrir arquivo · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('gerenciar-pdf');
     expect(document.title).toBe('Gerenciar Caderno (PDF) · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('gerenciar-epub');

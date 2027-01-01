@@ -2,14 +2,14 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Estudo e revisão
 
-| Ficha    |                                                                                                                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                                                                                          |
-| Acesso   | "Revisar a fila do dia", na faixa de "Continuar" da tela inicial e em hoje no [Calendário de revisões](review-calendar.md); `#/fila`                                                                |
-| Módulos  | [`study/daily-queue.js`](../../js/study/daily-queue.js), [`study/daily-queue-texts.js`](../../js/study/daily-queue-texts.js), [`screens/DailyQueueScreen.js`](../../js/screens/DailyQueueScreen.js) |
-| Testes   | [`daily-queue.test.js`](../../tests/daily-queue.test.js), [`daily-queue-screen.test.js`](../../tests/daily-queue-screen.test.js), [`e2e/daily-queue.spec.js`](../../e2e/daily-queue.spec.js)        |
-| Decisões | 107 (ordem, limite e a divisão em duas partes), 100k e 100p (mesma regra do calendário; revisado hoje não volta hoje), 106 (Cadernos fora), 53 (recordação)                                         |
-| Origem   | [Prompt 4b, parte 1 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/1c424ee953e3e63f438e4977cab1feb4d63e2429/prompts/abertos/04b-fila-do-dia-basica.md)                                |
+| Ficha    |                                                                                                                                                                                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                                                                                                         |
+| Acesso   | "Revisar a fila do dia", na faixa de "Continuar" da tela inicial e em hoje no [Calendário de revisões](review-calendar.md); `#/fila`                                                                                                               |
+| Módulos  | [`study/daily-queue.js`](../../js/study/daily-queue.js), [`study/daily-queue-texts.js`](../../js/study/daily-queue-texts.js), [`screens/DailyQueueScreen.js`](../../js/screens/DailyQueueScreen.js), [`ui/backLink.js`](../../js/ui/backLink.js)   |
+| Testes   | [`daily-queue.test.js`](../../tests/daily-queue.test.js), [`daily-queue-screen.test.js`](../../tests/daily-queue-screen.test.js), [`back-link.test.js`](../../tests/back-link.test.js), [`e2e/daily-queue.spec.js`](../../e2e/daily-queue.spec.js) |
+| Decisões | 107 (ordem, limite e a divisão em duas partes), 100k e 100p (mesma regra do calendário; revisado hoje não volta hoje), 106 (Cadernos fora), 53 (recordação)                                                                                        |
+| Origem   | [Prompt 4b, parte 1 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/1c424ee953e3e63f438e4977cab1feb4d63e2429/prompts/abertos/04b-fila-do-dia-basica.md)                                                                               |
 
 ## Objetivo
 
@@ -29,6 +29,7 @@ Abaixo da fila, a [Sessão de erros](error-session.md) oferece uma prática curt
 
 - Durante a rodada, o resto do limite aparece em "Em seguida", e a pessoa pode escolher qualquer um da lista. O seletor do limite volta na rodada seguinte.
 - Abandonar uma revisão no meio não registra nada, e o conteúdo continua na fila.
+- O link do topo volta para a tela de onde a pessoa veio, a inicial ou o calendário, com o foco no botão usado, mesmo depois de revisar conteúdos.
 - Sair da fila sem "Parar por aqui" não encerra a rodada: ao voltar na mesma visita, ela continua de onde estava.
 
 ## Regras e limites

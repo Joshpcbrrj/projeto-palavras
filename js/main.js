@@ -3,7 +3,7 @@
  */
 
 import { APP, TYPES } from './config.js';
-import { setNavigator, ROUTES } from './core/nav.js';
+import { ROUTES, SCREEN_TITLE_EVENT, setNavigator } from './core/nav.js';
 import { createRouter } from './core/router.js';
 import { speaker, voices } from './audio/index.js';
 import { MenuScreen } from './screens/MenuScreen.js';
@@ -21,7 +21,9 @@ import { FileViewerScreen } from './screens/FileViewerScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
 import { contentRoutes } from './study/content-editor.js';
 import { finishReturn, withDraft } from './ui/fileViewerLink.js';
+import { finishBack } from './ui/backLink.js';
 import { initFocusScroll } from './ui/focusScroll.js';
+import { hasNotebookInUse } from './ui/openNotebooks.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
@@ -36,11 +38,14 @@ function start() {
   if (version) version.textContent = `v${APP.versao}`;
 
   const root = document.getElementById('app');
-  let titleKey = '';
+  let shown = { route: ROUTES.MENU };
   const updateTitle = () => {
+    const titleKey = shown.route && routeTitle(shown.route, shown.params);
     document.title = titleKey ? `${translate(titleKey)} · ${APP.nome}` : APP.nome;
   };
   document.addEventListener('idioma-interface-alterado', updateTitle);
+  // O título da tela Revisar acompanha os Cadernos abertos e fechados nela.
+  document.addEventListener(SCREEN_TITLE_EVENT, updateTitle);
   const router = createRouter({
     root,
     routes: {
@@ -67,7 +72,8 @@ function start() {
     },
     onNavigate: (route, params) => {
       finishReturn(route, root);
-      titleKey = route && routeTitle(route, params);
+      finishBack(route, root);
+      shown = { route, params };
       updateTitle();
       document.querySelectorAll('.nav-mobile [data-route]').forEach((link) => {
         const active = link.dataset.route === route;
@@ -99,7 +105,7 @@ function routeTitle(route, params = {}) {
     [ROUTES.WORDS]: 'Estudar palavras',
     [ROUTES.SENTENCES]: 'Estudar frases',
     [ROUTES.TEXT]: 'Ler e ouvir',
-    [ROUTES.REVISAR]: 'Abrir arquivos',
+    [ROUTES.REVISAR]: hasNotebookInUse() ? 'Cadernos abertos' : 'Abrir arquivo',
     [ROUTES.FILE]: 'Ver arquivo',
     [ROUTES.MANAGE_PDF]: 'Gerenciar Caderno (PDF)',
     [ROUTES.MANAGE_EPUB]: 'Gerenciar Caderno (EPUB)',

@@ -36,7 +36,6 @@ export default {
   'Estudar palavras': 'Study words',
   'Estudar frases': 'Study sentences',
   'Ler e ouvir': 'Read and listen',
-  'Abrir arquivos': 'Open files',
   Original: 'Original',
   Tradução: 'Translation',
   'Marcar início A': 'Mark start A',
@@ -87,9 +86,7 @@ export default {
   '📦 Exportar kit (PDF + MP3)': '📦 Export study kit (PDF + MP3)',
   '📄 Exportar apenas PDF': '📄 Export PDF only',
   '🎵 Exportar apenas áudio MP3': '🎵 Export MP3 audio only',
-  'Abrir arquivo para estudar ou revisar': 'Open a file to study or review',
   'Arraste os arquivos aqui ou clique para escolher': 'Drop files here or click to choose',
-  'Nenhum arquivo aberto': 'No file open',
   'Cole suas palavras soltas': 'Paste individual words',
   'Cole um texto com frases': 'Paste sentences',
   '✨ Usar exemplo': '✨ Use an example',
@@ -306,15 +303,6 @@ export default {
   'Gerando o EPUB e preparando a voz…': 'Creating the EPUB and preparing the voice…',
   'Traduzindo para o EPUB e preparando a voz…': 'Translating for the EPUB and preparing the voice…',
   'Kit de estudo pronto: EPUB e MP3 baixados.': 'Study kit ready: EPUB and MP3 downloaded.',
-  'Arraste arquivos EPUB aqui ou clique para escolher': 'Drop EPUB files here or click to choose',
-  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
-    'EPUBs from the app or other sources · several files at once',
-  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
-    'The MP3 was skipped: the kit EPUB already stores the content and the review.',
-  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
-    '{n} audio files skipped: the kit EPUBs already store the content and the review.',
-  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
-    '"{x}" is an EPUB. Use the EPUB area just below to open it.',
   'Exportar EPUB combinado': 'Export combined EPUB',
   'Gerar um único EPUB com {n} palavras de {m} arquivos?':
     'Create a single EPUB with {n} words from {m} files?',
@@ -540,10 +528,6 @@ export default {
     'Reading finished. When you download a new PDF, the next review will be {d}.',
   'Nenhuma palavra encontrada no texto.': 'No words found in the text.',
   'Nenhuma frase encontrada no texto.': 'No sentences found in the text.',
-  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
-    'Open PDFs from the app or other PDFs with selectable text, TXT/MD files, or JSON backups. Scanned PDFs without selectable text are not supported.',
-  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
-    'Open an exported PDF to resume a review, or a PDF with selectable text to study its content.',
   'Arquivos abertos ({n})': 'Open files ({n})',
   'Limpar lista': 'Clear list',
   'Combinar palavras · {t}': 'Combine words · {t}',
@@ -578,10 +562,6 @@ export default {
   fraca: 'weak',
   forte: 'strong',
   'Nada encontrado neste texto.': 'Nothing found in this text.',
-  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
-    'The MP3 was skipped: the kit PDF already holds the content and review data.',
-  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
-    'Audio files skipped: {n}. The kit PDFs already hold the content and review data.',
   'Lendo {x} ({a} de {b})…': 'Reading {x} ({a} of {b})…',
   'Falha ao ler {x}.': 'Failed to read {x}.',
   'Arquivo aberto.': 'File opened.',
@@ -1155,8 +1135,6 @@ export default {
     'After renaming, downloaded files are named caderno_<title>.',
   'Caderno renomeado.': 'Notebook renamed.',
   'Caderno renomeado: {titulo}': 'Notebook renamed: {titulo}',
-  'Abra o EPUB do Caderno para revisar os conteúdos.':
-    'Open the EPUB of the notebook to review the entries.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Large notebook: the preview is created only when you ask, in "Update preview".',
   // Gerenciar Caderno (EPUB) (Prompt 26).
@@ -1692,8 +1670,6 @@ export default {
     "Reminder: the .shn is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
     'Notice: starting with version 4.0.0, notebooks (.shn and JSON), PDFs, EPUBs and bookmarks from this version will no longer open in the app, and they will not be converted. The PDF and the EPUB stay readable in any reader.',
-  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'Open the .shn, the JSON or the PDF of the notebook to review the entries.',
   'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
     'Open a notebook (.shn, JSON, PDF or EPUB) to study or review.',
   'Caderno atualizado para o download': 'Notebook updated for the download',
@@ -1738,8 +1714,6 @@ export default {
     'The notebook for version {n} is not open: open its .shn or JSON to review the most recent version.',
   'Baixar agora o .shn e o Caderno leve (ZIP)':
     'Download the .shn and the light notebook now (ZIP)',
-  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
-    'PDF, TXT, MD, .shn, or JSON · several files at once',
   'Aguardando o Caderno': 'Waiting for the notebook',
   'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
     'Unsupported format: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN, or JSON.',
@@ -1942,4 +1916,19 @@ export default {
   'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
     'View a PDF, EPUB, subtitles or text and choose what to study',
   '📎 Abrir arquivo': '📎 Open file',
+
+  // Cadernos abertos e Abrir arquivo (Prompt 6, parte 1).
+  'Abra um Caderno, um arquivo do app ou um texto seu. O app reconhece o formato e mostra o que dá para fazer com ele.':
+    'Open a notebook, an app file, or a text of your own. The app recognizes the format and shows what you can do with it.',
+  '.shn, JSON, PDF, EPUB, TXT, MD, SRT ou VTT · vários arquivos de uma vez':
+    '.shn, JSON, PDF, EPUB, TXT, MD, SRT, or VTT · several files at once',
+  'PDFs digitalizados sem texto selecionável não são suportados.':
+    'Scanned PDFs without selectable text are not supported.',
+  'Abra o .shn, o JSON, o PDF ou o EPUB do Caderno para revisar os conteúdos.':
+    'Open the notebook’s .shn, JSON, PDF, or EPUB to review its entries.',
+  'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.':
+    'The MP3 was skipped: the kit file already holds the content and the review.',
+  '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
+    '{n} audio files skipped: the kit files already hold the content and the review.',
+  Baixar: 'Download',
 };

@@ -1,8 +1,8 @@
 /**
- * Desenho do card "Cadernos abertos" da tela Revisar: cada Caderno com o painel de estudo, o
- * calendário, a revisão das lições, a lista de lições, os avisos e o painel de download, e os
- * Cadernos sem os dados aguardando o JSON. Recebe a lista de Cadernos por parâmetro; o estado
- * da visita fica em `openNotebooks.js`.
+ * Desenho dos "Cadernos abertos" da tela Revisar (Prompt 6, parte 1): um cartão por Caderno, com
+ * estudar em destaque, os conteúdos, editar, os avisos e baixar, e os Cadernos sem os dados
+ * aguardando o JSON. Recebe a lista de Cadernos por parâmetro; o estado da visita fica em
+ * `openNotebooks.js`.
  */
 
 import { BASE_LANGUAGES, DEFAULT_UI_LANGUAGE } from '../../config.js';
@@ -37,6 +37,10 @@ import { editNotebookLabel, EDIT_NOTEBOOK_TEXTS } from '../editNotebook.js';
 import { WRITTEN_LESSON_TEXTS } from '../writtenLesson.js';
 import { reviewBadge } from '../components.js';
 import { notebookCalendarHtml } from '../notebookCalendar.js';
+
+/** Lembrete fixo (P10): o .shn é o arquivo principal do Caderno. */
+export const NOTEBOOK_REMINDER =
+  'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.';
 
 /** Selo do Caderno com a cópia do JSON quebrada, aguardando o JSON (Prompt 11). */
 export const BROKEN_COPY_BADGE = 'Cópia do JSON quebrada';
@@ -127,10 +131,11 @@ function notebookNoticesHtml(openEntry, index) {
 
 /**
  * Revisão das lições (Prompt 22): o resumo das lições revisadas nesta visita
- * (`lessonReviewSummary`) e o botão da fila de atrasadas e de hoje, que passa a oferecer a
- * próxima lição depois de uma revisão. No Caderno de recordação, nada.
+ * (`lessonReviewSummary`), a situação de hoje (`todayHtml`), o botão da fila de atrasadas e de
+ * hoje, que passa a oferecer a próxima lição depois de uma revisão, e o calendário de revisões.
+ * No Caderno de recordação, só a situação.
  */
-function reviewActionsHtml(openEntry, index, today) {
+function reviewActionsHtml(openEntry, index, today, todayHtml) {
   const t = LESSON_REVIEW_TEXTS;
   const notebook = dueNotebook(openEntry, { hoje: today });
   const queue = lessonQueue(notebook, { hoje: today });
@@ -169,28 +174,33 @@ function reviewActionsHtml(openEntry, index, today) {
           </p>
         </div>`
       : ''
-  }${
-    next
+  }${todayHtml}${
+    !isKeepsake(notebook)
       ? html`<div class="actions" data-review-queue-actions>
           ${
-            summary
-              ? html`<button
+            !next
+              ? ''
+              : summary
+                ? html`<button
                   type="button"
-                  class="btn btn--primary btn--small"
+                  class="btn btn--primary"
                   data-review-lesson="${next.id}"
                   data-notebook="${index}"
                   data-review-next
                 >
                   <span>${t.proximaLicao}</span> · <span>Conteúdo ${next.number}</span>
                 </button>`
-              : html`<button
+                : html`<button
                   type="button"
-                  class="btn btn--primary btn--small"
+                  class="btn btn--primary"
                   data-review-queue="${index}"
                 >
                   ${t.fila} (${queue.length})
                 </button>`
           }
+          <button type="button" class="btn btn--secondary" data-notebook-calendar-open="${index}">
+            📅 ${CALENDAR_TEXTS.title}
+          </button>
         </div>`
       : ''
   }`;
@@ -201,16 +211,13 @@ function reviewActionsHtml(openEntry, index, today) {
  * e o painel do conflito, sem as outras ações até a escolha.
  */
 function conflictNotebookHtml(openEntry, index) {
-  return html`<li class="material material--notebook" data-conflict-notebook="${index}">
-    <div class="material__icon" aria-hidden="true">📓</div>
-    <div class="material__info">
-      <p class="material__title">${openEntry.caderno.titulo}</p>
-      <p class="material__meta">
-        <span>Versão ${openEntry.conflict.a.versaoConteudo}</span> ·
-        <span>${BASE_LANGUAGES[openEntry.caderno.idioma].nome}</span>
-      </p>
-      ${conflictPanelHtml(openEntry, index)}
-    </div>
+  return html`<li class="card material--notebook" data-conflict-notebook="${index}">
+    <h2 class="material__title">${openEntry.caderno.titulo}</h2>
+    <p class="material__meta">
+      <span>Versão ${openEntry.conflict.a.versaoConteudo}</span> ·
+      <span>${BASE_LANGUAGES[openEntry.caderno.idioma].nome}</span>
+    </p>
+    ${conflictPanelHtml(openEntry, index)}
   </li>`;
 }
 
@@ -221,10 +228,14 @@ function notebookHtml(openEntry, index, today) {
   const notebook = dueNotebook(openEntry, { hoje: today });
   const summary = openNotebookSummary(notebook, { hoje: today });
   const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
-  return html`<li class="material material--notebook">
-    <div class="material__icon" aria-hidden="true">📓</div>
-    <div class="material__info">
-      <p class="material__title">${notebook.titulo}</p>
+  const situation = html`${
+    summary.todayReviews
+      ? html`<p class="material__reviews"><strong>${summary.todayReviews}</strong></p>`
+      : ''
+  }
+    <p class="material__meta">${summary.status}</p>`;
+  return html`<li class="card material--notebook">
+      <h2 class="material__title">${notebook.titulo}</h2>
       <p class="material__meta">
         <span>${summary.licoes === 1 ? '1 conteúdo' : `${summary.licoes} conteúdos`}</span> ·
         <span>Versão ${notebook.versaoConteudo}</span> ·
@@ -263,84 +274,72 @@ function notebookHtml(openEntry, index, today) {
             : ''
         }
       </p>
-      <div class="material__panel" data-notebook-panel>
+      <section class="notebook-group ${isKeepsake(notebook) ? '' : 'notebook-group--study'}" data-notebook-panel>
+        ${reviewActionsHtml(openEntry, index, today, situation)}
+        <details class="notebook-lessons__panel" data-study-calendar>
+          <summary>
+            <span>Calendário de estudo</span> ·
+            <span>${days('Sequência atual', summary.streak)}</span> ·
+            <span>${days('Recorde', summary.longest)}</span>
+          </summary>
+          <div class="study-calendar" data-notebook-calendar="${index}" data-i18n-ignore>
+            ${notebookCalendarHtml(notebook, { hoje: today })}
+          </div>
+        </details>
+      </section>
+      <section class="notebook-group">
+        <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed || openEntry.lessonAdded ? html`open` : ''}>
+          <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
+          <div data-notebook-list="${index}">
+            ${lessonListHtml(notebook, undefined, listOptions(index))}
+          </div>
+        </details>
+      </section>
+      <section class="notebook-group" aria-labelledby="notebookEdit${index}">
+        <h3 class="notebook-group__label" id="notebookEdit${index}">Editar</h3>
+        <div class="actions" data-notebook-edit>
+          <button
+            type="button"
+            class="btn btn--secondary btn--small"
+            data-new-lesson="${index}"
+            aria-label="${WRITTEN_LESSON_TEXTS.novaLicaoRotulo.replace('{titulo}', () => notebook.titulo)}"
+          >
+            ${WRITTEN_LESSON_TEXTS.novaLicao}
+          </button>
+          <button
+            type="button"
+            class="btn btn--secondary btn--small"
+            data-edit-notebook="${index}"
+            aria-label="${editNotebookLabel(notebook)}"
+          >
+            ${EDIT_NOTEBOOK_TEXTS.botao}
+          </button>
+          ${notesButtonHtml(notebook, index)}
+        </div>
+      </section>
+      ${notebookNoticesHtml(openEntry, index)}
+      <section class="notebook-group" aria-labelledby="notebookSave${index}">
+        <h3 class="notebook-group__label" id="notebookSave${index}">Baixar</h3>
         ${
-          summary.todayReviews
-            ? html`<p class="material__reviews">
-                <strong>${summary.todayReviews}</strong>
+          openEntry.created
+            ? html`<p class="notebook-notice" data-created-notice role="note">
+                ${WRITTEN_LESSON_TEXTS.guardar}
               </p>`
             : ''
         }
-        <p class="material__meta">
-          <span class="material__item">${days('Sequência atual', summary.streak)}</span>
-          ·
-          <span class="material__item">${days('Recorde', summary.longest)}</span>
-        </p>
-        <p class="material__meta">${summary.status}</p>
-        <div class="study-calendar" data-notebook-calendar="${index}" data-i18n-ignore>
-          ${notebookCalendarHtml(notebook, { hoje: today })}
-        </div>
-      </div>
-      <div class="actions" data-notebook-edit>
-        <button
-          type="button"
-          class="btn btn--ghost btn--small"
-          data-edit-notebook="${index}"
-          aria-label="${editNotebookLabel(notebook)}"
-        >
-          ${EDIT_NOTEBOOK_TEXTS.botao}
-        </button>
-        <button
-          type="button"
-          class="btn btn--secondary btn--small"
-          data-new-lesson="${index}"
-          aria-label="${WRITTEN_LESSON_TEXTS.novaLicaoRotulo.replace('{titulo}', () => notebook.titulo)}"
-        >
-          ${WRITTEN_LESSON_TEXTS.novaLicao}
-        </button>
-      </div>
-      ${
-        openEntry.created
-          ? html`<p class="notebook-notice" data-created-notice role="note">
-              ${WRITTEN_LESSON_TEXTS.guardar}
-            </p>`
-          : ''
-      }
-      ${
-        openEntry.rebuilt
-          ? html`<p class="notebook-notice" data-rebuilt-notice role="note">
-              ${RECOVERY_TEXTS.soNaVisita}
-            </p>`
-          : ''
-      }
-      ${reviewActionsHtml(openEntry, index, today)}
-      ${
-        isKeepsake(notebook)
-          ? ''
-          : html`<div class="actions">
-              <button
-                type="button"
-                class="btn btn--secondary btn--small"
-                data-notebook-calendar-open="${index}"
-              >
-                📅 ${CALENDAR_TEXTS.title}
-              </button>
-            </div>`
-      }
-      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed || openEntry.lessonAdded ? html`open` : ''}>
-        <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
-        <div data-notebook-list="${index}">
-          ${lessonListHtml(notebook, undefined, listOptions(index))}
-        </div>
-      </details>
-      ${notesButtonHtml(notebook, index)}
-      ${notebookNoticesHtml(openEntry, index)}
-      ${notebookDownloadHtml(index, notebook, {
-        avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
-        openEntry: Boolean(openEntry.pendingDownload),
-        status: openNotebookSaveStatus(openEntry),
-      })}
-    </div>
+        ${
+          openEntry.rebuilt
+            ? html`<p class="notebook-notice" data-rebuilt-notice role="note">
+                ${RECOVERY_TEXTS.soNaVisita}
+              </p>`
+            : ''
+        }
+        ${notebookDownloadHtml(index, notebook, {
+          avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
+          openEntry: Boolean(openEntry.pendingDownload),
+          status: openNotebookSaveStatus(openEntry),
+        })}
+      </section>
   </li>`;
 }
 
@@ -349,7 +348,7 @@ function notebookHtml(openEntry, index, today) {
  * sozinho, quando a pessoa não tem o JSON.
  */
 function recoverButtonHtml(index) {
-  return html`<div class="material__actions">
+  return html`<div class="actions">
     <button type="button" class="btn btn--secondary btn--small" data-recover-notebook="${index}">
       ${RECOVERY_TEXTS.button}
     </button>
@@ -366,12 +365,10 @@ function notebookWithoutDataHtml(
 ) {
   const broken = file === NOTEBOOK_FILES.BROKEN;
   return html`<li
-    class="material material--notebook"
+    class="card material--notebook"
     ${broken ? html`data-broken-notebook` : html`data-light-notebook`}
   >
-    <div class="material__icon" aria-hidden="true">📓</div>
-    <div class="material__info">
-      <p class="material__title" data-i18n-ignore>${fileName}</p>
+    <h2 class="material__title" data-i18n-ignore>${fileName}</h2>
       <p class="material__meta">
         <span>Versão ${identification.versaoConteudo}</span> ·
         <span data-i18n-ignore>${identification.id}</span>
@@ -385,13 +382,12 @@ function notebookWithoutDataHtml(
         >
       </p>
       ${recoverButtonHtml(index)}
-    </div>
   </li>`;
 }
 
 /**
- * Card "Cadernos abertos": informações, revisões de hoje, sequência e calendário de estudo
- * ao vivo, calculados com a data de hoje. Sem Caderno aberto, não aparece.
+ * Os "Cadernos abertos", no topo da tela: o título com a quantidade, o lembrete e um cartão por
+ * Caderno, calculados com a data de hoje. Sem Caderno aberto, não aparece.
  * @param {{notebooks: object[], lightOnes: object[]}} state os Cadernos abertos da visita
  */
 export function cardHtml({ notebooks, lightOnes }) {
@@ -399,19 +395,23 @@ export function cardHtml({ notebooks, lightOnes }) {
   if (!total) return '';
   const today = new Date();
   return html`
-    <div class="card" id="openNotebooksCard" tabindex="-1" aria-labelledby="openNotebooksTitle">
-      <div class="section__header">
-        <h3 class="section__title" id="openNotebooksTitle">📓 Cadernos abertos (${total})</h3>
-        <div class="actions">
-          <button type="button" class="btn btn--ghost btn--small" id="btnClearNotebooks">
-            ✕ Limpar cadernos
-          </button>
-        </div>
+    <section
+      class="review__parts"
+      id="openNotebooksCard"
+      tabindex="-1"
+      aria-labelledby="openNotebooksTitle"
+    >
+      <div class="review__header">
+        <h1 class="review__title" id="openNotebooksTitle">Cadernos abertos (${total})</h1>
+        <button type="button" class="btn btn--ghost btn--small" id="btnClearNotebooks">
+          ✕ Limpar cadernos
+        </button>
       </div>
+      <p class="notebook-reminder" role="note">📓 ${NOTEBOOK_REMINDER}</p>
       <ul class="materials">
         ${notebooks.map((openEntry, index) => notebookHtml(openEntry, index, today))}
         ${lightOnes.map((light, index) => notebookWithoutDataHtml(light, index))}
       </ul>
-    </div>
+    </section>
   `;
 }

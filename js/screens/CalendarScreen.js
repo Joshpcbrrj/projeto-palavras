@@ -8,7 +8,7 @@
  */
 
 import { html, render } from '../core/dom.js';
-import { ROUTES, navigate } from '../core/nav.js';
+import { ROUTES } from '../core/nav.js';
 import { addDays, isoDate, parseDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { sessionPool } from '../study/error-session.js';
@@ -27,6 +27,7 @@ import {
   shortWeekday,
   summaryText,
 } from '../study/review-calendar-texts.js';
+import { backLinkHtml, openFrom } from '../ui/backLink.js';
 import { segmented } from '../ui/components.js';
 import { hasNotebookInUse, openNotebookEntries, startOpenReview } from '../ui/openNotebooks.js';
 import {
@@ -118,9 +119,7 @@ export class CalendarScreen {
     if (!notebooks.some((notebook) => notebook.id === this.notebookId)) this.notebookId = null;
     render(
       this.root.querySelector('[data-calendar-body]'),
-      html`<p class="back-link">
-          <a href="#/"><span aria-hidden="true">←</span> ${translate(t.back, language)}</a>
-        </p>
+      html`${backLinkHtml(ROUTES.CALENDAR, language)}
         <h1 class="calendar__title" id="calendarTitle">${translate(t.title, language)}</h1>
         ${calendarNoticesHtml(language)}
         ${
@@ -259,7 +258,7 @@ export class CalendarScreen {
     if (!button) return;
     const { calendarReview, notebookId, gridDay, monthStep, showMore, openQueue } = button.dataset;
     if (openQueue !== undefined) {
-      navigate(ROUTES.QUEUE);
+      openFrom(ROUTES.QUEUE, { from: ROUTES.CALENDAR, focus: '[data-open-queue]' });
     } else if (calendarReview !== undefined) {
       if (startOpenReview(notebookId, calendarReview)) return;
       toast.aviso(t.gone);

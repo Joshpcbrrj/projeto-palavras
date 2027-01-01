@@ -329,7 +329,7 @@ export function downloadFromCard(visit, downloadPanel, button) {
         c === openEntry ? markDownloaded(c, result.nome) : c
       ),
     };
-    const entry = downloadPanel.closest('.material');
+    const entry = downloadPanel.closest('.material--notebook');
     entry?.querySelector('[data-reviewed-badge]')?.remove();
     entry?.querySelector('[data-combined-badge]')?.remove();
     entry?.querySelector('[data-rebuilt-notice]')?.remove();

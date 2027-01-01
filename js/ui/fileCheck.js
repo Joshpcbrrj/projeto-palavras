@@ -107,8 +107,8 @@ export async function openFileCheck(
   const action = await dialog.closed;
   if (action === CHECK_ACTIONS.ANOTHER) pick();
   else if (action === CHECK_ACTIONS.OPEN) {
-    const { route, groups } = notebookFilesTarget([file]);
-    go(route, { groups });
+    const { route, files } = notebookFilesTarget([file]);
+    go(route, { files });
   } else if (action === CHECK_ACTIONS.REBUILD) {
     if (!(await confirmRebuild(outcome.recovery, language))) return;
     rebuilt(outcome.recovery.caderno, file.name);

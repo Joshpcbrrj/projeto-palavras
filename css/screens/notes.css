@@ -2,10 +2,6 @@
    CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
 
 /* Notas pessoais do Caderno (E02): lista, barra de formatação, editor e visualização. */
-.notebook-notes__actions {
-  align-items: center;
-  margin-top: 0.5rem;
-}
 .notebook-notes__list {
   display: grid;
   gap: 0.5rem;

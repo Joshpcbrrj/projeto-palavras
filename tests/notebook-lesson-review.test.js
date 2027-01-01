@@ -554,7 +554,7 @@ describe('arquivos da versão nova', () => {
     const bytes = await fullEpubBytes(notebook, { hoje: TODAY });
     await openNotebook(
       new File([bytes], 'caderno.epub', { type: 'application/epub+zip' }),
-      '#epubInput'
+      '#filesInput'
     );
     studyWithMarks(mountStudy(startReview(1)), []);
     await finish('lembrei');
@@ -567,7 +567,7 @@ describe('arquivos da versão nova', () => {
     const notebook = fixture();
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
     mountReview();
-    chooseFiles('#epubInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    chooseFiles('#filesInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() => expect(root.querySelector('[data-light-notebook]')).not.toBeNull());
     expect(root.querySelector('[data-review-lesson]')).toBeNull();
     expect(root.querySelector('[data-recover-notebook]')).not.toBeNull();

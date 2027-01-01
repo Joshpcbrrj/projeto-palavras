@@ -8,7 +8,7 @@
 
 import { DEFAULT_UI_LANGUAGE } from '../config.js';
 import { html } from '../core/dom.js';
-import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
+import { REVIEW_AREAS, ROUTES } from '../core/nav.js';
 import { isoDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
@@ -27,6 +27,7 @@ import {
   stripSummaryText,
   withNumber,
 } from '../study/review-calendar-texts.js';
+import { openFrom } from './backLink.js';
 import { hasNotebookInUse, openLightNotebooks, openNotebookEntries } from './openNotebooks.js';
 
 const t = CALENDAR_TEXTS;
@@ -122,8 +123,15 @@ export function calendarStripClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
   const { calendarDay, openQueue } = button.dataset;
-  if (openQueue !== undefined) navigate(ROUTES.QUEUE);
-  else navigate(ROUTES.CALENDAR, calendarDay ? { data: calendarDay } : {});
+  if (openQueue !== undefined) {
+    openFrom(ROUTES.QUEUE, { from: ROUTES.MENU, focus: '[data-open-queue]' });
+    return;
+  }
+  openFrom(ROUTES.CALENDAR, {
+    from: ROUTES.MENU,
+    focus: calendarDay ? `[data-calendar-day="${calendarDay}"]` : '[data-open-calendar]',
+    params: calendarDay ? { data: calendarDay } : {},
+  });
 }
 
 function lessonHtml(lesson, notebook, canReview, language) {

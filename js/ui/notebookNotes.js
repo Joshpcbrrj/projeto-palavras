@@ -72,8 +72,7 @@ const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANG
  */
 export function notesButtonHtml(notebook, index) {
   const total = notebookNotes(notebook).length;
-  return html`<div class="actions notebook-notes__actions">
-    <button type="button" class="btn btn--secondary btn--small" data-notebook-notes="${index}">
+  return html`<button type="button" class="btn btn--secondary btn--small" data-notebook-notes="${index}">
       📝 <span>${t.botao}</span> (${total})
     </button>
     ${
@@ -82,8 +81,7 @@ export function notesButtonHtml(notebook, index) {
         : html`<span class="badge badge--neutral" data-notes-off
             >${t.desligadas.replace('{n}', String(total))}</span
           >`
-    }
-  </div>`;
+    }`;
 }
 
 /** Visualização de uma nota: o Markdown com os links resolvidos. */

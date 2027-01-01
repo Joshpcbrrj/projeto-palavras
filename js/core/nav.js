@@ -30,7 +30,13 @@ export const ROUTES = Object.freeze({
   CONTENT: 'conteudo',
 });
 
-/** Áreas da tela Revisar que as entradas do menu abrem (`#/revisar?area=…`). */
+/** Avisa que o título da tela atual mudou sem trocar de tela (a aba do navegador acompanha). */
+export const SCREEN_TITLE_EVENT = 'screen-title-changed';
+
+/**
+ * Endereços da tela Revisar (`#/revisar?area=…`). Os de PDF e de EPUB levam à mesma área de
+ * arquivos desde o Prompt 6, e os antigos continuam abrindo.
+ */
 export const REVIEW_AREAS = Object.freeze({
   PDF: 'pdf',
   EPUB: 'epub',

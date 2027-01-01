@@ -104,14 +104,14 @@ describe('Cadernos abertos', () => {
 
   test('a área de EPUB reconhece o EPUB do Caderno', async () => {
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
-    choose('#epubInput', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
+    choose('#filesInput', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
     expect(root.querySelector('#materialsArea').textContent).toContain('Cadernos abertos (1)');
   });
 
   test('Caderno leve sozinho pede o .shn ou o JSON; com o JSON, deixa de aguardar', async () => {
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
-    choose('#epubInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    choose('#filesInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() =>
       expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson)
     );
@@ -223,7 +223,7 @@ describe('Cadernos abertos', () => {
     });
   });
 
-  describe('calendário de estudo, sempre visível com o Caderno aberto', () => {
+  describe('calendário de estudo do Caderno aberto', () => {
     // Estudo em 3 e 4 de dezembro; aberto no sábado, 5 de dezembro de 2026.
     const TODAY = new Date(2026, 11, 5, 10);
     beforeEach(() => {
@@ -237,7 +237,12 @@ describe('Cadernos abertos', () => {
 
     const check = () => {
       const block = calendar();
-      expect(block.textContent).toContain('Calendário de estudo');
+      // Recolhido, com a sequência e o recorde à vista (Prompt 6, parte 1).
+      const panel = block.closest('details');
+      expect(panel.open).toBe(false);
+      expect(panel.querySelector('summary').textContent.replace(/\s+/g, ' ').trim()).toMatch(
+        /^Calendário de estudo · Sequência atual: \d+ dias? · Recorde: \d+ dias?$/
+      );
       expect(block.hasAttribute('data-i18n-ignore')).toBe(true);
       const days = block.querySelectorAll('td.study-calendar__day');
       expect(days).toHaveLength(84);
@@ -301,7 +306,7 @@ describe('Cadernos abertos', () => {
 
     test('depois de abrir o EPUB', async () => {
       const bytes = await fullEpubBytes(notebook);
-      choose('#epubInput', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
+      choose('#filesInput', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
       await waitForCalendar();
       check();
     });
@@ -322,18 +327,21 @@ describe('Cadernos abertos', () => {
       try {
         settings.set('idiomaInterface', 'fr-FR');
         applyUiLanguage('fr-FR');
-        expect(calendar().textContent).toContain("Calendrier d'étude");
+        expect(calendar().textContent).toContain('Période');
         expect(calendar().querySelector('th').textContent).toMatch(/^lun/);
         expect(calendar().textContent).toContain('Prochaine révision');
         settings.set('idiomaInterface', 'ja-JP');
         applyUiLanguage('ja-JP');
-        expect(calendar().textContent).toContain('学習カレンダー');
+        expect(calendar().textContent).toContain('次回の復習');
         expect(calendar().querySelector('th').textContent).toBe('日');
       } finally {
         settings.set('idiomaInterface', 'pt-BR');
         applyUiLanguage('pt-BR');
       }
-      expect(calendar().textContent).toContain('Calendário de estudo');
+      expect(calendar().textContent).toContain('Próxima revisão');
+      expect(calendar().closest('details').querySelector('summary').textContent).toContain(
+        'Calendário de estudo'
+      );
     });
   });
 
@@ -342,6 +350,7 @@ describe('Cadernos abertos', () => {
     await vi.waitFor(() => expect(root.querySelector('#btnClearNotebooks')).not.toBeNull());
     root.querySelector('#btnClearNotebooks').click();
     expect(root.querySelector('.material--notebook')).toBeNull();
-    expect(root.querySelector('#materialsArea').textContent).toContain('Nenhum arquivo aberto');
+    expect(root.querySelector('#materialsArea').textContent.trim()).toBe('');
+    expect(root.querySelector('#reviewIntro').hidden).toBe(false);
   });
 });

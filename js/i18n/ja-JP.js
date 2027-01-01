@@ -36,7 +36,6 @@ export default {
   'Estudar palavras': '単語を学習',
   'Estudar frases': 'フレーズを学習',
   'Ler e ouvir': '読んで聞く',
-  'Abrir arquivos': 'ファイルを開く',
   Original: '原文',
   Tradução: '翻訳',
   'Marcar início A': 'A の開始を指定',
@@ -83,10 +82,8 @@ export default {
   '📦 Exportar kit (PDF + MP3)': '📦 学習セットをエクスポート (PDF + MP3)',
   '📄 Exportar apenas PDF': '📄 PDF のみエクスポート',
   '🎵 Exportar apenas áudio MP3': '🎵 MP3 のみエクスポート',
-  'Abrir arquivo para estudar ou revisar': '学習または復習するファイルを開く',
   'Arraste os arquivos aqui ou clique para escolher':
     'ファイルをここにドロップするか、クリックして選択',
-  'Nenhum arquivo aberto': 'ファイルが開かれていません',
   'Cole suas palavras soltas': '単語を貼り付ける',
   'Cole um texto com frases': 'フレーズを含むテキストを貼り付ける',
   '✨ Usar exemplo': '✨ 例を使用',
@@ -303,16 +300,6 @@ export default {
   'Traduzindo para o EPUB e preparando a voz…': 'EPUB 用に翻訳し、音声を準備中…',
   'Kit de estudo pronto: EPUB e MP3 baixados.':
     '学習キットの準備ができました。EPUB と MP3 をダウンロードしました。',
-  'Arraste arquivos EPUB aqui ou clique para escolher':
-    'EPUB ファイルをここにドロップするか、クリックして選択',
-  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
-    'アプリやほかのソースの EPUB · 複数ファイルを一度に',
-  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
-    'MP3 はスキップしました。キットの EPUB に内容と復習情報が含まれています。',
-  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
-    '音声ファイル {n} 件をスキップしました。キットの EPUB に内容と復習情報が含まれています。',
-  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
-    '「{x}」は EPUB です。すぐ下の EPUB エリアから開いてください。',
   'Exportar EPUB combinado': '結合した EPUB をエクスポート',
   'Gerar um único EPUB com {n} palavras de {m} arquivos?':
     '{m} 件のファイルから {n} 語をまとめた EPUB を作成しますか？',
@@ -537,10 +524,6 @@ export default {
     '読み上げ完了。新しい PDF をダウンロードすると、次回の復習は {d} になります。',
   'Nenhuma palavra encontrada no texto.': 'テキストに単語が見つかりません。',
   'Nenhuma frase encontrada no texto.': 'テキストに文が見つかりません。',
-  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
-    'アプリの PDF、テキスト選択可能な PDF、TXT/MD ファイル、JSON バックアップを開けます。テキストを選択できないスキャン PDF には対応していません。',
-  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
-    '書き出した PDF を開いて復習を再開するか、テキスト選択可能な PDF を開いて学習します。',
   'Arquivos abertos ({n})': '開いているファイル ({n})',
   'Limpar lista': 'リストを消去',
   'Combinar palavras · {t}': '単語をまとめる · {t}',
@@ -575,10 +558,6 @@ export default {
   fraca: '苦手',
   forte: '得意',
   'Nada encontrado neste texto.': 'このテキストには何も見つかりません。',
-  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
-    'MP3 は無視しました。内容と復習情報はセットの PDF に入っています。',
-  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
-    '音声ファイル{n}件を無視しました。内容と復習情報はセットの PDF に入っています。',
   'Lendo {x} ({a} de {b})…': '{x} を読み込み中 ({a}/{b})…',
   'Falha ao ler {x}.': '{x} の読み込みに失敗しました。',
   'Arquivo aberto.': 'ファイルを開きました。',
@@ -1155,8 +1134,6 @@ export default {
     '名前を変更すると、ダウンロードするファイルの名前は caderno_<タイトル> になります。',
   'Caderno renomeado.': 'ノートの名前を変更しました。',
   'Caderno renomeado: {titulo}': 'ノートの名前を変更：{titulo}',
-  'Abra o EPUB do Caderno para revisar os conteúdos.':
-    'コンテンツを復習するには、ノートの EPUB を開いてください。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '大きなノートです。プレビューは「プレビューを更新」を押したときだけ作成します。',
   // Gerenciar Caderno (EPUB) (Prompt 26).
@@ -1694,8 +1671,6 @@ export default {
     'ご注意：.shn がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
     'お知らせ：バージョン 4.0.0 から、このバージョンのノート（.shn と JSON）、PDF、EPUB、しおりはアプリで開けなくなり、変換もされません。PDF と EPUB はどのリーダーでも引き続き読めます。',
-  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'コンテンツを復習するには、ノートの .shn、JSON、PDF のいずれかを開いてください。',
   'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
     'ノート（.shn、JSON、PDF、EPUB）を開いて学習・復習します。',
   'Caderno atualizado para o download': 'ノートをダウンロード用に更新しました',
@@ -1739,8 +1714,6 @@ export default {
   'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
     'バージョン {n} のノートが開かれていません。最新のバージョンを復習するには、その .shn か JSON を開いてください。',
   'Baixar agora o .shn e o Caderno leve (ZIP)': '.shn と軽量版ノートを今すぐダウンロード（ZIP）',
-  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
-    'PDF、TXT、MD、.shn、JSON · 複数ファイルを同時に',
   'Aguardando o Caderno': 'ノート待ち',
   'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
     '未対応の形式です：「{x}」。PDF、TXT、MD、SRT、VTT、SHN、JSON を使ってください。',
@@ -1945,4 +1918,19 @@ export default {
   'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
     'PDF、EPUB、字幕、テキストを見て、学習する部分を選びます',
   '📎 Abrir arquivo': '📎 ファイルを開く',
+
+  // Cadernos abertos e Abrir arquivo (Prompt 6, parte 1).
+  'Abra um Caderno, um arquivo do app ou um texto seu. O app reconhece o formato e mostra o que dá para fazer com ele.':
+    'ノート、アプリのファイル、自分のテキストを開けます。形式はアプリが判別し、できることを表示します。',
+  '.shn, JSON, PDF, EPUB, TXT, MD, SRT ou VTT · vários arquivos de uma vez':
+    '.shn、JSON、PDF、EPUB、TXT、MD、SRT、VTT · 複数ファイルを同時に',
+  'PDFs digitalizados sem texto selecionável não são suportados.':
+    'テキストを選択できないスキャン PDF には対応していません。',
+  'Abra o .shn, o JSON, o PDF ou o EPUB do Caderno para revisar os conteúdos.':
+    'コンテンツを復習するには、ノートの .shn、JSON、PDF、EPUB のいずれかを開いてください。',
+  'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.':
+    'MP3 は無視しました。内容と復習情報はセットのファイルに入っています。',
+  '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
+    '音声ファイル{n}件を無視しました。内容と復習情報はセットのファイルに入っています。',
+  Baixar: 'ダウンロード',
 };

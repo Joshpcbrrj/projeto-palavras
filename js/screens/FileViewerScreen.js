@@ -228,8 +228,7 @@ export class FileViewerScreen {
     toast.info(t.ownFile);
     const format = viewerFormat(file) === 'epub' ? 'EPUB' : 'PDF';
     navigate(`${ROUTES.REVISAR}?area=${REVIEW_AREAS[format]}`, {
-      groups: [{ format, files: [file] }],
-      ownFile: true,
+      files: [file],
     });
     return true;
   }

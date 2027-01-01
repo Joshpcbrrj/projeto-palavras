@@ -578,8 +578,8 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
   });
 
   test.each([
-    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.',
-    '3 arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.',
+    'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.',
+    '3 arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.',
     'Gerar um único PDF com 4 palavras de 2 arquivos?',
     'Gerar um único PDF com 4 frases de 2 arquivos?',
     '2 palavras encontrada(s), sem repetições.',

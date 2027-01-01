@@ -35,7 +35,6 @@ export default {
   'Estudar palavras': '学习单词',
   'Estudar frases': '学习句子',
   'Ler e ouvir': '阅读和聆听',
-  'Abrir arquivos': '打开文件',
   Original: '原文',
   Tradução: '译文',
   'Marcar início A': '标记 A 起点',
@@ -80,9 +79,7 @@ export default {
   '📦 Exportar kit (PDF + MP3)': '📦 导出学习套件 (PDF + MP3)',
   '📄 Exportar apenas PDF': '📄 仅导出 PDF',
   '🎵 Exportar apenas áudio MP3': '🎵 仅导出 MP3 音频',
-  'Abrir arquivo para estudar ou revisar': '打开文件以学习或复习',
   'Arraste os arquivos aqui ou clique para escolher': '将文件拖到此处或点击选择',
-  'Nenhum arquivo aberto': '没有打开的文件',
   'Cole suas palavras soltas': '粘贴单词',
   'Cole um texto com frases': '粘贴包含句子的文本',
   '✨ Usar exemplo': '✨ 使用示例',
@@ -289,15 +286,6 @@ export default {
   'Gerando o EPUB e preparando a voz…': '正在生成 EPUB 并准备语音…',
   'Traduzindo para o EPUB e preparando a voz…': '正在为 EPUB 翻译并准备语音…',
   'Kit de estudo pronto: EPUB e MP3 baixados.': '学习包已就绪：EPUB 和 MP3 已下载。',
-  'Arraste arquivos EPUB aqui ou clique para escolher': '将 EPUB 文件拖到此处或点击选择',
-  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
-    '本应用或其他来源的 EPUB · 可一次选择多个文件',
-  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
-    '已跳过 MP3：学习包中的 EPUB 已保存内容和复习信息。',
-  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
-    '已跳过 {n} 个音频文件：学习包中的 EPUB 已保存内容和复习信息。',
-  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
-    '“{x}”是 EPUB 文件。请使用下方的 EPUB 区域打开。',
   'Exportar EPUB combinado': '导出合并的 EPUB',
   'Gerar um único EPUB com {n} palavras de {m} arquivos?':
     '要用 {m} 个文件中的 {n} 个单词生成一个 EPUB 吗？',
@@ -510,10 +498,6 @@ export default {
     '朗读完成。下载新的 PDF 后，下次复习日期为 {d}。',
   'Nenhuma palavra encontrada no texto.': '文本中未找到单词。',
   'Nenhuma frase encontrada no texto.': '文本中未找到句子。',
-  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
-    '可打开本应用的 PDF、其他可选取文字的 PDF、TXT/MD 文件或 JSON 备份。不支持无法选取文字的扫描版 PDF。',
-  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
-    '打开导出的 PDF 以继续复习，或打开可选取文字的 PDF 学习其内容。',
   'Arquivos abertos ({n})': '已打开的文件 ({n})',
   'Limpar lista': '清空列表',
   'Combinar palavras · {t}': '合并单词 · {t}',
@@ -548,10 +532,6 @@ export default {
   fraca: '薄弱',
   forte: '熟练',
   'Nada encontrado neste texto.': '此文本中未找到内容。',
-  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
-    '已忽略 MP3：套件中的 PDF 已包含内容和复习信息。',
-  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
-    '已忽略 {n} 个音频文件：套件中的 PDF 已包含内容和复习信息。',
   'Lendo {x} ({a} de {b})…': '正在读取 {x}（{a}/{b}）…',
   'Falha ao ler {x}.': '读取 {x} 失败。',
   'Arquivo aberto.': '文件已打开。',
@@ -1090,7 +1070,6 @@ export default {
     '重命名后，下载的文件名为 caderno_<标题>。',
   'Caderno renomeado.': '笔记本已重命名。',
   'Caderno renomeado: {titulo}': '笔记本已重命名：{titulo}',
-  'Abra o EPUB do Caderno para revisar os conteúdos.': '请打开笔记本的 EPUB 来复习内容。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '笔记本较大：只有在点击“更新预览”时才会生成预览。',
   // Gerenciar Caderno (EPUB) (Prompt 26).
@@ -1607,8 +1586,6 @@ export default {
     '提醒：.shn 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
   'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
     '注意：从 4.0.0 版起，本版本的笔记本（.shn 和 JSON）、PDF、EPUB 和书签将无法在应用中打开，也不会被转换。PDF 和 EPUB 仍可在任何阅读器中阅读。',
-  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    '请打开笔记本的 .shn、JSON 或 PDF 来复习内容。',
   'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
     '打开笔记本（.shn、JSON、PDF 或 EPUB）来学习或复习。',
   'Caderno atualizado para o download': '笔记本已更新，可供下载',
@@ -1650,8 +1627,6 @@ export default {
   'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
     '版本 {n} 的笔记本未打开：请打开它的 .shn 或 JSON 以复习最新版本。',
   'Baixar agora o .shn e o Caderno leve (ZIP)': '立即下载 .shn 和轻量版笔记本（ZIP）',
-  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
-    'PDF、TXT、MD、.shn 或 JSON · 可一次选择多个文件',
   'Aguardando o Caderno': '等待笔记本',
   'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
     '不支持的格式：“{x}”。请使用 PDF、TXT、MD、SRT、VTT、SHN 或 JSON。',
@@ -1840,4 +1815,19 @@ export default {
   'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
     '查看 PDF、EPUB、字幕或文本，并选择要学习的内容',
   '📎 Abrir arquivo': '📎 打开文件',
+
+  // Cadernos abertos e Abrir arquivo (Prompt 6, parte 1).
+  'Abra um Caderno, um arquivo do app ou um texto seu. O app reconhece o formato e mostra o que dá para fazer com ele.':
+    '可打开笔记本、本应用的文件或你自己的文本。应用会识别格式，并显示可以进行的操作。',
+  '.shn, JSON, PDF, EPUB, TXT, MD, SRT ou VTT · vários arquivos de uma vez':
+    '.shn、JSON、PDF、EPUB、TXT、MD、SRT 或 VTT · 可一次选择多个文件',
+  'PDFs digitalizados sem texto selecionável não são suportados.':
+    '不支持无法选取文字的扫描版 PDF。',
+  'Abra o .shn, o JSON, o PDF ou o EPUB do Caderno para revisar os conteúdos.':
+    '请打开笔记本的 .shn、JSON、PDF 或 EPUB 来复习内容。',
+  'O MP3 foi ignorado: o arquivo do kit já guarda o conteúdo e a revisão.':
+    '已忽略 MP3：套件中的文件已包含内容和复习信息。',
+  '{n} arquivos de áudio ignorados: os arquivos do kit já guardam o conteúdo e a revisão.':
+    '已忽略 {n} 个音频文件：套件中的文件已包含内容和复习信息。',
+  Baixar: '下载',
 };

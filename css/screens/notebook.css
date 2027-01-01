@@ -3,16 +3,16 @@
 
 /* Arquivos do Caderno (P10): lembrete, avisos e painel de download. */
 .notebook-reminder {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--raio);
   background: var(--info-suave);
   color: var(--info-texto);
-  font-weight: 600;
+  font-size: 0.88rem;
 }
 
 .version-3-notice {
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0.75rem 1rem;
   border-radius: var(--raio);
   background: var(--aviso-suave);

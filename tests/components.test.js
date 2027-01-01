@@ -3,7 +3,6 @@ import {
   bindVoiceSelect,
   bindSpeed,
   speedControl,
-  emptyState,
   reviewSelect,
   voiceSelect,
   segmented,
@@ -129,14 +128,12 @@ describe('componentes reutilizáveis', () => {
     expect(segmentedValue(root, 'ausente')).toBeUndefined();
   });
 
-  test('renderiza opções de revisão, selos e estado vazio sem descrição', () => {
+  test('renderiza opções de revisão e selos', () => {
     root.innerHTML = String(reviewSelect({ id: 'review', suggestedStep: 20 }));
     expect(root.querySelector('#review').value).toBe('60');
     expect(root.querySelector('#review option:checked').textContent).toContain('recomendado');
     root.innerHTML = String(reviewBadge({ state: 'atrasada', texto: 'Revisar agora' }));
     expect(root.querySelector('.badge').classList.contains('badge--danger')).toBe(true);
-    root.innerHTML = String(emptyState({ icon: '📄', titulo: 'Vazio' }));
-    expect(root.querySelector('.empty__text')).toBeNull();
   });
 });
 

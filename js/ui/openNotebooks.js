@@ -30,6 +30,7 @@ import {
 import { dueNotebook } from '../study/review-calendar.js';
 import { NOTEBOOK_ACTIONS } from '../study/home-actions.js';
 import { addContentToOpen } from '../study/content-editor.js';
+import { NOTEBOOKS_ORIGIN, openFrom } from './backLink.js';
 import { goToLesson } from './notebookActions.js';
 import { toast } from './toast.js';
 import { FULL_OPENED_NOTICE, cardHtml, updateCardLanguage } from './openNotebooks/card.js';
@@ -302,7 +303,11 @@ export function notebookClick(button, onChange) {
   }
   if (button.dataset.notebookCalendarOpen !== undefined) {
     const { id } = state.notebooks[Number(button.dataset.notebookCalendarOpen)];
-    navigate(ROUTES.CALENDAR, { caderno: id });
+    openFrom(ROUTES.CALENDAR, {
+      from: NOTEBOOKS_ORIGIN,
+      focus: `[data-notebook-calendar-open="${button.dataset.notebookCalendarOpen}"]`,
+      params: { caderno: id },
+    });
     return true;
   }
   if (button.dataset.editLesson !== undefined) {

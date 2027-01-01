@@ -5,6 +5,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.61.0] - 2027-01-01
+
+### Alterado
+
+- A tela dos Cadernos abertos segue a organização da tela inicial (Prompt 6, parte 1 do código, Decisão 124): o Caderno vem no topo, com a revisão do dia em destaque e "Calendário de revisões" ao lado, e depois os conteúdos, "Editar" e "Baixar". "Abrir outro arquivo" fica no fim. Nenhuma ação saiu.
+- "Abrir arquivo" tem uma área só, para PDF, EPUB, `.shn`, JSON, TXT, MD, SRT e VTT. Os arquivos avulsos abertos aparecem logo abaixo. Os endereços antigos continuam valendo.
+- O calendário de estudo do Caderno começa recolhido, com a sequência atual e o recorde à vista.
+- A tela tem "Voltar ao início". O Calendário de revisões e a Fila do dia voltam para a tela de onde a pessoa veio, com o foco no botão usado.
+
 ## [3.60.2] - 2026-12-31
 
 ### Corrigido

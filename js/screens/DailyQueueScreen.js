@@ -34,6 +34,7 @@ import { ERROR_SESSION_TEXTS, markedText } from '../study/error-session-texts.js
 import { lessonTypeName } from '../study/notebook-types.js';
 import { isKeepsake } from '../study/review-mode.js';
 import { CALENDAR_TEXTS, dayCountText, overdueDaysText } from '../study/review-calendar-texts.js';
+import { backLinkHtml } from '../ui/backLink.js';
 import { hasNotebookInUse, openNotebookEntries, startOpenReview } from '../ui/openNotebooks.js';
 import { calendarLanguage, calendarNoticesHtml, onNewDay } from '../ui/reviewCalendar.js';
 import { toast } from '../ui/toast.js';
@@ -123,11 +124,7 @@ export class DailyQueueScreen {
     const known = openNotebookEntries().some((entry) => !entry.conflict);
     render(
       this.root.querySelector('[data-queue-body]'),
-      html`<p class="back-link">
-          <a href="#/"
-            ><span aria-hidden="true">←</span> ${translate(CALENDAR_TEXTS.back, language)}</a
-          >
-        </p>
+      html`${backLinkHtml(ROUTES.QUEUE, language)}
         <h1 class="queue__title" id="queueTitle">${translate(t.title, language)}</h1>
         ${calendarNoticesHtml(language)}
         ${

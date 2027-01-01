@@ -121,7 +121,7 @@ describe('visualizador: abrir', () => {
     expect(navigations).toEqual([
       {
         route: 'revisar?area=pdf',
-        params: { groups: [{ format: 'PDF', files: [saved] }], ownFile: true },
+        params: { files: [saved] },
       },
     ]);
   });
