@@ -30,6 +30,9 @@ Tarefa: Gerar de uma vez os arquivos finais do guia de uso, revisar toda a docum
 - CLAUDE.md e CONTRIBUTING.md com as regras que valem depois do rebrand.
 - docs/plans/PLANO-EXTENSOES.md continua como plano futuro: conferir que a seção 16 descreve o que os Prompts 32 e 40 fizeram (endereço e aviso de versão) e que a lista de arquivos empacotados e a porta js/platform/ continuam com o Prompt 43 (Decisão 34). Não implementar nada dele.
 
+## 3a. Rotina das dependências (Decisão 130)
+- Escrever no CONTRIBUTING.md a revisão dos componentes depois do lançamento, a partir do inventário do Prompt 29: quando fazer (aviso de segurança, falha ou prazo combinado com o dono) e como registrar cada um (manter, investigar, atualizar ou substituir). Versão nova, sozinha, não é motivo para atualizar.
+
 ## 4. Plano de melhorias
 - Fechar as fases concluídas e deixar claro o que ficou para depois, com o motivo.
 - Aplicar a "Organização documental recomendada" da seção 9, se ainda fizer sentido.

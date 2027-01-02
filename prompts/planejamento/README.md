@@ -28,8 +28,6 @@ Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explic
 **Notion do dono do projeto.** Um link não prova acesso: confirmar que o conteúdo abriu; se não abrir, registrar a limitação e não deduzir o conteúdo. O documento de identidade visual em `contexto/` é uma cópia de 07/12/2026. As decisões sobre as ideias do Notion estão em `DECISOES.md`.
 
 - Plano de Desenvolvimento — SkillHNotes, hoje na página "Caminho: fila, etapas e planos futuros" (a página antiga foi apagada): https://app.notion.com/p/435345e2044381db8bb6dd0d29d3fad5
-- SkillHNotes — Novas ideias para avaliação e expansão: https://app.notion.com/p/SkillhNotes-Novas-ideias-para-avalia-o-e-expans-o-42f345e20443801498b7c67ed34af6a0
-- Referências novas para o README: https://app.notion.com/p/Referencias-novas-para-o-texto-readme-42e345e20443804781e7c8cfea17945a
 
 **Guias de método** (usados no ciclo 05):
 

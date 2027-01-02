@@ -47,6 +47,7 @@ Apresentar as opções e aguardar a decisão do dono do projeto:
 - Atualizar a regra "Termo 'Lição'" do CLAUDE.md: a partir daqui não há mais nomes com "sessão" no Caderno.
 - Distinguir no aviso a conversão de Cadernos v1 e a recusa dos materiais e progressos avulsos da versão 3.
 - Não fazer substituição global cega.
+- Plano de volta (Decisão 130): dizer o que acontece se a 4.0.0 precisar sair do ar. A versão 3 não abre os arquivos da 4.0.0; por isso, a saída preferida é corrigir com uma versão 4.0.x, e não republicar a 3. Testar também a troca de cache do service worker nos dois sentidos.
 
 ## 5. Rebranding
 - Atualizar index.html, manifest.json, metadados do PWA, títulos, a identificação dos PDFs e EPUBs (incluindo os do Caderno) e os textos da interface nos 8 idiomas de IDIOMAS_INTERFACE. Não traduzir conteúdo do usuário.

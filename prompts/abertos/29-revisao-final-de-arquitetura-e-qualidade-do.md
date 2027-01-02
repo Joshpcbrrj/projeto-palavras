@@ -23,6 +23,7 @@ Tarefa: Diagnosticar a divisão do projeto e a qualidade do código, propor melh
   - Testes: comportamento observável, fragilidade, cobertura por área. Cobertura o mais perto possível de 100%, sem comentários de ignorar cobertura.
   - O que o Prompt 15 (feito) registrou como "fica para o Prompt 29" no plano (Q3).
   - Testes de mutação (Stryker), opcional: propor um teste nos módulos puros (js/study/, js/contracts/package.js), medir o tempo e, se valer, um workflow semanal que não bloqueia o merge. Dependência nova só com aprovação.
+- Inventário dos componentes (Decisão 130): o que vai ao navegador, as ferramentas de desenvolvimento, as Actions e os recursos externos (CDN, vozes, fontes), com origem, licença e versão declarada e carregada. Dizer quais o Dependabot acompanha e quais precisam de conferência manual. Problema de licença ou de segurança entra como achado priorizado.
 - Preparar o rebrand: listar o que o Prompt 32 vai mudar (nome do app, `APP.id` e marcadores, campos e arquivos dos formatos que ainda têm nomes em português, como `sessoes` e `sessao-N.xhtml`), com os riscos de cada grupo. Os identificadores do código já estão em inglês desde o Prompt 16 (feito).
 - Entregar um relatório com o mapa atual, problemas priorizados de P0 a P3 e uma proposta de reorganização (estrutura de pastas antes e depois). Aguardar aprovação.
 
