@@ -31,6 +31,7 @@ export function answerQuiz(screen, index) {
   const selected = screen.quizOptions[index];
   if (!selected) return;
   screen.quizSolved = true;
+  screen.recordAnswer(selected.correta);
   screen.setPendingChanges(true);
   const buttons = $('#quizOptions', screen.root).querySelectorAll('[data-quiz-option]');
   buttons.forEach((button, i) => {

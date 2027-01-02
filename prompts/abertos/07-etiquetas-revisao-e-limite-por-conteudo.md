@@ -24,7 +24,7 @@ Pedido do dono (12 e 17/12/2026): "O usuário também deve ter uma tag para as l
 
 ## Decisões
 
-- **Em vigor:** 9, 21, 33, 41, 42, 53, 73, 75, 79 (08 e 11 a 15), 81 (c, g e h), 94, 97e, 100 (l e p), 102n e 124 (f e g). Onde a 53(d) mantém as datas ao trocar o modo, vale a 79-13, que recalcula a próxima.
+- **Em vigor:** 9, 21, 33, 41, 42, 53, 73, 75, 79 (08 e 11 a 15), 81 (c, g e h), 94, 97e, 100 (l e p), 102n, 124 (f e g) e 129 (d). Onde a 53(d) mantém as datas ao trocar o modo, vale a 79-13, que recalcula a próxima.
 - **Abertas, para o quadro da parte que as usa:** os itens "Analisar e propor no plano".
 - **Aberta, para o quadro do PR 1a:** a [questão 12](../decisoes/12-modo-de-visualizacao.md) (V1 a V4) diz que bloqueia o plano deste prompt, e o ciclo 05 do Prompt 3 não a respondeu. Recomendação: a tela de visualização fica fora daqui, num prompt próprio, com a posição escolhida pelo dono.
 
@@ -58,6 +58,8 @@ Duas partes, a 1/2 em três PRs (ciclo 05 do Prompt 6), nesta ordem, cada um com
 - **Decidido:** aparecem no editor do conteúdo, no card e no livro, na linha "Estudo: …" do início do conteúdo.
 - **Precedência:** o valor gravado no conteúdo, depois o padrão do Caderno e, por último, o do tipo. Mudar um padrão nunca altera os conteúdos que já existem.
 - **Regra num lugar só:** um módulo puro de `js/study/` calcula o padrão e o valor efetivo.
+- **Decidido (129d):** o quiz também é uma opção de estudo, em Palavras e Frases, ligada por padrão e desligável na edição do conteúdo.
+- **Analisar e propor no plano (129d):** o que "ligado" faz (o quiz oferecido em "Configurar" ou já marcado), o que acontece sem dois significados diferentes, que o quiz exige hoje, e se o quiz de Frases, que ainda não existe, cabe no 1a ou vai num PR próprio.
 - **Analisar e propor no plano:** os nomes e o formato dos campos, o que o validador recusa e como a linha "Estudo: …" convive com as etiquetas `#`. Recomendação: Tradução e Shadowing só aparecem na tela na 2/2, quando funcionarem.
 
 ### Revisão por conteúdo (1a)

@@ -1,5 +1,6 @@
 import {
   WORDS,
+  download,
   holdVoices,
   open,
   endStudy,
@@ -8,6 +9,7 @@ import {
   startStudy,
   test,
   checkAccessibility,
+  toggle,
 } from './support.js';
 
 test('estuda uma lista de palavras até o fim da sessão', async ({ page }) => {
@@ -42,6 +44,60 @@ test('estuda as frases de um texto', async ({ page }) => {
   await startStudy(page, 'The sun rises early');
   await page.click('#btnNext');
   await expect(page.locator('#flashcardText')).toContainText('Birds sing in the garden');
+});
+
+/** Responde a frase do ditado que está na tela e passa para a próxima. */
+async function answerDictation(page, answer) {
+  await page.fill('#dictationAnswer', answer);
+  await page.click('#btnCheckDictation');
+  await expect(page.locator('#dictationFeedback')).toContainText('Original');
+  await page.click('#btnNext');
+}
+
+test('repete só o que faltou e volta ao resultado com todos os itens', async ({ page }) => {
+  const sentences = ['The sun rises early', 'Birds sing here', 'We drink coffee'];
+  await open(page, 'frases');
+  await page.fill('#textInput', sentences.join('\n'));
+  await page.click('#btnContinue');
+  await page.selectOption('#cfgLanguage', 'en-US');
+  await page.click('.more-options__title');
+  await toggle(page, '#cfgAudio', false);
+  await toggle(page, '#cfgShuffle', false);
+  await toggle(page, '#cfgDictation', true);
+  await page.click('#btnStart');
+
+  await answerDictation(page, sentences[0]);
+  await answerDictation(page, 'wrong');
+  await answerDictation(page, 'wrong');
+  await expect(page.getByRole('heading', { name: 'Estudo concluído!' })).toBeVisible();
+  await checkAccessibility(page, 'Resultado com itens que faltaram');
+
+  await page.getByRole('button', { name: 'Repetir só o que faltou (2)' }).click();
+  await expect(page.getByText('Repetindo só o que faltou.')).toBeVisible();
+  await expect(page.locator('#studyCounter')).toHaveText('Frase 1 de 2');
+  await checkAccessibility(page, 'Rodada do que faltou');
+  await page.click('#btnRevealDictation');
+  const original = page.locator('#dictationFeedback .dictation-practice__line').first();
+  const shown = (await original.innerText()).replace('Original: ', '').trim();
+  await page.click('#btnNext');
+  await answerDictation(
+    page,
+    sentences.slice(1).find((sentence) => sentence !== shown)
+  );
+
+  await expect(page.getByText('Você acertou 1 de 2. Ainda falta 1.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rodada concluída' })).toBeFocused();
+  await checkAccessibility(page, 'Fim da rodada');
+  await page.getByRole('button', { name: 'Repetir o que ainda falta (1)' }).click();
+  await answerDictation(page, shown);
+  await expect(page.getByText('Você acertou tudo nesta rodada.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Voltar ao resultado' }).click();
+  await expect(page.getByRole('button', { name: 'Repetir só o que faltou (2)' })).toBeFocused();
+  const { bytes } = await download(page, () => page.click('#btnSaveProgress'));
+  const saved = JSON.parse(bytes.toString('utf8'));
+  expect(saved.material.itens).toEqual(sentences);
+  expect(saved.sessao.itens).toEqual(sentences);
 });
 
 test.describe('sem voz para o idioma do material', () => {

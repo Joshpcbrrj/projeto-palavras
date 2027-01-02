@@ -57,9 +57,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // O "Texto com tradução" (3.66.0, Decisão 125) acrescenta "Este Caderno recebe:" (screens/notebook.css), a
 // grade de Idiomas em duas colunas (screens/home.css) e o lugar de "Estudar agora" (screens/content.css):
 // de 861 para 867 regras.
+// "Repetir só o que faltou" (3.67.0, Decisão 129) acrescenta a linha das marcas e a nota do treino no
+// resultado (screens/study.css): de 867 para 869 regras.
 const REFERENCE = Object.freeze({
-  sha256: '09ce399d1d5501cbe75d12bd9fac29c3f2f129cf0b23737b955e175b98422a18',
-  rules: 867,
+  sha256: '44910607a209602d3fe23720297f6a4ed68e3a914dde15ad8505f21c1661fbfc',
+  rules: 869,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

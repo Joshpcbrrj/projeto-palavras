@@ -10,10 +10,33 @@ import { speaker } from '../../audio/index.js';
 import { nextReview } from '../../contracts/package.js';
 import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';
+import { ROUND_NOTICE } from '../../study/practice-round.js';
 import { SESSION_STATES, StudySession } from '../../study/session.js';
 import { toggle, bindSpeed, speedControl, voiceStatusBox } from '../../ui/components.js';
 import { isDialogOpen } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
+
+/** Sessão com os itens, ligada à tela; quem chama mostra o passo e inicia. */
+export function createSession(screen, items) {
+  const c = screen.config;
+  screen.dictationSolved = false;
+  screen.quizSolved = false;
+  return new StudySession({
+    itens: items,
+    intervalMs: c.tempo * 1000,
+    speak: (item, signal) =>
+      !screen.activeListening && c.audioAutomatico
+        ? screen.pronounce(item, signal)
+        : Promise.resolve(),
+    onShow: (item, index, total) => screen.showItem(item, index, total),
+    onStateChange: (state) => screen.updateState(state),
+    waitForManualAdvance: screen.activeListening || screen.dictationMode || screen.quizMode,
+    onFinish: () => {
+      screen.updateReview();
+      screen.goTo(3);
+    },
+  });
+}
 
 export function startSession(screen, items, resumeState) {
   const c = screen.config;
@@ -35,27 +58,12 @@ export function startSession(screen, items, resumeState) {
   if (screen.lessonReview) screen.progressByItem = screen.reviewProgress();
   screen.setPendingChanges(true);
   screen.marcacoesEscuta.clear();
+  screen.answers.clear();
   resumeState?.marcacoesEscuta?.forEach(({ indice: index, marcacao: mark }) =>
     screen.marcacoesEscuta.set(index, mark)
   );
-  screen.dictationSolved = false;
-  screen.quizSolved = false;
 
-  screen.sessao = new StudySession({
-    itens: list,
-    intervalMs: c.tempo * 1000,
-    speak: (item, signal) =>
-      !screen.activeListening && c.audioAutomatico
-        ? screen.pronounce(item, signal)
-        : Promise.resolve(),
-    onShow: (item, index, total) => screen.showItem(item, index, total),
-    onStateChange: (state) => screen.updateState(state),
-    waitForManualAdvance: screen.activeListening || screen.dictationMode || screen.quizMode,
-    onFinish: () => {
-      screen.updateReview();
-      screen.goTo(3);
-    },
-  });
+  screen.sessao = createSession(screen, list);
   if (resumeState) {
     resumeState.vistos?.forEach((index) => screen.sessao.vistos.add(index));
     screen.sessao.segundosAtivos = resumeState.segundosAtivos || 0;
@@ -68,14 +76,20 @@ export function studyHtml(screen) {
   const s = screen.sessao;
   return html`
     <div class="card study">
-      <p
-        class="field__help field__help--notice"
-        id="studyChangesNotice"
-        role="status"
-      >
-        O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
-        para guardá-lo no arquivo.
-      </p>
+      ${
+        screen.round
+          ? html`<p class="field__help field__help--notice" role="status" data-round-notice>
+              <strong>🎯 Repetindo só o que faltou.</strong> <span>${ROUND_NOTICE}</span>
+            </p>`
+          : html`<p
+              class="field__help field__help--notice"
+              id="studyChangesNotice"
+              role="status"
+            >
+              O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de
+              sair para guardá-lo no arquivo.
+            </p>`
+      }
       ${voiceStatusBox()}
       <div class="study__top">
         <span id="studyCounter" class="study__counter"
@@ -405,7 +419,8 @@ export function endSession(screen) {
 
 export function updateReview(screen) {
   const s = screen.sessao;
-  if (!s) return;
+  // A rodada do que faltou é treino: não conta como revisão.
+  if (!s || screen.round) return;
   // Revisar um material conta como uma revisão concluída: agenda a próxima (uma vez por abertura).
   if (screen.material && s.state === SESSION_STATES.FINISHED && !screen.advancedReview) {
     screen.advancedReview = true;

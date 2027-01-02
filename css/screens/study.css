@@ -161,6 +161,14 @@ html:has(.screen--steady) {
   margin-bottom: 1rem;
 }
 
+.result__message {
+  margin-bottom: 1.1rem;
+}
+
+.result__note {
+  margin-top: 0.9rem;
+}
+
 /* A lista dos itens abre no cartão do resultado, que é centralizado. */
 .result .item-list {
   text-align: start;

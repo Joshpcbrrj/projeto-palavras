@@ -38,6 +38,7 @@ Revisar cada conteúdo na data certa, estudando-o nos modos que já existem e re
 - Só entram os conteúdos na revisão ([Modo de revisão](review-mode.md)). Caderno de recordação não tem fila.
 - A fila do card, a do dia e o [calendário](review-calendar.md) partem da mesma função, `reviewCalendar`. A do card segue a ordem do Caderno.
 - Um conteúdo revisado hoje não volta hoje, nem se o fuso do aparelho mudar durante a visita. Se a data nova chegar antes de acabar o dia no fuso da revisão, o conteúdo conta em amanhã no card, no calendário e na fila do dia. A regra vale só na visita e com o Caderno aberto: o arquivo guarda a data que a revisão marcou. "Limpar cadernos" e "Continuar só com B", num [conflito entre cópias](notebook-conflicts.md), apagam a anotação da revisão, e a troca de fuso pode trazer o conteúdo de volta.
+- "Repetir só o que faltou" é treino: a sugestão e o progresso seguem as marcas da primeira passada, mesmo com "Concluir revisão" tocado no meio da rodada ([regras](study-sentences.md#repetir-só-o-que-faltou)).
 - Termos: "Entendi" e "Revisar" nos itens; "Lembrei" e "Preciso rever" no conteúdo. Nunca "fácil" e "difícil".
 
 ## Erros

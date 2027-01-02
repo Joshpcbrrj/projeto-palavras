@@ -7,11 +7,11 @@
  * A classe é o ponto de entrada do roteador e guarda o estado da tela; cada passo fica num
  * módulo de `js/screens/study/` (Prompt 2, Decisão 68), que recebe a tela como primeiro
  * parâmetro: `source.js` (Material), `settings.js` (Configurar), `session.js`, `listening.js`,
- * `quiz.js` e `dictation.js` (Estudar), `result.js` e `export.js` (Resultado). Os métodos de
- * mesmo nome aqui só repassam a chamada, e as chamadas entre os módulos passam pela tela (só
- * `result.js` chama direto o `bindExport` de `export.js`, que não é método da tela). A
- * lógica sem DOM fica em `js/study/` (`quiz-options.js`, `dictation-compare.js`,
- * `study-export.js`).
+ * `quiz.js` e `dictation.js` (Estudar), `result.js` e `export.js` (Resultado), e `round.js` (a
+ * rodada "Repetir só o que faltou"). Os métodos de mesmo nome aqui só repassam a chamada, e as
+ * chamadas entre os módulos passam pela tela (menos o `bindExport` de `export.js` e a rodada de
+ * `round.js`, que `result.js` chama direto). A lógica sem DOM fica em `js/study/`
+ * (`quiz-options.js`, `dictation-compare.js`, `practice-round.js`, `study-export.js`).
  */
 
 import { DEFAULT_UI_LANGUAGE, TYPES, typeName } from '../config.js';
@@ -55,6 +55,7 @@ import { quizQuestion, renderQuizOptions, answerQuiz } from './study/quiz.js';
 import { checkDictation, revealDictation, showDictationComparison } from './study/dictation.js';
 import { resultHtml, favoriteButtonHtml, itemDetailsHtml, bindResult } from './study/result.js';
 import { exportCardHtml } from './study/export.js';
+import { bindRoundResult, roundResultHtml } from './study/round.js';
 
 const STEPS = ['Material', 'Configurar', 'Estudar', 'Resultado'];
 
@@ -91,6 +92,11 @@ export class StudyScreen {
     this.quizSolved = false;
     this.quizOptions = [];
     this.marcacoesEscuta = new Map();
+    // Quiz e ditado: a primeira resposta de cada índice da sessão, certa ou não, só na memória.
+    this.answers = new Map();
+    // Rodada "Repetir só o que faltou": a sessão original guardada, ou null fora dela.
+    this.round = null;
+    this.restoredFields = null;
     this.listeningReadyToReveal = false;
     this.listeningRevealed = false;
     this.pendingChanges = false;
@@ -202,14 +208,16 @@ export class StudyScreen {
 
   /**
    * Progresso por item na revisão da lição: o anterior mais as marcações da sessão atual.
-   * "Estudar de novo" guarda as marcações da sessão anterior antes de começar outra.
+   * "Estudar de novo" guarda as marcações da sessão anterior antes de começar outra. Durante a
+   * rodada do que faltou, vale a sessão original.
    */
   reviewProgress() {
     if (!this.sessao) return this.progressByItem;
+    const { sessao: session, marcacoesEscuta: marks } = this.round?.original ?? this;
     return sessionProgress({
       anterior: this.progressByItem,
-      marks: this.marcacoesEscuta,
-      lessonItems: this.sessao.itens,
+      marks,
+      lessonItems: session.itens,
       dias: this.lessonReview.itemDays,
     });
   }
@@ -225,9 +233,10 @@ export class StudyScreen {
 
   /**
    * O aviso de alterações nasce visível no estudo e no resultado (a sessão começa marcando
-   * alterações) e depois segue esta marcação.
+   * alterações) e depois segue esta marcação. A rodada do que faltou não altera nada.
    */
   setPendingChanges(pending) {
+    if (this.round) return;
     this.pendingChanges = Boolean(pending);
     this.root?.querySelectorAll('#studyChangesNotice').forEach((notice) => {
       notice.hidden = !this.pendingChanges;
@@ -346,6 +355,12 @@ export class StudyScreen {
     return showCardInstruction(this, instruction, language);
   }
 
+  /** Guarda se a resposta do quiz ou do ditado estava certa. Vale a primeira de cada item. */
+  recordAnswer(correct) {
+    const { indice: index } = this.sessao;
+    if (!this.answers.has(index)) this.answers.set(index, correct);
+  }
+
   quizQuestion(item) {
     return quizQuestion(this, item);
   }
@@ -389,7 +404,7 @@ export class StudyScreen {
   // ------------------------------- Etapa 4: resultado (study/result.js e export.js)
 
   resultHtml() {
-    return resultHtml(this);
+    return this.round ? roundResultHtml(this) : resultHtml(this);
   }
 
   /** Botão de favorito de um item da lista do resultado. */
@@ -408,6 +423,6 @@ export class StudyScreen {
   }
 
   bindResult() {
-    return bindResult(this);
+    return this.round ? bindRoundResult(this) : bindResult(this);
   }
 }

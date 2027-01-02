@@ -5,6 +5,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.67.0] - 2027-01-02
+
+### Adicionado
+
+- "Repetir só o que faltou", no resultado de Palavras e Frases: uma rodada de treino com as frases marcadas "Preciso revisar", as palavras erradas no quiz e as frases erradas ou reveladas no ditado. No fim, dá para repetir o que ainda falta ou voltar ao resultado (Decisão 129). As marcas, as datas de revisão e os arquivos continuam os da primeira passada.
+
+### Corrigido
+
+- No resultado da escuta ativa, a linha "Entendi · Para revisar" não fica mais espremida entre os números.
+
 ### Ferramentas
 
 - Ao fim de cada turno com arquivos mudados, o Claude e o Codex conferem os documentos e o lint (Decisão 127). O gancho é editado em `.claude/settings.json`, e o `npm run instructions:sync` gera a cópia do Codex.

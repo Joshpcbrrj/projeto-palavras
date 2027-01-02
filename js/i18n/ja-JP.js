@@ -432,6 +432,22 @@ export default {
   'Marque palavras ou frases importantes na lista de estudo.':
     '学習リストで大切な単語や文に印を付けます。',
   'Estudar de novo': 'もう一度学習',
+  'Repetir só o que faltou ({n})': 'できなかったものだけ繰り返す ({n})',
+  'É só um treino: as marcas e as datas de revisão não mudam.':
+    'これは練習です。印と復習日は変わりません。',
+  'Repetindo só o que faltou.': 'できなかったものだけ繰り返しています。',
+  'Rodada concluída': 'ラウンド終了',
+  'Repetir o que ainda falta ({n})': 'まだ残っているものを繰り返す ({n})',
+  'Voltar ao resultado': '結果に戻る',
+  'Você acertou {atual} de {total}. Ainda falta 1.': '{total} 問中 {atual} 問正解。残り 1 問です。',
+  'Você acertou {atual} de {total}. Ainda faltam {n}.':
+    '{total} 問中 {atual} 問正解。残り {n} 問です。',
+  'Você entendeu {atual} de {total}. Ainda falta 1.':
+    '{total} 文中 {atual} 文を理解できました。残り 1 文です。',
+  'Você entendeu {atual} de {total}. Ainda faltam {n}.':
+    '{total} 文中 {atual} 文を理解できました。残り {n} 文です。',
+  'Você acertou tudo nesta rodada.': 'このラウンドは全問正解です。',
+  'Você entendeu tudo nesta rodada.': 'このラウンドはすべて理解できました。',
   'Ver palavras': '単語を表示',
   'Ver frases': '文を表示',
   'Ocultar palavras': '単語を隠す',

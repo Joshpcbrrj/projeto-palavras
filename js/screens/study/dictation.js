@@ -62,4 +62,5 @@ export function showDictationComparison(screen, answer, revealed = false) {
     ? 'Resposta revelada.'
     : `Corretas: ${correct} · Ausentes: ${missing} · Incorretas: ${incorrect}`;
   result.append(summary);
+  screen.recordAnswer(!revealed && missing === 0 && incorrect === 0);
 }

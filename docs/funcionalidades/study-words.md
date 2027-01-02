@@ -7,9 +7,9 @@
 | Estado   | Disponível                                                                                                                                                                                                                                                                                                                                                   |
 | Acesso   | Subpágina Idiomas, "Palavras" (`#/palavras`); "Estudar palavras capturadas" na tela Texto; arquivo aberto em "Ler"; conteúdo de Palavras em revisão                                                                                                                                                                                                          |
 | Módulos  | [`screens/StudyScreen.js`](../../js/screens/StudyScreen.js) e [`screens/study/`](../../js/screens/study/) (`quiz.js` e os passos comuns), [`study/quiz-options.js`](../../js/study/quiz-options.js), [`study/session.js`](../../js/study/session.js), [`text/extract.js`](../../js/text/extract.js), [`text/common-words.js`](../../js/text/common-words.js) |
-| Testes   | [`study-screen.test.js`](../../tests/study-screen.test.js), [`study-pure-steps.test.js`](../../tests/study-pure-steps.test.js), [`session.test.js`](../../tests/session.test.js), [`extract.test.js`](../../tests/extract.test.js), [`e2e/study.spec.js`](../../e2e/study.spec.js)                                                                           |
+| Testes   | [`study-screen.test.js`](../../tests/study-screen.test.js), [`study-round.test.js`](../../tests/study-round.test.js), [`study-pure-steps.test.js`](../../tests/study-pure-steps.test.js), [`session.test.js`](../../tests/session.test.js), [`extract.test.js`](../../tests/extract.test.js), [`e2e/study.spec.js`](../../e2e/study.spec.js)                 |
 | Formatos | [FORMATO-PDF](../FORMATO-PDF.md) e [FORMATO-PROGRESSO, "`sessao` em Palavras e Frases"](../FORMATO-PROGRESSO.md#sessao-em-palavras-e-frases)                                                                                                                                                                                                                 |
-| Decisões | 19                                                                                                                                                                                                                                                                                                                                                           |
+| Decisões | 19, 126(e) e 129                                                                                                                                                                                                                                                                                                                                             |
 | Origem   | [Prompt 2a (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/d6044e6ebbd34e59736b6e1ed7e5e8bf3e560983/prompts/feitos/02a-correcoes-do-estudo.md), [Prompt 87 (encerrado)](https://github.com/Joshpcbrrj/projeto-palavras/blob/3986c54938c8a83207e5d5b7b7b0f56a4ecae5cd/prompts/feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md)                 |
 
 ## Objetivo
@@ -23,6 +23,8 @@ Os mesmos quatro passos de [Frases](study-sentences.md): material, configurar, e
 ## Modos
 
 - **Quiz de reconhecimento:** palavra → significado ou significado → palavra. Até quatro opções: a resposta certa sempre entra, com até três distratores sorteados. Pede significados em pelo menos duas palavras ("Para usar o quiz, adicione significados a pelo menos duas palavras.").
+
+As palavras erradas no quiz podem ser treinadas de novo no resultado, com "Repetir só o que faltou". As regras estão em [Frases](study-sentences.md#repetir-só-o-que-faltou).
 
 ## Regras e limites
 
@@ -44,4 +46,4 @@ Espaço e Enter usam as mesmas funções dos botões. Com um diálogo aberto, os
 
 ## Evolução
 
-Fonética no modo Palavras: [Prompt 15](../../prompts/abertos/15-fonetica-no-modo-palavras-opcao-tela-e.md).
+Quiz como opção de cada conteúdo, em Palavras e Frases: [Prompt 7](../../prompts/abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisão 129d). Fonética no modo Palavras: [Prompt 15](../../prompts/abertos/15-fonetica-no-modo-palavras-opcao-tela-e.md).
