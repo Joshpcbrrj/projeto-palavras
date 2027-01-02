@@ -26,7 +26,7 @@ Começar um Caderno sem precisar de um material antes. O Caderno nasce com o pri
 ## Alternativas e cancelamento
 
 - Na subpágina Idiomas, o diálogo já vem com o tipo Idiomas.
-- Com "Texto com tradução" no primeiro conteúdo, o diálogo mostra um campo de tradução para cada trecho; dá para deixar algum para depois.
+- Com "Texto com tradução" no primeiro conteúdo, o diálogo mostra o idioma da tradução e um campo para cada trecho; dá para deixar algum para depois.
 - Um tipo de conteúdo que o tipo do Caderno não aceita mostra o aviso de tipo restrito, com "Tornar Misto" ([Editar Caderno](notebook-edit.md)).
 - Fechar ou cancelar o diálogo não cria nada.
 

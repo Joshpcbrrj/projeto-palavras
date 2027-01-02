@@ -55,7 +55,12 @@ export function passageRows(original, text, language, typed = {}) {
     return {
       trecho: passage.texto.trim(),
       chave: rowKey,
-      traducao: typed[rowKey] ?? (known ? writtenTranslation(aligned[old]) : ''),
+      // O trecho pode ser qualquer palavra, até "constructor".
+      traducao: Object.hasOwn(typed, rowKey)
+        ? typed[rowKey]
+        : known
+          ? writtenTranslation(aligned[old])
+          : '',
       marcado: known && marks.has(old),
       novo: !known,
     };
@@ -65,9 +70,13 @@ export function passageRows(original, text, language, typed = {}) {
 /** O pacote de onde vem a tradução antiga: a lição do Caderno ou o arquivo aberto. */
 const sourcePackage = (content) => content.licao?.conteudo ?? content.pacote;
 
+/** O Texto de Idiomas aberto de um arquivo só muda o título e a Nota (Decisão 83h). */
+const isReadOnly = (content) => content.tipo === LESSON_TYPES.TEXT && Boolean(content.pacote);
+
 /** O conteúdo tem a tradução de cada trecho: o tipo próprio ou um pacote que já a trazia. */
 export const hasTranslations = (content) =>
-  content.tipo === LESSON_TYPES.TRANSLATED || Boolean(sourcePackage(content)?.traducaoAlinhada);
+  content.tipo === LESSON_TYPES.TRANSLATED ||
+  (!isReadOnly(content) && Boolean(sourcePackage(content)?.traducaoAlinhada));
 
 /** Os trechos do conteúdo do editor, com a tradução de cada um; sem tradução, nenhum. */
 export const translationRows = (content) =>
@@ -88,18 +97,44 @@ export function alignedTranslations(rows) {
   return rows.map((row) => row.traducao.trim() || PENDING_TRANSLATION);
 }
 
+/** Os dois trechos têm o mesmo texto. */
+const sameText = (a, b) => passageKey(a.trecho) === passageKey(b.trecho);
+
+/** O texto do trecho sem a pontuação do fim, que muda quando ele é dividido. */
+const core = (row) => passageKey(row.trecho).replace(/[\p{P}\s]+$/u, '');
+
 /**
- * Corrigir um trecho do "Texto com tradução" não apaga a tradução dele: com o mesmo número de trechos
- * e um só diferente, a tradução passa para o trecho corrigido.
+ * Mudar o texto do "Texto com tradução" não troca nem apaga as traduções: os trechos iguais, antes e
+ * depois do ponto mudado, ficam com a deles, também quando se repetem; o único trecho corrigido leva a
+ * dele, e, dividido, ela fica no maior pedaço. Para os outros vale a que já foi escrita para o trecho.
  * @param {object[]} before os trechos antes da mudança do texto
  * @param {object[]} after os trechos depois dela
- * @returns {Record<string, string>} o que acrescentar ao que foi escrito (`typed`)
+ * @returns {Record<string, string>} a tradução de cada trecho de `after`, pela chave (`typed`)
  */
-export function carriedTranslation(before, after) {
-  if (before.length !== after.length) return {};
-  const changed = after.flatMap((row, index) => (row.chave === before[index].chave ? [] : [index]));
-  if (changed.length !== 1) return {};
-  const [index] = changed;
-  const { traducao } = before[index];
-  return traducao && !after[index].traducao ? { [after[index].chave]: traducao } : {};
+export function carriedTranslations(before, after) {
+  const shortest = Math.min(before.length, after.length);
+  let start = 0;
+  while (start < shortest && sameText(before[start], after[start])) start += 1;
+  let end = 0;
+  while (end < shortest - start && sameText(before.at(-1 - end), after.at(-1 - end))) end += 1;
+
+  const shift = after.length - before.length;
+  const values = after.map((row, index) => {
+    if (index < start) return before[index].traducao;
+    return index >= after.length - end ? before[index - shift].traducao : row.traducao;
+  });
+  const left = before.slice(start, before.length - end);
+  const fresh = after.slice(start, after.length - end);
+  const [changed, ...others] = left;
+  fresh.forEach((row, index) => {
+    const at = left.findIndex((old) => sameText(old, row));
+    if (at >= 0) values[start + index] = left.splice(at, 1)[0].traducao;
+  });
+  if (left.length && !others.length && changed.traducao) {
+    const pieces =
+      fresh.length === 1 ? fresh : fresh.filter((row) => core(changed).includes(core(row)));
+    const [longest] = [...pieces].sort((a, b) => b.trecho.length - a.trecho.length);
+    if (longest) values[after.indexOf(longest)] = changed.traducao;
+  }
+  return Object.fromEntries(after.map((row, index) => [row.chave, values[index]]));
 }

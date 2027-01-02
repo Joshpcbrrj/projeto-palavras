@@ -18,12 +18,13 @@ import {
   newContent,
   notebookTypeFor,
 } from '../js/study/content-editor.js';
+import { prepareExportPackage } from '../js/services/export.js';
 import { sessionPool } from '../js/study/error-session.js';
 import { receivedTypes } from '../js/study/notebook-types.js';
 import {
   PENDING_TRANSLATION,
   alignedTranslations,
-  carriedTranslation,
+  carriedTranslations,
   hasTranslations,
   passageRows,
   translationRows,
@@ -61,19 +62,72 @@ describe('os trechos desde o zero', () => {
     expect(rows.map((row) => row.traducao)).toEqual(['Certo.', 'Direita.']);
   });
 
-  test('corrigir um trecho leva a tradução dele; mudar dois ou o total de trechos, não', () => {
-    const rows = (texto, traducoes = DONE) => translationRows(draft({ texto, traducoes }));
-    const before = rows('I live here. The rent went up.');
-    expect(carriedTranslation(before, rows('I live here. The rent rose.'))).toEqual({
-      'The rent rose.': 'O aluguel subiu.',
+  test('o trecho pode ser qualquer palavra, até uma que todo objeto tem', () => {
+    const rows = translationRows(draft({ texto: 'constructor\ntoString' }));
+    expect(rows.map((row) => row.traducao)).toEqual(['', '']);
+  });
+
+  describe('mudar o texto não troca nem apaga as traduções', () => {
+    const rows = (texto, traducoes = {}) => translationRows(draft({ texto, traducoes }));
+    /** As traduções depois de o texto passar por cada uma das versões, como numa digitação. */
+    const after = (start, traducoes, ...versions) => {
+      let before = rows(start).map((row, index) => ({ ...row, traducao: traducoes[index] }));
+      let typed = Object.fromEntries(before.map((row) => [row.chave, row.traducao]));
+      for (const version of versions) {
+        typed = { ...typed, ...carriedTranslations(before, rows(version, typed)) };
+        before = rows(version, typed);
+      }
+      return before.map((row) => row.traducao);
+    };
+    const TWO = 'I live here. The rent went up.';
+
+    test.each([
+      ['corrigir um', TWO, ['A', 'B'], ['I live here. The rent rose.'], ['A', 'B']],
+      ['nada mudou', TWO, ['A', 'B'], [TWO], ['A', 'B']],
+      ['mudar dois de uma vez', TWO, ['A', 'B'], ['We left. It rose.'], ['', '']],
+      ['tirar um', TWO, ['A', 'B'], ['I live here.'], ['A']],
+      ['apagar tudo e colar de novo', TWO, ['A', 'B'], ['', TWO], ['A', 'B']],
+      ['um novo no começo', TWO, ['A', 'B'], [`Hi. ${TWO}`], ['', 'A', 'B']],
+      [
+        'corrigir o primeiro de dois iguais',
+        'Right. Right. Go.',
+        ['A', 'B', 'C'],
+        ['Wrong. Right. Go.'],
+        ['A', 'B', 'C'],
+      ],
+      [
+        'corrigir o segundo de dois iguais',
+        'Right. Right. Go.',
+        ['A', 'B', 'C'],
+        ['Right. Wrong. Go.'],
+        ['A', 'B', 'C'],
+      ],
+      [
+        'trocar de lugar',
+        'One. Two. Three.',
+        ['A', 'B', 'C'],
+        ['Two. Three. One.'],
+        ['B', 'C', 'A'],
+      ],
+      [
+        'escrever antes, letra a letra',
+        'I live.',
+        ['A'],
+        ['H I live.', 'Hi I live.', 'Hi. I live.'],
+        ['', 'A'],
+      ],
+      ['dividir', 'I live here And work.', ['A'], ['I live here. And work.'], ['A', '']],
+      ['colar outro texto sobre o único trecho', 'I live here.', ['A'], ['One. Two.'], ['', '']],
+      ['sem tradução antes', 'I live.', [''], ['I left.'], ['']],
+    ])('%s', (_name, start, traducoes, versions, expected) => {
+      expect(after(start, traducoes, ...versions)).toEqual(expected);
     });
-    expect(carriedTranslation(before, before)).toEqual({});
-    expect(carriedTranslation(before, rows('We live here. The rent rose.'))).toEqual({});
-    expect(carriedTranslation(before, rows('I live here.'))).toEqual({});
-    // Sem tradução antes, ou com uma já escrita para o trecho novo, nada passa.
-    expect(carriedTranslation(rows('A. B.', {}), rows('A. C.', {}))).toEqual({});
-    const typed = { ...DONE, 'The rent rose.': 'Aumentou.' };
-    expect(carriedTranslation(before, rows('I live here. The rent rose.', typed))).toEqual({});
+
+    test('a tradução mais nova vale sobre a que ficou de um texto intermediário', () => {
+      const typed = { 'I live here': 'antiga', 'I live': 'nova' };
+      const carried = carriedTranslations(rows('I live', typed), rows('I live here', typed));
+      expect(carried).toEqual({ 'I live here': 'nova' });
+    });
   });
 });
 
@@ -127,6 +181,54 @@ describe('do editor ao arquivo', () => {
       'traduzido'
     );
     expect(textExportPackage(screen(undefined), options)).not.toHaveProperty('tipoConteudo');
+  });
+});
+
+describe('reabrir um arquivo', () => {
+  const studied = () =>
+    createPackage({
+      ...contentPackage(draft({ traducoes: DONE })),
+      marcacoesTexto: [1],
+      fonte: { titulo: 'Blog', url: 'https://example.com/a' },
+      nivel: 'intermediate',
+      revisao: { etapa: 2, intervaloDias: 7, proxima: '2027-01-09', historico: [] },
+    });
+
+  test('o que o estudo guardou continua: trechos "Revisar", revisão, fonte e nível', () => {
+    const before = studied();
+    const content = { ...contentFromPackage(before), texto: 'Hi. I live here. The rent went up.' };
+    const saved = contentPackage(content);
+    expect(saved).toMatchObject({ marcacoesTexto: [2], fonte: before.fonte, nivel: before.nivel });
+    expect(saved.revisao).toEqual(before.revisao);
+    expect([before.revisao, before.fonte, before.nivel].every(Boolean)).toBe(true);
+    expect(saved.preferenciasEstudo).toEqual(before.preferenciasEstudo);
+    expect(contentLessonInput(content).marcacoesTexto).toEqual([2]);
+    const notebook = createWrittenNotebook(
+      { idioma: 'en-US', licao: contentLessonInput(content) },
+      { hoje: DAY }
+    );
+    expect(notebook.sessoes[0].conteudo.marcacoesTexto).toEqual([2]);
+  });
+
+  test('o idioma da tradução fica, mesmo antes da primeira tradução', () => {
+    const saved = contentPackage(draft({ idiomaDestino: 'fr-FR' }));
+    expect(saved.traducaoAlinhada).toBeUndefined();
+    expect(saved.idiomaDestino).toBe('fr-FR');
+    expect(contentLessonInput(draft({ idiomaDestino: 'fr-FR' })).idiomaDestino).toBe('fr-FR');
+  });
+
+  test('o PDF e o EPUB levam o idioma da tradução escrita, e não o das telas de estudo', async () => {
+    const pkg = contentPackage(draft({ traducoes: DONE, idiomaDestino: 'fr-FR' }));
+    const { pacote } = await prepareExportPackage(pkg, { translate: false });
+    expect(pacote.idiomaDestino).toBe('fr-FR');
+  });
+
+  test('o Texto de Idiomas não oferece traduções que não seriam salvas', () => {
+    const { tipoConteudo: _type, ...pkg } = studied();
+    const content = contentFromPackage(createPackage(pkg));
+    expect(content.tipo).toBe('texto');
+    expect(hasTranslations(content)).toBe(false);
+    expect(contentPackage(content).traducaoAlinhada).toEqual(Object.values(DONE));
   });
 });
 

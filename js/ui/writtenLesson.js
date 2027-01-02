@@ -14,6 +14,7 @@ import {
   DEFAULT_LANGUAGE,
   DEFAULT_UI_LANGUAGE,
   LANGUAGES,
+  LESSON_TYPES,
   NOTEBOOK_TYPES,
   TYPES,
   languageVariants,
@@ -25,6 +26,7 @@ import { notebookErrorMessage } from '../study/notebook-material.js';
 import { MAX_TITLE } from '../study/notebook-manage.js';
 import { lessonTypeMode, notebookType, perLessonLanguage } from '../study/notebook-types.js';
 import { createWrittenNotebook } from '../study/written-lesson.js';
+import { languageSelect } from './components.js';
 import { CREATE_NOTEBOOK_TEXTS } from './notebookActions.js';
 import {
   bindNotebookOptions,
@@ -116,6 +118,13 @@ function writtenLessonHtml() {
         <span data-text-help hidden>${t.textoLivre}</span>
       </span>
     </label>
+    <div data-written-target hidden>
+      ${languageSelect({
+        id: 'writtenTargetLanguage',
+        value: settings.get('idiomaDestino'),
+        label: 'Idioma da tradução',
+      })}
+    </div>
     <div class="content-translations" data-written-translations hidden></div>`;
 }
 
@@ -140,6 +149,7 @@ function bindWrittenLesson(dialog, { notebookType: type, notebook, only, tipo })
     const isText = lessonTypeMode(chosen) === TYPES.TEXT;
     dialog.querySelector('[data-items-help]').hidden = isText;
     dialog.querySelector('[data-text-help]').hidden = !isText;
+    dialog.querySelector('[data-written-target]').hidden = chosen !== LESSON_TYPES.TRANSLATED;
   };
   const text = dialog.querySelector('#writtenLessonText');
   const language = dialog.querySelector('#writtenLanguage');
@@ -162,13 +172,16 @@ function bindWrittenLesson(dialog, { notebookType: type, notebook, only, tipo })
   return {
     summary: () => details.summary(),
     read: () => {
-      const traducaoAlinhada = translations.read();
+      const written = details.read();
       return {
-        ...details.read(),
+        ...written,
         titulo: dialog.querySelector('#writtenLessonTitle').value,
         texto: text.value,
-        ...(traducaoAlinhada
-          ? { traducaoAlinhada, idiomaDestino: settings.get('idiomaDestino') }
+        ...(written.tipo === LESSON_TYPES.TRANSLATED
+          ? {
+              traducaoAlinhada: translations.read(),
+              idiomaDestino: dialog.querySelector('#writtenTargetLanguage').value,
+            }
           : {}),
       };
     },

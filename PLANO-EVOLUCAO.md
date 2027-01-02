@@ -571,3 +571,5 @@ Aprendizado: `finishBack` apagava as origens ao entrar em Idiomas, no editor e e
 **Rodada de Idiomas, 1 (feito): Texto com tradução (3.66.0, 02/01/2027):** o Caderno de Idiomas passa a receber um texto com a tradução escrita pela pessoa, e os tipos aceitos ficam à vista (Decisão 125a a c). O formato não ganhou campo: o tipo usa a `traducaoAlinhada`, que já existia.
 
 Aprendizado: a lista de traduções só é guardada completa, e por isso o trecho que falta precisa de uma marca. O PDF devolve "…" como "...", e só o teste de recuperação mostrou isso. "Estudar agora" troca de tela por código e não passa pela pergunta de sair; a tela de Textos passou a saber que o texto ainda não foi salvo.
+
+Revisão em contexto limpo (Decisão 122): 11 achados, todos reais, nenhum falso nem fora do escopo. Dez perdiam ou trocavam algo que a pessoa escreveu ou escolheu (a tradução, o idioma dela, as etiquetas, o tipo ou os trechos "Revisar"), e um travava o editor com a palavra "constructor". Os testes anteriores passavam porque mudavam o texto uma vez só; os novos passam por uma sequência de versões, como numa digitação.

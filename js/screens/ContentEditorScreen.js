@@ -28,7 +28,7 @@ import {
 } from '../study/content-edit.js';
 import { needsMixed } from '../study/notebook-type-change.js';
 import { lessonType, notebookType, perLessonLanguage } from '../study/notebook-types.js';
-import { carriedTranslation, translationRows } from '../study/passage-translations.js';
+import { carriedTranslations, translationRows } from '../study/passage-translations.js';
 import {
   CONTENT_EDITOR_TEXTS,
   changeContentType,
@@ -207,6 +207,11 @@ export class ContentEditorScreen {
     this.types = editTypes();
   }
 
+  /** O editor veio de um Caderno: a edição ou o "Novo conteúdo" dele. */
+  inNotebook() {
+    return Boolean(this.edit || this.destino);
+  }
+
   /** Há algo escrito que ainda não entrou num Caderno. */
   dirty() {
     return (
@@ -222,7 +227,7 @@ export class ContentEditorScreen {
       this.deps.redirect(this.leaveTo);
       return;
     }
-    const fromNotebook = Boolean(this.edit || this.destino);
+    const fromNotebook = this.inNotebook();
     // O cartão fica em Idiomas; o arquivo aberto pela tela inicial volta para ela.
     const fromLanguages =
       this.type === LESSON_TYPES.TRANSLATED && backOrigin(contentRoute(this.type)) === undefined;
@@ -428,7 +433,10 @@ export class ContentEditorScreen {
     // Ao editar, o título da barra é o da lição, sem o tipo.
     const title = r.querySelector('[data-content-type-title]');
     if (title) render(title, typeTitleHtml(type));
-    render(r.querySelector('[data-content-study-slot]'), studyButtonHtml(this.content, this.edit));
+    render(
+      r.querySelector('[data-content-study-slot]'),
+      studyButtonHtml(this.content, { inNotebook: this.inNotebook() })
+    );
     render(r.querySelector('[data-content-translation-area]'), translationAreaHtml(this.content));
     this.drawTranslations();
     this.drawPreview();
@@ -437,7 +445,7 @@ export class ContentEditorScreen {
   /** O texto mudou: no "Texto com tradução", o trecho corrigido fica com a tradução dele. */
   changeText(before) {
     if (this.guided()) {
-      const carried = carriedTranslation(before, translationRows(this.content));
+      const carried = carriedTranslations(before, translationRows(this.content));
       this.content = { ...this.content, traducoes: { ...this.content.traducoes, ...carried } };
     }
     this.drawTranslations();

@@ -27,10 +27,11 @@ Escrever um conteúdo de qualquer tipo, que nasce avulso e pode ir depois para u
 
 O quarto cartão de [Idiomas](home-screen.md) (Decisão 125). A pessoa escreve ou cola o texto, escolhe o idioma dele e o da tradução, e o editor mostra um campo de tradução embaixo de cada trecho.
 
-- Corrigir um trecho mantém a tradução dele. Trechos iguais têm traduções separadas.
+- Corrigir um trecho mantém a tradução dele e a dos outros, também quando há trechos iguais. Ao dividir um trecho, a tradução fica no maior pedaço.
+- Reabrir um arquivo já estudado e salvar de novo mantém os trechos "Revisar" e a revisão marcada.
 - Dá para salvar antes do fim: o editor conta as traduções escritas ("2 de 5") e marca os trechos que faltam. No livro, o trecho sem tradução mostra "…"; ao reabrir, o campo volta vazio.
 - A prévia traz cada trecho com a tradução embaixo.
-- "Estudar agora" abre o texto em [Textos](study-text.md), com a tradução. Como ainda não foi salvo, sair de lá pergunta antes.
+- "Estudar agora" abre o texto em [Textos](study-text.md), com a tradução. Como ainda não foi salvo, sair de lá pergunta antes. O botão não aparece no "Novo conteúdo" de um Caderno: ali, o conteúdo entra no Caderno e se estuda no card.
 - Uma versão do app anterior à 3.66.0 recusa o Caderno com este tipo: é preciso atualizar o app.
 
 ## Alternativas e cancelamento

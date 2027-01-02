@@ -11,6 +11,8 @@ const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/Review
 const { clearNotebooks, openCreatedNotebook, openNotebookEntries } =
   await import('../js/ui/openNotebooks.js');
 const { openCreateWrittenNotebook } = await import('../js/ui/writtenLesson.js');
+const { openCreateNotebook } = await import('../js/ui/notebookActions.js');
+const { openAppendLesson } = await import('../js/ui/addToNotebook.js');
 const { PASSAGE_TEXTS } = await import('../js/ui/passageTranslations.js');
 const { RECEIVED_TYPES_TEXTS } = await import('../js/ui/receivedTypes.js');
 const { createWrittenNotebook } = await import('../js/study/written-lesson.js');
@@ -189,6 +191,8 @@ describe('editor', () => {
     const [french, mixed] = openNotebookEntries();
     mount('traduzido', { destino: french.id });
     expect($('[data-content-language]').value).toBe('fr-FR');
+    // O conteúdo entra no Caderno, com as etiquetas, e se estuda no card.
+    expect($('[data-content-study]')).toBeNull();
     screen.unmount();
     mount('traduzido', { destino: mixed.id });
     expect($('[data-content-language]').value).toBe('en-US');
@@ -246,6 +250,58 @@ describe('"Criar Caderno" que começa por um Texto com tradução', () => {
       tipo: 'traduzido',
       conteudo: { traducaoAlinhada: ['…', 'O aluguel subiu.'] },
     });
+  });
+
+  test('corrigir o texto mantém a tradução, e o idioma dela é escolhido ali', async () => {
+    const closed = openCreateWrittenNotebook({ hoje: () => DAY });
+    const d = dialog();
+    expect($('[data-written-target]', d).hidden).toBe(true);
+    fill($('[data-lesson-type-select]', d), 'traduzido', 'change');
+    expect($('[data-written-target]', d).hidden).toBe(false);
+    fill($('#writtenTargetLanguage', d), 'es-ES', 'change');
+    fill($('#writtenLessonText', d), 'I live hre.');
+    fill(inputs(d)[0], 'Vivo aquí.');
+    fill($('#writtenLessonText', d), 'I live here.');
+    expect(inputs(d)[0].value).toBe('Vivo aquí.');
+    $('[data-create-notebook]', d).click();
+    const { notebook } = await closed;
+    expect(notebook.sessoes[0].conteudo).toMatchObject({
+      traducaoAlinhada: ['Vivo aquí.'],
+      idiomaDestino: 'es-ES',
+    });
+  });
+});
+
+describe('do estudo para o Caderno', () => {
+  const studied = () => ({
+    ...createWrittenNotebook(
+      {
+        idioma: 'en-US',
+        licao: { tipo: 'texto', texto: 'I live here.', traducaoAlinhada: ['…'] },
+      },
+      { hoje: DAY }
+    ).sessoes[0].conteudo,
+    tipoConteudo: 'traduzido',
+  });
+
+  test('"Criar Caderno" mantém o tipo, também ao trocar o tipo do Caderno', async () => {
+    const closed = openCreateNotebook(studied(), { hoje: () => DAY, onCreated: () => {} });
+    const d = dialog();
+    expect($('[data-lesson-type-select]', d).value).toBe('traduzido');
+    fill($('#notebookType', d), 'anotacoes', 'change');
+    expect($('[data-lesson-type-select]', d).value).toBe('traduzido');
+    $('[data-create-notebook]', d).click();
+    expect((await closed).sessoes[0].tipo).toBe('traduzido');
+  });
+
+  test('"Adicionar ao caderno" mantém o tipo', () => {
+    const notebook = createWrittenNotebook(
+      { idioma: 'en-US', titulo: 'English', licao: { tipo: 'palavras', texto: 'rent' } },
+      { hoje: DAY }
+    );
+    openCreatedNotebook(notebook);
+    openAppendLesson(studied(), { hoje: () => DAY });
+    expect($('[data-lesson-type-select]', dialog()).value).toBe('traduzido');
   });
 });
 

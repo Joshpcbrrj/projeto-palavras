@@ -18,6 +18,7 @@ import { convertToNotebook, createNotebookFromMaterial } from '../study/notebook
 import {
   bindNotebookOptions,
   lessonDetailsEditor,
+  materialLessonType,
   notebookOptionsSummary,
   notebookTypeFieldHtml,
   notebookTypeNoticesHtml,
@@ -122,6 +123,7 @@ export function openCreateNotebook(
       // Tipo, campos e etiquetas da primeira lição (E03 2/2), pelo tipo escolhido do Caderno.
       const details = lessonDetailsEditor(dialog.querySelector('[data-lesson-details-host]'), {
         mode: material.tipo,
+        tipo: materialLessonType(material),
         plain: true,
         typeHost: dialog.querySelector('[data-lesson-type-host]'),
       });

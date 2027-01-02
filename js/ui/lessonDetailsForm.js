@@ -11,8 +11,9 @@
 import {
   FIELD_FORMATS,
   LESSON_FIELDS,
-  NOTEBOOK_TYPE_CATALOG,
+  LESSON_TYPES,
   NOTEBOOK_TYPES,
+  NOTEBOOK_TYPE_CATALOG,
   REVIEW_INTERVAL_DAYS,
   REVIEW_MODES,
 } from '../config.js';
@@ -346,6 +347,13 @@ function detailsHtml(state, context) {
 }
 
 /**
+ * O tipo com que o material entra no Caderno: o "Texto com tradução" continua sendo ele (Decisão 125);
+ * os outros começam pelo primeiro tipo aceito.
+ */
+export const materialLessonType = (material) =>
+  material.tipoConteudo === LESSON_TYPES.TRANSLATED ? LESSON_TYPES.TRANSLATED : undefined;
+
+/**
  * Liga a seção "Dados do conteúdo" num elemento do diálogo e devolve o controle dela.
  * @param {HTMLElement} host onde a seção é desenhada
  * @param {object} options
@@ -356,7 +364,8 @@ function detailsHtml(state, context) {
  * @param {boolean} [options.help] mostra "não conta como dia de estudo" (edição)
  * @param {string[]} [options.only] só estes tipos no seletor (o "Novo conteúdo" de Idiomas, parte
  *   1c do Prompt 3: os outros tipos vão ao editor geral)
- * @param {string} [options.tipo] o tipo já escolhido (o "Novo conteúdo" depois da escolha do tipo)
+ * @param {string} [options.tipo] o tipo já escolhido (o "Novo conteúdo" depois da escolha do tipo) ou o do
+ *   material
  * @param {boolean} [options.plain] sem a moldura, dentro de "Mais opções"
  * @param {HTMLElement} [options.typeHost] onde desenhar o seletor do tipo, fora de "Mais opções"
  * @returns {{read: () => object, setNotebookType: (type: string) => void, summary: () => object[]}}
@@ -470,7 +479,8 @@ export function lessonDetailsEditor(host, options) {
     setNotebookType(type) {
       keep();
       context.notebookType = type;
-      state.tipo = typeChoices(type, context.mode, undefined, context.only).accepted[0];
+      const { accepted } = typeChoices(type, context.mode, undefined, context.only);
+      state.tipo = accepted.includes(options.tipo) ? options.tipo : accepted[0];
       draw();
     },
   };

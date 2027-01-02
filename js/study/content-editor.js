@@ -16,6 +16,7 @@ import {
   FIELD_FORMATS,
   LESSON_FIELDS,
   LESSON_TYPE_CATALOG,
+  LESSON_TYPES,
   NOTEBOOK_TYPES,
   NOTEBOOK_TYPE_CATALOG,
   TYPES,
@@ -256,11 +257,26 @@ function writtenNote(content) {
   return note ? validateLessonNote({ notaConteudo: note }) : {};
 }
 
-/** A tradução de cada trecho e o idioma dela, só quando há alguma escrita. */
+/**
+ * A tradução de cada trecho, quando há alguma escrita, o idioma dela, mesmo antes da primeira, e os
+ * trechos marcados "Revisar" no estudo.
+ */
 function writtenTranslations(content) {
-  const aligned = hasTranslations(content) && alignedTranslations(translationRows(content));
-  if (!aligned) return {};
-  return { traducaoAlinhada: aligned, idiomaDestino: content.idiomaDestino };
+  if (!hasTranslations(content)) return {};
+  const rows = translationRows(content);
+  const marks = rows.flatMap((row, index) => (row.marcado ? [index] : []));
+  return {
+    traducaoAlinhada: alignedTranslations(rows),
+    idiomaDestino: content.idiomaDestino,
+    ...(marks.length ? { marcacoesTexto: marks } : {}),
+  };
+}
+
+/** O que o estudo guardou no arquivo do "Texto com tradução": editar não apaga. */
+function studyData({ tipo: type, pacote: pkg }) {
+  if (type !== LESSON_TYPES.TRANSLATED || !pkg) return { revisao: null };
+  const { revisao, fonte, nivel, preferenciasEstudo } = pkg;
+  return { revisao, fonte, nivel, preferenciasEstudo };
 }
 
 /**
@@ -302,7 +318,7 @@ export function contentPackage(content) {
   const fields = currentFields(content);
   return createPackage({
     ...lesson.conteudo,
-    revisao: null,
+    ...studyData(content),
     // O Texto de Idiomas é o próprio modo do pacote, sem `tipoConteudo`.
     ...(LANGUAGE_TYPES.includes(content.tipo) ? {} : { tipoConteudo: content.tipo }),
     ...(Object.keys(fields).length ? { campos: fields } : {}),

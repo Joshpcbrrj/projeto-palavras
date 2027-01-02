@@ -192,9 +192,12 @@ function typeSelectHtml(content, locked, types = editorTypes()) {
   </select>`;
 }
 
-/** "Estudar agora": os de Idiomas e o "Texto com tradução" fora do Caderno, que se estuda no card. */
-export const studyButtonHtml = (content, edit) =>
-  isLanguageContent(content) || (content.tipo === LESSON_TYPES.TRANSLATED && !edit)
+/**
+ * "Estudar agora": os de Idiomas e o "Texto com tradução" que não veio de um Caderno: o do Caderno entra
+ * nele, com as etiquetas, e se estuda no card.
+ */
+export const studyButtonHtml = (content, { inNotebook }) =>
+  isLanguageContent(content) || (content.tipo === LESSON_TYPES.TRANSLATED && !inNotebook)
     ? html`<button type="button" class="btn btn--secondary" data-content-study>
         ${CONTENT_EDITOR_TEXTS.estudar}
       </button>`
@@ -254,7 +257,7 @@ export function editorHtml(
       <h1 class="content-bar__title">${barTitleHtml(content, edit)}</h1>
       <div class="content-bar__actions">
         ${saveMenuHtml()}
-        <span class="content-bar__study" data-content-study-slot>${studyButtonHtml(content, edit)}</span>
+        <span class="content-bar__study" data-content-study-slot>${studyButtonHtml(content, { inNotebook: fromNotebook })}</span>
         ${
           edit
             ? html`<button type="button" class="btn btn--primary" data-content-save-notebook>

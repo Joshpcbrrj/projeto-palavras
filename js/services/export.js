@@ -138,18 +138,20 @@ export async function prepareExportPackage(
 ) {
   let pkg = createPackage(data);
   if (!pkg) throw new Error('Não há conteúdo para exportar.');
+  // A tradução que a pessoa escreveu já tem o idioma dela; a escolha das telas vale para o resto.
+  const target = pkg.traducaoAlinhada ? pkg.idiomaDestino : targetLanguage;
   pkg =
     createPackage({
       ...pkg,
       idiomaOrigem: pkg.idiomaOrigem || pkg.idioma,
-      idiomaDestino: targetLanguage,
+      idiomaDestino: target,
     }) || pkg;
   let notice = '';
   if (translate) {
     if (!inPortuguese(pkg.idioma)) onStep?.('Traduzindo…');
     ({ pacote: pkg, aviso: notice } = await addTranslation(pkg, {
       known,
-      idiomaDestino: targetLanguage,
+      idiomaDestino: target,
       api,
       signal,
       formato: format,

@@ -6,7 +6,12 @@
 
 import { html, render } from '../core/dom.js';
 import { LESSON_TYPES } from '../config.js';
-import { missingIn, translationRows, alignedTranslations } from '../study/passage-translations.js';
+import {
+  alignedTranslations,
+  carriedTranslations,
+  missingIn,
+  translationRows,
+} from '../study/passage-translations.js';
 
 /** Textos dos trechos (traduzidos pelo catálogo, nos 8 idiomas). */
 export const PASSAGE_TEXTS = Object.freeze({
@@ -92,22 +97,23 @@ export function markTranslations(host, rows) {
  */
 export function bindTranslations(host, current) {
   let typed = {};
+  let last = [];
   const rows = () => translationRows({ ...current(), traducoes: typed });
   const draw = () => {
-    typed = { ...typed, ...readTranslations(host) };
+    // Corrigir o texto não apaga a tradução do trecho, como no editor geral.
+    typed = { ...typed, ...carriedTranslations(last, rows()) };
+    last = rows();
     const guided = current().tipo === LESSON_TYPES.TRANSLATED;
     host.hidden = !guided;
-    render(host, guided ? translationsHtml(rows(), { guided }) : '');
+    render(host, guided ? translationsHtml(last, { guided }) : '');
   };
   host.addEventListener('input', () => {
     typed = { ...typed, ...readTranslations(host) };
-    markTranslations(host, rows());
+    last = rows();
+    markTranslations(host, last);
   });
   return {
     draw,
-    read: () => {
-      const list = rows();
-      return list.length ? alignedTranslations(list) : undefined;
-    },
+    read: () => alignedTranslations(rows()),
   };
 }
