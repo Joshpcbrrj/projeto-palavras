@@ -21,10 +21,13 @@ import { createSession } from './session.js';
 
 const FIELDS = '[data-study-outputs] :is(input, select)';
 
-/** Itens, marcações e respostas da sessão que está na tela. */
+/**
+ * Itens, marcações e respostas da sessão que está na tela. Um marcador salvo na escuta ativa traz
+ * as marcas mesmo para outro modo, em que não daria para responder a rodada: lá, elas não contam.
+ */
 const currentPass = (screen) => ({
   items: screen.sessao.itens,
-  marks: screen.marcacoesEscuta,
+  marks: screen.activeListening ? screen.marcacoesEscuta : new Map(),
   answers: screen.answers,
 });
 

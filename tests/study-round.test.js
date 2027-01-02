@@ -5,7 +5,20 @@
 import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ openMp3Export: vi.fn(), finishLessonReview: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  openMp3Export: vi.fn(),
+  finishLessonReview: vi.fn(),
+  exportPdfFromButton: vi.fn(),
+  bindNotebookButtons: vi.fn(),
+}));
+vi.mock('../js/ui/addToNotebook.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  bindNotebookButtons: mocks.bindNotebookButtons,
+}));
+vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  exportPdfFromButton: mocks.exportPdfFromButton,
+}));
 vi.mock('../js/ui/mp3Dialog.js', () => ({ openMp3Export: mocks.openMp3Export }));
 vi.mock('../js/ui/lessonReview.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -206,6 +219,56 @@ describe('Quiz de Palavras', () => {
     expect($('#studyChangesNotice').hidden).toBe(true);
   });
 
+  test.each([
+    ['durante a rodada', false],
+    ['depois de voltar ao resultado', true],
+  ])('o PDF que termina %s conta como guardado', async (_, back) => {
+    let finish;
+    mocks.exportPdfFromButton.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await startQuiz();
+    await answerQuiz(['car']);
+    await click('#btnExport');
+    await click('#btnRepeatMissed');
+    await click('#btnEnd');
+    if (back) await click('#btnBackToResult');
+    const pacote = { ...quizMaterial(), titulo: 'Guardado' };
+    finish({ pacote });
+    await settle();
+    if (!back) await click('#btnBackToResult');
+    expect(screen.material).toBe(pacote);
+    expect(screen.pendingChanges).toBe(false);
+    expect($('#studyChangesNotice').hidden).toBe(true);
+  });
+
+  test('o Caderno guardado durante a rodada vale; o de uma sessão já trocada, não', async () => {
+    await startQuiz();
+    await answerQuiz(['car']);
+    const { onKept } = mocks.bindNotebookButtons.mock.calls.at(-1)[2];
+    await click('#btnRepeatMissed');
+    onKept();
+    expect(screen.pendingChanges).toBe(false);
+
+    await click('#btnEnd');
+    await click('#btnBackToResult');
+    await click('#btnAgain');
+    onKept();
+    expect(screen.pendingChanges).toBe(true);
+  });
+
+  test('o PDF que termina depois de sair da tela não muda nada', async () => {
+    let finish;
+    mocks.exportPdfFromButton.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await startQuiz();
+    await answerQuiz(['car']);
+    await click('#btnExport');
+    const { material } = screen;
+    screen.unmount();
+    finish({ pacote: { ...quizMaterial(), titulo: 'Guardado' } });
+    await settle();
+    expect(screen.material).toBe(material);
+    expect(screen.pendingChanges).toBe(true);
+  });
+
   test('"Estudar de novo" depois da rodada leva todos os itens e zera as respostas', async () => {
     await startQuiz();
     await answerQuiz(['car']);
@@ -263,6 +326,15 @@ describe('Frases', () => {
     await click('#btnRepeatMissed');
     await markAll({ 'One.': 'pular' });
     expect(text('.result__message')).toBe('Você entendeu 1 de 2. Ainda falta 1.');
+  });
+});
+
+describe('Marcador da escuta ativa aberto em outro modo', () => {
+  test('sem como responder a rodada, o botão não aparece', async () => {
+    await start('frases', { itens: SENTENCES });
+    screen.marcacoesEscuta.set(0, 'revisar');
+    await click('#btnEnd');
+    expect($('#btnRepeatMissed')).toBeNull();
   });
 });
 

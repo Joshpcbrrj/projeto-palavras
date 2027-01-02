@@ -14,6 +14,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Corrigido
 
 - No resultado da escuta ativa, a linha "Entendi · Para revisar" não fica mais espremida entre os números.
+- No ditado, o apóstrofo curvo (’) e o reto (') contam como o mesmo, e um travessão solto não marca mais como erradas as palavras seguintes.
 
 ### Ferramentas
 

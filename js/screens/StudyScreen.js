@@ -186,11 +186,13 @@ export class StudyScreen {
 
   build(root) {
     this.root = root;
+    this.closed = false;
     window.addEventListener('beforeunload', this.beforeLeave);
     this.draw();
   }
 
   unmount() {
+    this.closed = true;
     window.removeEventListener('beforeunload', this.beforeLeave);
     this.listeningControl?.abort();
     this.sessao?.end();
@@ -236,11 +238,24 @@ export class StudyScreen {
    * alterações) e depois segue esta marcação. A rodada do que faltou não altera nada.
    */
   setPendingChanges(pending) {
-    if (this.round) return;
+    if (!this.round) this.updatePendingChanges(pending);
+  }
+
+  updatePendingChanges(pending) {
     this.pendingChanges = Boolean(pending);
     this.root?.querySelectorAll('#studyChangesNotice').forEach((notice) => {
       notice.hidden = !this.pendingChanges;
     });
+  }
+
+  /**
+   * O resultado de uma sessão ainda vale quando um arquivo termina de ser gerado: na tela ou
+   * guardado durante a rodada do que faltou.
+   */
+  isResultCurrent(session) {
+    if (this.closed) return false;
+    if (this.round) return this.round.original.sessao === session;
+    return this.sessao === session && this.etapa === 3;
   }
 
   draw() {

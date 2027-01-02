@@ -27,7 +27,7 @@ Praticar frases completas em flashcards, ouvindo e repetindo.
 
 - **Escuta ativa:** ouvir antes de revelar e marcar cada frase "Entendi" ou "Revisar".
 - **Shadowing** (dentro da escuta ativa): repetir junto, com o texto oculto.
-- **Ditado:** escrever o que ouviu. A comparação é palavra a palavra, sem diferenciar maiúsculas, acentos e pontuação. Ditado e escuta ativa não ligam juntos.
+- **Ditado:** escrever o que ouviu. A comparação é palavra a palavra, sem diferenciar maiúsculas, acentos e pontuação; um travessão solto não conta como palavra. Ditado e escuta ativa não ligam juntos.
 
 ## Repetir só o que faltou
 

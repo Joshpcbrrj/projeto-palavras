@@ -141,10 +141,10 @@ export function bindExport(screen, { seen, understood, review }) {
   const session = screen.sessao;
   const button = $('#btnExport', r);
   const onGeneratePdf = (result) => {
-    if (!result || screen.sessao !== session || !r.contains(button)) return;
+    if (!result || !screen.isResultCurrent(session)) return;
     screen.material = result.pacote;
     screen.titulo = result.pacote.titulo;
-    screen.setPendingChanges(result.pacote.itens.length < screen.availableItems.length);
+    screen.updatePendingChanges(result.pacote.itens.length < screen.availableItems.length);
   };
 
   $('#btnExportMp3', r).addEventListener('click', () => openMp3Export(exportData()));
@@ -152,7 +152,7 @@ export function bindExport(screen, { seen, understood, review }) {
   // "Salvar marcador"; a seleção de itens do cartão vale só para o PDF e o EPUB.
   bindNotebookButtons(r, () => exportData('todos'), {
     onKept: () => {
-      if (screen.sessao === session && r.contains(button)) screen.setPendingChanges(false);
+      if (screen.isResultCurrent(session)) screen.updatePendingChanges(false);
     },
   });
   $('#btnSaveProgress', r).addEventListener('click', () => {
