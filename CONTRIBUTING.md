@@ -191,6 +191,16 @@ Só com `--history` a última medição completa fica no caminho de `git rev-par
 
 `preparar-pr` e `conferir-merge` dão a ordem dos passos para abrir um PR e para conferir um merge (Decisão 123). O Claude lê `.claude/skills/`, e o Codex, `.agents/skills/`. Edite a cópia de `.agents/skills/`, que o Prettier formata, copie o `SKILL.md` para `.claude/skills/` e rode `npx vitest run tests/skills.test.js`: o teste confere se as cópias são iguais e se os arquivos e comandos citados existem. Mudou uma regra? Mude aqui ou no contrato; a skill só aponta para ela.
 
+### Conferência ao fim do turno
+
+Quando o Claude ou o Codex termina um turno com arquivos mudados, o `scripts/turn-check.js` roda o `docs:check` e o lint dos arquivos JS mudados (Decisão 127). Se algo falhar, o agente recebe o erro e volta para corrigir, uma vez só. O pre-commit e o `npm run check` continuam obrigatórios.
+
+- **Fonte única:** edite só os `hooks` do `.claude/settings.json` e rode `npm run instructions:sync`, que grava o `.codex/hooks.json`. O pre-commit e o `instructions:check` cuidam dessa cópia como cuidam do `AGENTS.md`. As permissões do Claude não vão para o Codex.
+- **No Codex:** ele só roda um gancho que você revisou e aprovou. Aprove na primeira vez e de novo quando o gancho mudar.
+- **Desligar na sua máquina:** no Claude, `"disableAllHooks": true` no `.claude/settings.local.json`; no Codex, `hooks = false` em `[features]` do `~/.codex/config.toml`.
+
+O `.claude/settings.json` também impede o Claude de ler `.env`, chaves e arquivos de credenciais com a ferramenta de leitura.
+
 ## Testes
 
 ```bash

@@ -1,45 +1,77 @@
+/**
+ * O que Claude e Codex leem em arquivos diferentes, a partir de uma fonte só: as instruções
+ * (`CLAUDE.md` → `AGENTS.md`) e os ganchos (`hooks` do `.claude/settings.json` →
+ * `.codex/hooks.json`, Decisão 127). As permissões do Claude não têm equivalente no Codex.
+ */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
-const source = 'CLAUDE.md';
-const target = 'AGENTS.md';
-const git = (...args) => execFileSync('git', args);
+const PAIRS = [
+  { source: 'CLAUDE.md', target: 'AGENTS.md', render: (content) => content },
+  {
+    source: '.claude/settings.json',
+    target: '.codex/hooks.json',
+    render: (content) => {
+      const { hooks = {} } = JSON.parse(content);
+      return Buffer.from(`${JSON.stringify({ hooks }, null, 2)}\n`);
+    },
+  },
+].filter(({ source }) => existsSync(source));
 
-function mismatch() {
+const git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+/** O arquivo na revisão (`''` é o índice), ou null quando ele não está lá. */
+function stored(revision, file) {
+  try {
+    return git('show', `${revision}:${file}`);
+  } catch {
+    return null;
+  }
+}
+const onDisk = (file) => (existsSync(file) ? readFileSync(file) : null);
+const same = (a, b) => (a && b ? a.equals(b) : a === b);
+
+function mismatch({ source, target }) {
   console.error(
-    'Confira as diferenças entre CLAUDE.md e AGENTS.md, preserve as regras em CLAUDE.md, rode npm run instructions:sync e inclua ambos no commit.'
+    `Confira as diferenças entre ${source} e ${target}, preserve as regras em ${source}, rode npm run instructions:sync e inclua ambos no commit.`
   );
   process.exitCode = 1;
 }
 
-function syncStaged() {
-  const staged = git('show', ':' + source);
-  const mirror = git('show', ':' + target);
-  if (staged.equals(mirror)) return;
+function write({ target }, content) {
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, content);
+}
+
+function syncStaged(pair) {
+  const { source, target, render } = pair;
+  const staged = stored('', source);
+  const mirror = stored('', target);
+  if (!staged) return;
+  const expected = render(staged);
+  if (same(expected, mirror)) return;
 
   // Nunca incluir trechos fora do índice nem descartar alterações da cópia.
   if (
-    !staged.equals(readFileSync(source)) ||
-    !mirror.equals(readFileSync(target)) ||
-    !mirror.equals(git('show', 'HEAD:' + target))
+    !same(staged, onDisk(source)) ||
+    !same(mirror, onDisk(target)) ||
+    !same(mirror, stored('HEAD', target))
   ) {
-    mismatch();
+    mismatch(pair);
     return;
   }
-  copyFileSync(source, target);
+  write(pair, expected);
   git('add', '--', target);
 }
 
-switch (process.argv[2]) {
-  case '--sync':
-    copyFileSync(source, target);
-    break;
-  case '--check':
-    if (!readFileSync(source).equals(readFileSync(target))) mismatch();
-    break;
-  case '--staged':
-    syncStaged();
-    break;
-  default:
-    throw new Error('Use --sync, --check ou --staged.');
-}
+const MODES = {
+  '--sync': (pair) => write(pair, pair.render(readFileSync(pair.source))),
+  '--check': (pair) => {
+    if (!same(pair.render(readFileSync(pair.source)), onDisk(pair.target))) mismatch(pair);
+  },
+  '--staged': syncStaged,
+};
+
+const mode = MODES[process.argv[2]];
+if (!mode) throw new Error('Use --sync, --check ou --staged.');
+PAIRS.forEach(mode);

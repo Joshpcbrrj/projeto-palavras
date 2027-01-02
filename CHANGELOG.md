@@ -5,6 +5,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Ferramentas
+
+- Ao fim de cada turno com arquivos mudados, o Claude e o Codex conferem os documentos e o lint (Decisão 127). O gancho é editado em `.claude/settings.json`, e o `npm run instructions:sync` gera a cópia do Codex.
+- O Claude não lê `.env`, chaves nem arquivos de credenciais.
+
 ### Documentação
 
 - Decisão 126: relatórios, demonstrações e questões que nenhum prompt aberto usa saem do repositório, e os links passam para o commit. A regra vale daqui em diante e está no contrato dos prompts.
