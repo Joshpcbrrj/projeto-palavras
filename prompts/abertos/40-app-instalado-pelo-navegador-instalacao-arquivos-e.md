@@ -27,6 +27,11 @@ Tarefa: Completar o manifesto, abrir arquivos do app com dois cliques, oferecer 
 - Descrição atual do app (nome SkillHNotes, sem prometer o que o app não faz), `shortcuts` (por exemplo, abrir progresso e Revisar), `screenshots` para a janela de instalação.
 - `file_handlers` para os arquivos do app (.json do Caderno e do progresso, .pdf e .epub): com o app instalado no Chrome ou no Edge, um duplo clique abre o arquivo no app pela `launchQueue`, com a mesma validação da tela Revisar. Navegadores sem suporte continuam abrindo pelo botão de arquivo.
 
+## 2a. Receber um texto pelo "Compartilhar" do aparelho (Decisão 128)
+- Com o app instalado, a pessoa compartilha um texto de outro programa e ele abre como material novo, sem estudar nem salvar sozinho. Usa o `share_target` do manifesto, que não existe em todos os navegadores.
+- Só entra se um teste provar que o texto não sai do aparelho. Com `GET`, ele vai no endereço da página. Com `POST`, quem recebe é o service worker, e, se ele não estiver ativo, o pedido segue para o GitHub Pages com o texto dentro.
+- Provar antes do código: primeira abertura, service worker parado, em atualização, desregistrado e com falha, sem nenhum pedido com o texto na rede e sem nada gravado no aparelho. Se um caso falhar, não entregar, registrar o motivo na Decisão 128 e manter colar o texto.
+
 ## 3. "Instalar o app"
 - Botão no topo, que aparece só onde o navegador oferece a instalação (`beforeinstallprompt`, inclusive no Chrome do Android) e some depois de instalado (`display-mode: standalone`). No Safari do iPhone e do iPad, onde não há o evento, mostrar uma dica discreta com o passo "Compartilhar → Adicionar à Tela de Início", que a pessoa pode fechar (sem guardar nada: a dica volta na próxima visita). Nos outros navegadores, nada aparece; o guia explica cada sistema.
 - Conferir no celular instalado: ícone, tela de abertura, cor da barra, tema escuro, botão voltar com `podeSair`, downloads e abrir arquivos.
@@ -38,7 +43,7 @@ Tarefa: Completar o manifesto, abrir arquivos do app com dois cliques, oferecer 
 
 ## 5. Textos, documentação e testes
 - Textos nos 8 idiomas. Atualizar a fonte do guia de uso (docs/guide/source/, instalar pelo navegador em cada sistema, nos 8 idiomas; os PDFs e EPUBs do guia são gerados de novo só no Prompt 41), os três READMEs, a documentação técnica (pwa-and-offline.md, nas três línguas, sem prometer uso offline) e o CHANGELOG com a versão nova.
-- Testes: manifesto válido (campos e ícones), abertura pela `launchQueue` com arquivo válido e inválido, botão de instalar só com o evento, aviso com o número da versão, atualização com e sem alterações não baixadas, conferência periódica. Atualizar o teste de troca de versão do Prompt 18 (feito): a versão nova espera em `waiting` e só assume depois da mensagem.
+- Testes: manifesto válido (campos e ícones), abertura pela `launchQueue` com arquivo válido e inválido, o texto compartilhado em cada estado do service worker (se entrar), botão de instalar só com o evento, aviso com o número da versão, atualização com e sem alterações não baixadas, conferência periódica. Atualizar o teste de troca de versão do Prompt 18 (feito): a versão nova espera em `waiting` e só assume depois da mensagem.
 
 ## Validação
 `npm run check`. Instalar no Chrome e no Edge (Windows e Linux), no Chrome de um Android real e no Safari de um iPhone (se houver aparelho), abrir um Caderno com dois cliques no computador e publicar uma versão de teste local para ver o aviso.
@@ -49,5 +54,5 @@ Tarefa: Completar o manifesto, abrir arquivos do app com dois cliques, oferecer 
 - Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
 
 ## Relatório final
-Manifesto, suporte por navegador, aviso de versão, arquivos, testes e limitações.
+Manifesto, suporte por navegador, o resultado da prova do "Compartilhar", aviso de versão, arquivos, testes e limitações.
 ```

@@ -18,11 +18,12 @@ Depende dos Prompts 4c e 18a. Demo aprovada da marcação dos pares. A definiç�
 
 ## Decisões
 
-Valem 23, 53, 75, 100(i, l, o, p) e 102(g). Abertas, para o quadro:
+Valem 23, 53, 75, 100(i, l, o, p), 102(g) e 128(a). Abertas, para o quadro:
 
 - o que é "parecida" (escrita, som, significado) e como medir em cada escrita, inclusive japonês, chinês e coreano;
 - a partir de qual etapa de `REVIEW_STEPS` a palavra conta como firme;
-- onde a pessoa marca e desfaz um par.
+- onde a pessoa marca e desfaz um par;
+- se "Mostrar as opções" vale para todas as palavras ou só para as firmes, como desligar e se ver as opções muda o resultado (proposta: não muda).
 
 ## Escopo e exclusões
 
@@ -39,6 +40,7 @@ Valem 23, 53, 75, 100(i, l, o, p) e 102(g). Abertas, para o quadro:
 - **Decidido (100i, p):** sem opções boas, o quiz mostra menos de quatro. Com menos de duas válidas, a palavra vai para outro modo, com o motivo.
 - **Decidido (100i):** a resposta certa aparece sempre depois da tentativa.
 - **Decidido (100i, l):** a pessoa marca à mão os pares que confunde. O par vale nos dois sentidos e fica no arquivo do Caderno.
+- **Decidido (128a):** o quiz pode mostrar primeiro só a pergunta, com o botão "Mostrar as opções", para a pessoa tentar lembrar antes de reconhecer.
 - **Parar e perguntar:** campo que o contrato do 4c não previu; semelhança que exija biblioteca ou dicionário.
 
 ## Contratos e fluxos
@@ -55,6 +57,7 @@ Nada guardado no navegador. A marcação do par funciona pelo teclado, tem rótu
 ## Testes e aceite
 
 - **Escolha:** palavra nova, firme e com par marcado; empate de semelhança; sinônimo fora; três, duas, uma e nenhuma opção válida; sorteio trocado no teste.
+- **Tentar antes:** as opções escondidas até o pedido, também no leitor de tela; com a escolha desligada, o quiz abre como hoje.
 - **Modos:** escada, intervalo fixo, "nenhum" e estudo avulso.
 - **Pares:** marcar, desfazer, renomear, remover, mover de Caderno, ida e volta do arquivo.
 - **Ponta a ponta com axe:** marcar um par e vê-lo no quiz; palavra sem opções indo para outro modo.
@@ -66,7 +69,7 @@ Nada guardado no navegador. A marcação do par funciona pelo teclado, tem rótu
 
 ## Rastreabilidade
 
-ID novo das Decisões 100(i) e [102(g)](../../DECISOES.md). Critério da revisão de qualidade (Decisão 94): opções escolhidas por regra testável, sem gerar conteúdo.
+ID novo das Decisões 100(i), 102(g) e [128(a)](../../DECISOES.md). Critério da revisão de qualidade (Decisão 94): opções escolhidas por regra testável, sem gerar conteúdo.
 
 ## Encerramento
 

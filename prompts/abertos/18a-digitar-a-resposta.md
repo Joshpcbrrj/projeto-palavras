@@ -20,12 +20,14 @@ Depende dos Prompts 4c, 16a e 18. Demo aprovada antes do código. O contrato da 
 
 ## Decisões
 
-Valem 23, 33, 53, 100(a, j, l, o, p) e 102(l). Abertas, para o quadro, cada uma com exemplo de entrada, estado antes e resultado:
+Valem 23, 33, 53, 100(a, j, l, o, p), 102(l) e 128(a). Abertas, para o quadro, cada uma com exemplo de entrada, estado antes e resultado:
 
 - acentos, maiúsculas, espaços, largura dos caracteres e kana no lugar de kanji;
 - os níveis de tolerância oferecidos e o inicial;
 - a regra fixa que transforma a tentativa no resultado único mandado à revisão;
-- o limite de tamanho da dica e das respostas alternativas.
+- o limite de tamanho da dica e das respostas alternativas;
+- se o cartão de Palavras também pede uma tentativa antes de mostrar a resposta, e como desligar isso;
+- se errar uma palavra que a pessoa ainda não estudou conta na revisão (proposta: não, é treino).
 
 ## Escopo e exclusões
 
@@ -42,6 +44,10 @@ Valem 23, 33, 53, 100(a, j, l, o, p) e 102(l). Abertas, para o quadro, cada uma 
 - **Decidido (100j):** contam como certas as respostas alternativas que a pessoa escreveu. A tolerância é escolhida por ela.
 - **Decidido (100j):** a diferença é dita em texto ("faltou o acento em é"), e não só em cor.
 - **Decidido (100j, p):** "Aceitar mesmo assim" guarda o resultado automático e, à parte, a aceitação da pessoa.
+
+### Tentar antes de ver
+
+- **Decidido (128a):** ao digitar, a resposta só aparece depois de uma tentativa ou de "Não sei". Nada na tela a entrega antes: nem a imagem, nem o texto alternativo, nem o áudio da palavra, nem o título do cartão.
 
 ### Registrar
 
@@ -76,6 +82,7 @@ O que foi digitado fica na visita; só o resultado e o que a pessoa mandou guard
 
 - **Comparação:** a tabela aprovada no quadro, com pelo menos um caso por idioma de estudo; formas composta e decomposta do mesmo texto; alternativas; cada tolerância nos dois lados.
 - **Registro:** as quatro combinações de significado e escrita; aceitação guardada à parte; prática livre sem mudar datas.
+- **Antes de ver:** nenhuma pista visível, no áudio ou no leitor de tela entrega a resposta; "Não sei"; palavra nova errada, com o efeito aprovado no quadro.
 - **Dica:** com e sem texto, no limite e um acima, ida e volta do arquivo.
 - **Ponta a ponta com axe:** errar, ver a diferença, aceitar mesmo assim, concluir e reabrir; entrada composta em japonês; imagem → digitar.
 - **Aceite:** nenhuma tentativa conta duas vezes na revisão.
@@ -86,7 +93,7 @@ O que foi digitado fica na visita; só o resultado e o que a pessoa mandou guard
 
 ## Rastreabilidade
 
-ID novo das Decisões 100(j) e [102(l)](../../DECISOES.md). Critério da revisão de qualidade (Decisão 94): comparação provada por tabela de exemplos aprovada antes do código.
+ID novo das Decisões 100(j), 102(l) e [128(a)](../../DECISOES.md). Critério da revisão de qualidade (Decisão 94): comparação provada por tabela de exemplos aprovada antes do código.
 
 ## Encerramento
 

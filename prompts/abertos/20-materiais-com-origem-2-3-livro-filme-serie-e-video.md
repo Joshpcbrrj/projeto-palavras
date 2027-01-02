@@ -36,6 +36,7 @@ Tarefa: Acrescentar os tipos de livro, filme, série, vídeo e discurso, com os 
 ## 4. Legendas e letras sincronizadas
 - LRC: aceito na escolha do trecho (Prompt 32, encerrado) e no Prompt 19; cada linha [mm:ss.xx] vira um verso com o seu tempo; as marcas de cabeçalho ([ar:], [ti:], [al:], [length:]) saem do texto; linhas com vários tempos (refrão) contam uma vez na parte embaralhada; o formato estendido com tempo por palavra é lido só pelo tempo da linha. Acrescentar .lrc ao seletor de arquivos e a ARQUIVOS_APP, se houver módulo novo.
 - Saem os tempos, os números das legendas e as marcas de formatação (<i>, {\an8}, tags de voz do VTT). Uma frase cortada entre duas legendas é juntada; uma legenda com duas falas vira duas frases.
+- Descrições de som (Decisão 128): "(aplausos)", "[música tensa]" e "♪" continuam no texto, mas não são faladas nem viram frase de estudo, pela mesma função do Prompt 19. Para o quadro de decisões: como tratar o parêntese que faz parte da fala e o nome de quem fala, como "ANA:", que o Prompt 63 usa para escolher a voz.
 - Cada frase guarda o tempo da primeira legenda (campo opcional, por exemplo "00:12:31"). O app, o PDF e o EPUB mostram o tempo ao lado da frase na parte "Texto na ordem", para a pessoa achar a cena.
 
 ## 5. Estudo e arquivos
@@ -43,7 +44,7 @@ Tarefa: Acrescentar os tipos de livro, filme, série, vídeo e discurso, com os 
 
 ## 6. Textos, documentação e testes
 - Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
-- Testes: LRC (cabeçalho, vários tempos na mesma linha, formato estendido, arquivo sem tempos), cada tipo, nomes com campos vazios, ano inválido, sugestão pelos metadados do EPUB e do PDF (com e sem metadados), limpeza das legendas (tempos, tags, frase cortada, duas falas), tempo da cena no app, no PDF e no EPUB, reabrir, textos nos 8 idiomas e teste de ponta a ponta (abrir um SRT, escolher o trecho, estudar e baixar).
+- Testes: LRC (cabeçalho, vários tempos na mesma linha, formato estendido, arquivo sem tempos), cada tipo, nomes com campos vazios, ano inválido, sugestão pelos metadados do EPUB e do PDF (com e sem metadados), limpeza das legendas (tempos, tags, frase cortada, duas falas), descrição de som guardada e não falada, legenda só com a descrição, parêntese que faz parte da fala, tempo da cena no app, no PDF e no EPUB, reabrir, textos nos 8 idiomas e teste de ponta a ponta (abrir um SRT, escolher o trecho, estudar e baixar).
 
 ## Validação
 `npm run check` e EPUBCheck sem erros. Conferir num leitor real o PDF e o EPUB de um trecho de livro e de um trecho de filme.

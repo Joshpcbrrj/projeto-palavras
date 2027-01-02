@@ -30,6 +30,7 @@ Tarefa: Deixar a pessoa dizer de onde vem o material (letra de música, poema, m
 ## 3. Divisão do texto
 - Letra de música e poema: cada linha vira uma frase, e as linhas em branco separam estrofes (guardadas no texto, para o Prompt 21). Uma linha repetida igual (o refrão) aparece uma vez na parte embaralhada.
 - Meu texto e Outra origem: a separação de frases que já existe.
+- Marcas que não se cantam nem se dizem (Decisão 128): uma linha só com "[Refrão]", "[Verso 2]" ou "[Solo]" continua no texto, no PDF e no EPUB, mas não é falada, não vira frase de estudo e não entra no MP3. A regra é uma função pura, fora das telas, que o Prompt 20 reutiliza, e o texto guardado nunca muda. Para o quadro de decisões: os parênteses no meio do verso, que podem ser a segunda voz e precisam ser cantados, e onde a pessoa desliga a regra.
 
 ## 4. Estudo: embaralhado, depois na ordem
 - Primeiro as frases embaralhadas, com os exercícios do modo Frases (flashcards, escuta ativa, ditado, quiz).
@@ -44,7 +45,7 @@ Tarefa: Deixar a pessoa dizer de onde vem o material (letra de música, poema, m
 
 ## 6. Textos, documentação e testes
 - Textos nos 8 idiomas de IDIOMAS_INTERFACE (tipos, campos, link, nomes da lição, "Ouvir na ordem", títulos das duas partes). Atualizar docs/ARQUITETURA.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md e docs/FORMATO-PROGRESSO.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
-- Testes: cada tipo e seus campos, campos vazios no nome, link inválido recusado, divisão por linha e por estrofe, refrão uma vez, ordem embaralhada guardada e reaberta igual, "Ouvir na ordem", PDF e EPUB com as duas partes e os campos, reabrir PDF e EPUB, JSON e Caderno sem os campos abrindo como antes, recuperação, textos nos 8 idiomas e teste de ponta a ponta (colar uma letra, estudar embaralhado, ouvir na ordem e baixar o PDF e o EPUB).
+- Testes: cada tipo e seus campos, campos vazios no nome, link inválido recusado, divisão por linha e por estrofe, refrão uma vez, marcas entre colchetes guardadas e não faladas (na narração, no estudo e no MP3), colchete no meio de um verso, linha que só tem marcas, ordem embaralhada guardada e reaberta igual, "Ouvir na ordem", PDF e EPUB com as duas partes e os campos, reabrir PDF e EPUB, JSON e Caderno sem os campos abrindo como antes, recuperação, textos nos 8 idiomas e teste de ponta a ponta (colar uma letra, estudar embaralhado, ouvir na ordem e baixar o PDF e o EPUB).
 
 ## Validação
 `npm run check` e EPUBCheck sem erros. Abrir o PDF e o EPUB de uma letra num leitor real e conferir as duas partes, os campos e o link.
