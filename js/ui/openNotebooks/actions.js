@@ -31,6 +31,7 @@ import {
   openNotebookSaveStatus,
   registerRebuiltNotebook,
   downloadVersion,
+  savedEntry,
 } from '../../study/open-notebooks.js';
 import { applyOpenNotes } from '../../study/notebook-notes.js';
 import { hasNotebookData } from '../../study/notebook-file-types.js';
@@ -85,28 +86,40 @@ export function versionToDownload(visit, openEntry, { hoje } = {}) {
 }
 
 /**
+ * O Caderno da lista passa a ser a versão baixada (`savedEntry`), e baixar de novo repete a mesma
+ * versão. Uma mudança feita durante a geração não entrou no arquivo: a pendência dela continua.
+ */
+function recordSaved(visit, openEntry, version, fileName) {
+  if (!visit.state.notebooks.includes(openEntry)) return;
+  const saved = savedEntry(openEntry, version, fileName);
+  const prepared = visit.moments.get(openEntry.id);
+  visit.moments = new Map(visit.moments).set(openEntry.id, { ...prepared, origin: version });
+  visit.state = {
+    ...visit.state,
+    notebooks: visit.state.notebooks.map((c) => (c === openEntry ? saved : c)),
+  };
+}
+
+/**
  * "Caderno pronto para baixar" de um Caderno aberto (Decisão 124e): os mesmos arquivos do painel do
  * card, com a mesma versão. Baixar o `.shn`, o ZIP ou o JSON também tira a pendência do card.
  * @param {string} id
- * @param {{hoje?: Date, onSaved?: () => void}} [options] `onSaved`, depois desse download
+ * @param {{hoje?: Date, evento?: string, downloadOptions?: object}} [options] `downloadOptions`, para
+ *   testes
  */
-export function showOpenVersion(visit, id, { hoje = new Date(), onSaved } = {}) {
+export function showOpenVersion(
+  visit,
+  id,
+  { hoje = new Date(), evento, downloadOptions = {} } = {}
+) {
   const openEntry = visit.state.notebooks.find((c) => c.id === id);
   const { caderno: version, options } = versionToDownload(visit, openEntry, { hoje });
   return showNewVersion(openEntry.caderno, {
     hoje,
+    evento,
     version,
-    downloadOptions: options,
-    onSaved({ nome }) {
-      // Uma mudança feita durante a geração não entrou no arquivo: a pendência dela continua.
-      visit.state = {
-        ...visit.state,
-        notebooks: visit.state.notebooks.map((c) =>
-          c === openEntry ? markDownloaded(c, nome) : c
-        ),
-      };
-      onSaved?.();
-    },
+    downloadOptions: { ...options, ...downloadOptions },
+    onSaved: ({ nome }) => recordSaved(visit, openEntry, version, nome),
   });
 }
 
@@ -320,6 +333,8 @@ export async function editOpenLesson(visit, index, lessonId, onChange, { go = na
         .find((button) => button.dataset.editLesson === lessonId)
         ?.focus();
     },
+    // O mesmo download do card: baixar por aqui também salva o Caderno aberto.
+    showVersion: (_notebook, options) => showOpenVersion(visit, openEntry.id, options),
   });
   return Boolean(edited);
 }
@@ -356,12 +371,7 @@ export function downloadFromCard(visit, downloadPanel, button) {
       return;
     }
     // O .shn (sozinho ou no ZIP) e o JSON guardam a revisão: sai o selo e o aviso ao sair da tela.
-    visit.state = {
-      ...visit.state,
-      notebooks: visit.state.notebooks.map((c) =>
-        c === openEntry ? markDownloaded(c, result.nome) : c
-      ),
-    };
+    recordSaved(visit, openEntry, notebook, result.nome);
     const entry = downloadPanel.closest('.material--notebook');
     entry?.querySelector('[data-reviewed-badge]')?.remove();
     entry?.querySelector('[data-combined-badge]')?.remove();

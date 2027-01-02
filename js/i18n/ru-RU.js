@@ -1332,6 +1332,8 @@ export default {
   'Depois do conteúdo {n}': 'После записи {n}',
   'Cadernos abertos': 'Открытые тетради',
   'Nenhum Caderno aberto.': 'Нет открытых тетрадей.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'Запись попадёт в более старую версию: открыта именно она. Чтобы использовать самую новую, сначала выберите её в «Открытых тетрадях» на экране «Повторение».',
   'Abrir outro caderno…': 'Открыть другую тетрадь…',
   'Criar caderno novo com este conteúdo': 'Создать новую тетрадь с этой записью',
   'Este arquivo não é um Caderno.': 'Этот файл не является тетрадью.',

@@ -1333,6 +1333,8 @@ export default {
   'Depois do conteúdo {n}': 'After entry {n}',
   'Cadernos abertos': 'Open notebooks',
   'Nenhum Caderno aberto.': 'No notebook open.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'The entry will go into the older version, which is the one open. To use the newest one, first choose it in “Open notebooks”, on the Review screen.',
   'Abrir outro caderno…': 'Open another notebook…',
   'Criar caderno novo com este conteúdo': 'Create a new notebook with this entry',
   'Este arquivo não é um Caderno.': 'This file is not a notebook.',

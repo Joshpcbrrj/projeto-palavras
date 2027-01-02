@@ -231,10 +231,15 @@ describe('versão nova do download (Decisão 21)', () => {
       content: sentences.conteudo,
       hoje: TODAY,
     });
-    const third = downloadVersion(first.moments, more, { hoje: new Date(2026, 11, 12) });
+    const sameDay = new Date(TODAY.getTime() + 60_000);
+    const third = downloadVersion(first.moments, more, { hoje: sameDay });
     expect(third.fresh).toBe(true);
     expect(third.versao.hoje).toBe(TODAY);
     expect(third.versao.caderno.versaoConteudo).toBe(notebook.versaoConteudo + 1);
+
+    // Com a aba aberta desde outro dia, a mudança nova sai com a data de agora.
+    const nextDay = downloadVersion(first.moments, more, { hoje: new Date(2026, 11, 12) });
+    expect(nextDay.versao.caderno.dataAtualizacao).toBe('2026-12-12');
   });
 
   test('sem mudança em memória, a versão do arquivo; a cópia quebrada é descontada', () => {

@@ -227,12 +227,15 @@ describe('"Adicionar ao caderno": o conteúdo', () => {
 
   test('baixar pela janela salva o Caderno aberto; o card baixa a mesma versão', async () => {
     openSaved(english(), 'meu-ingles.shn');
-    const onSaved = vi.fn();
-    const closed = openAppendLesson(material(), { hoje: () => TODAY, onSaved });
+    const onKept = vi.fn();
+    const closed = openAppendLesson(material(), { hoje: () => TODAY, onKept });
+    expect(onKept).not.toHaveBeenCalled();
     confirm(last()).click();
     await closed;
+    // O estudo já está no Caderno aberto: quem avisa até o download é o Caderno.
+    expect(onKept).toHaveBeenCalledOnce();
+    expect(hasPendingReviewDownload()).toBe(true);
     await save('json');
-    expect(onSaved).toHaveBeenCalledOnce();
     expect(hasPendingReviewDownload()).toBe(false);
     expect(openNotebookEntries()[0].generatedFile).toBe('meu-ingles.json');
 
@@ -262,14 +265,86 @@ describe('"Adicionar ao caderno": o conteúdo', () => {
     expect(saved.versaoConteudo).toBe(2);
   });
 
+  test('estudar e salvar, de novo e de novo: cada arquivo sai com a própria versão', async () => {
+    openCreatedNotebook(english());
+    for (const titulo of ['Hotel', 'Praia', 'Museu']) {
+      const closed = openAppendLesson(material({ titulo }), { hoje: () => TODAY });
+      confirm(last()).click();
+      await closed;
+      await save('json');
+      // Baixar de novo, sem mudança, repete a versão.
+      await save('json');
+      last().querySelector('[data-close]').click();
+    }
+    const versions = (await savedNotebooks()).map((n) => [n.versaoConteudo, n.sessoes.length]);
+    expect(versions).toEqual([
+      [1, 2],
+      [1, 2],
+      [2, 3],
+      [2, 3],
+      [3, 4],
+      [3, 4],
+    ]);
+  });
+
+  test('depois de um conteúdo editado e salvo no card, a versão também sobe', async () => {
+    openSaved(english());
+    const card = document.createElement('div');
+    document.body.append(card);
+    card.innerHTML = String(notebooksCardHtml());
+    notebookClick(card.querySelector('[data-edit-lesson]'), () => {});
+    last().querySelector('[data-edit-title], #editLessonTitle, input[type="text"], input').value =
+      'Viagem longa';
+    last().querySelector('[data-save-edit]').click();
+    await vi.waitFor(() => expect(last().querySelector('[data-new-version]')).not.toBeNull());
+    await save('json');
+    last().querySelector('[data-close]').click();
+    const closed = openAppendLesson(material(), { hoje: () => TODAY });
+    confirm(last()).click();
+    await closed;
+    await save('json');
+    expect((await savedNotebooks()).map((n) => n.versaoConteudo)).toEqual([2, 3]);
+    card.remove();
+  });
+
+  test('a aba aberta desde ontem: o conteúdo de hoje sai com a data de hoje', async () => {
+    openSaved(english());
+    for (const day of [YESTERDAY, TODAY]) {
+      const closed = openAppendLesson(material(), { hoje: () => day });
+      confirm(last()).click();
+      await closed;
+      await save('json');
+      last().querySelector('[data-close]').click();
+    }
+    expect((await savedNotebooks()).map((n) => n.dataAtualizacao)).toEqual([
+      '2026-12-04',
+      '2026-12-05',
+    ]);
+  });
+
+  test('com mudanças por baixar, o arquivo mais novo só entra na lista, e a janela avisa', async () => {
+    const old = english();
+    openSaved(old);
+    const first = openAppendLesson(material(), { hoje: () => TODAY });
+    expect(last().querySelector('[data-older-version]')).toBeNull();
+    confirm(last()).click();
+    await first;
+    const readPdf = async (f) => [
+      notebookEntry({ ...old, versaoConteudo: 5 }, f.name, { arquivo: 'shn' }),
+    ];
+    openAppendLesson(material(), { readers: { readPdf } });
+    const d = last();
+    send(d, [file('novo.shn')]);
+    await vi.waitFor(() => expect(d.querySelector('[data-older-version]')).not.toBeNull());
+    expect(d.querySelector('[data-older-version]').textContent).toContain('"novo.shn", versão 5');
+  });
+
   test('o PDF não guarda o Caderno: a pendência continua', async () => {
     openSaved(english());
-    const onSaved = vi.fn();
-    const closed = openAppendLesson(material(), { hoje: () => TODAY, onSaved });
+    const closed = openAppendLesson(material(), { hoje: () => TODAY });
     confirm(last()).click();
     await closed;
     await save('pdf');
-    expect(onSaved).not.toHaveBeenCalled();
     expect(hasPendingReviewDownload()).toBe(true);
   });
 
@@ -319,15 +394,15 @@ describe('"Criar Caderno" no fim do estudo', () => {
   };
 
   test('deixa o Caderno novo aberto, na versão 1, e o download tira a pendência', async () => {
-    const onSaved = vi.fn();
-    buttons({ onSaved }).querySelector('#btnCreateNotebook').click();
+    const onKept = vi.fn();
+    buttons({ onKept }).querySelector('#btnCreateNotebook').click();
     last().querySelector('[data-create-notebook]').click();
     const [entry] = openNotebookEntries();
     expect(entry).toMatchObject({ created: true, pendingDownload: true });
     expect(entry.caderno.sessoes.map(({ titulo }) => titulo)).toEqual(['Hotel']);
     expect(last().querySelector('.dialog__title').textContent).toBe('Caderno pronto para baixar');
+    expect(onKept).toHaveBeenCalledWith(material());
     await save('json');
-    expect(onSaved).toHaveBeenCalledWith(material());
     expect(hasPendingReviewDownload()).toBe(false);
     expect((await savedNotebooks())[0].versaoConteudo).toBe(1);
   });

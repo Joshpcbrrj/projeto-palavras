@@ -141,16 +141,14 @@ describe('downloadVersion', () => {
     expect(after.versao).toBe(moments.get('c1'));
   });
 
-  test('Caderno aberto trocado (edição): versão nova, com o mesmo momento', () => {
+  test('Caderno aberto trocado (edição): versão nova, com o mesmo momento no mesmo dia', () => {
     const { moments } = downloadVersion(new Map(), { id: 'c1', caderno: broken }, { hoje: today });
     const edited = { ...broken, versaoConteudo: 4 };
-    const { versao: version } = downloadVersion(
-      moments,
-      { id: 'c1', caderno: edited },
-      { hoje: new Date(2030, 0, 1) }
-    );
-    expect(version.hoje).toBe(today);
-    expect(version.origin).toBe(edited);
+    const at = (hoje) => downloadVersion(moments, { id: 'c1', caderno: edited }, { hoje }).versao;
+    expect(at(new Date(today.getTime() + 60_000)).hoje).toBe(today);
+    expect(at(today).origin).toBe(edited);
+    const nextYear = new Date(2030, 0, 1);
+    expect(at(nextYear).hoje).toBe(nextYear);
   });
 
   test('sem data, usa a de agora', () => {

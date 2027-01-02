@@ -1263,6 +1263,8 @@ export default {
   'Depois do conteúdo {n}': '内容 {n} 之后',
   'Cadernos abertos': '已打开的笔记本',
   'Nenhum Caderno aberto.': '没有打开的笔记本。',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    '内容会加入当前打开的较旧版本。要使用最新版本，请先在“复习”界面的“已打开的笔记本”中选择。',
   'Abrir outro caderno…': '打开另一个笔记本…',
   'Criar caderno novo com este conteúdo': '用此内容创建新笔记本',
   'Este arquivo não é um Caderno.': '此文件不是笔记本。',

@@ -1352,6 +1352,8 @@ export default {
   'Depois do conteúdo {n}': 'Après le contenu {n}',
   'Cadernos abertos': 'Cahiers ouverts',
   'Nenhum Caderno aberto.': 'Aucun cahier ouvert.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'Le contenu ira dans la version la plus ancienne, qui est celle ouverte. Pour utiliser la plus récente, choisissez-la d’abord dans « Cahiers ouverts », sur l’écran Réviser.',
   'Abrir outro caderno…': 'Ouvrir un autre cahier…',
   'Criar caderno novo com este conteúdo': 'Créer un nouveau cahier avec ce contenu',
   'Este arquivo não é um Caderno.': "Ce fichier n'est pas un cahier.",

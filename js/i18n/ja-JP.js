@@ -1332,6 +1332,8 @@ export default {
   'Depois do conteúdo {n}': 'コンテンツ {n} の後',
   'Cadernos abertos': '開いているノート',
   'Nenhum Caderno aberto.': '開いているノートはありません。',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'コンテンツは、今開いている古いバージョンに追加されます。最新のバージョンを使うには、先に復習画面の「開いているノート」で選んでください。',
   'Abrir outro caderno…': '別のノートを開く…',
   'Criar caderno novo com este conteúdo': 'このコンテンツで新しいノートを作成',
   'Este arquivo não é um Caderno.': 'このファイルはノートではありません。',

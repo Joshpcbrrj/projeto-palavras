@@ -21,7 +21,7 @@ Guardar num Caderno o material que a pessoa está estudando, com o progresso.
 - **Criar:** o material aberto para estudo, com todos os itens do estudo e o progresso, vira o primeiro conteúdo de um Caderno novo.
 - **Converter:** um PDF ou EPUB de material avulso no formato atual (pacote v3) vira o primeiro conteúdo de um Caderno novo, com o progresso preservado.
 - **Adicionar ao caderno:** a janela lista os Cadernos abertos, com o primeiro pronto já escolhido, e "Abrir outro caderno…", para o `.shn`, o JSON, o PDF ou o EPUB. O material entra como conteúdo novo no fim, com o progresso, a variante e os dados do conteúdo. O arquivo enviado não muda.
-- **Caderno aberto:** no fim do estudo, o Caderno criado ou com o conteúdo novo fica em "Cadernos abertos" durante a visita, também se a pessoa fechar "Caderno pronto para baixar" sem baixar. Essa janela baixa a mesma versão do card; o `.shn`, o ZIP ou o JSON tiram a pendência dos dois.
+- **Caderno aberto:** no fim do estudo, o Caderno criado ou com o conteúdo novo fica em "Cadernos abertos" durante a visita, também se a pessoa fechar "Caderno pronto para baixar" sem baixar. Essa janela baixa a mesma versão do card; o `.shn`, o ZIP ou o JSON tiram a pendência dos dois. O aviso de progresso não guardado da tela de estudo sai quando o material entra no Caderno.
 - **Diálogo de criar e converter:** na mesma ordem do [Criar Caderno](notebook-create.md) da tela inicial, com "Mais opções" (Decisão 124c).
 
 ## Regras e limites
@@ -39,6 +39,7 @@ As mensagens vêm de `NOTEBOOK_MESSAGES` ([`study/notebook-errors.js`](../../js/
 
 - Desistir do seletor de arquivos mantém o diálogo aberto. Cancelar o diálogo não muda nenhum Caderno; o que foi aberto nele continua em "Cadernos abertos".
 - Um Caderno sem os dados (leve ou com a cópia quebrada) aparece na lista pelo nome do arquivo, com "Escolher o .shn ou o JSON deste Caderno" e ["Refazer o Caderno"](notebook-recovery.md). Com duas cópias diferentes da mesma versão, o app pede para [comparar](notebook-conflicts.md) antes.
+- Com mudanças por baixar, um arquivo mais novo do mesmo Caderno só entra na lista de arquivos dele. A janela avisa que o conteúdo vai para a versão aberta, a mais antiga.
 - Ao sair do site com o Caderno por baixar, o navegador pergunta antes.
 
 ## Formatos

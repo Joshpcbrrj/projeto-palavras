@@ -85,13 +85,25 @@ export function updateCardLanguage(root, notebooks) {
   }
 }
 
+/** Aviso de arquivos do mesmo Caderno com versões diferentes (`compareVersions`): qual é o mais recente. */
+export function versionsNoticeHtml(openEntry) {
+  const { mostRecent, withoutData } = compareVersions(openEntry);
+  return html`<p class="notebook-notice" data-versions-notice>
+    ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${mostRecent.fileName}", versão ${mostRecent.versaoConteudo}.`}
+    ${
+      withoutData
+        ? html`<br />${`O Caderno da versão ${mostRecent.versaoConteudo} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.`}`
+        : ''
+    }
+  </p>`;
+}
+
 /**
  * Avisos de um Caderno aberto (P10): o Caderno completo repete o aviso de baixar separados
  * e oferece o JSON e o Caderno leve; arquivos do mesmo id com versões diferentes dizem
  * qual é o mais recente.
  */
 function notebookNoticesHtml(openEntry, index) {
-  const versions = compareVersions(openEntry);
   const full = openEntry.arquivo === NOTEBOOK_FILES.FULL;
   return html`${
     pendingBrokenCopyNotice(openEntry.caderno)
@@ -100,16 +112,8 @@ function notebookNoticesHtml(openEntry, index) {
         </p>`
       : ''
   }${
-    versions
-      ? html`<p class="notebook-notice" data-versions-notice>
-          ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${versions.mostRecent.fileName}", versão ${versions.mostRecent.versaoConteudo}.`}
-          ${
-            versions.withoutData
-              ? html`<br />${`O Caderno da versão ${versions.mostRecent.versaoConteudo} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.`}`
-              : ''
-          }
-        </p>
-        ${compareVersionButtonsHtml(comparableFiles(openEntry), index)}`
+    compareVersions(openEntry)
+      ? html`${versionsNoticeHtml(openEntry)} ${compareVersionButtonsHtml(comparableFiles(openEntry), index)}`
       : ''
   }${
     full

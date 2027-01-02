@@ -11,6 +11,7 @@ import { html, render } from '../core/dom.js';
 import { translate } from '../services/i18n.js';
 import { UPLOAD_STATES, readNotebookFiles, uploadState } from '../services/uploaded-notebook.js';
 import { NOTEBOOK_ACCEPT } from '../study/notebook-file-types.js';
+import { compareVersions } from '../study/open-notebooks.js';
 import { needsMixed } from '../study/notebook-type-change.js';
 import { notebookType } from '../study/notebook-types.js';
 import { openDialog } from './dialog.js';
@@ -33,6 +34,7 @@ import {
   registerNotebookFile,
   showOpenNotebookVersion,
 } from './openNotebooks.js';
+import { versionsNoticeHtml } from './openNotebooks/card.js';
 import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
 import { toast } from './toast.js';
 
@@ -41,6 +43,8 @@ const CHOICE_TEXTS = Object.freeze({
   abertos: 'Cadernos abertos',
   nenhum: 'Nenhum Caderno aberto.',
   abrirOutro: 'Abrir outro caderno…',
+  antiga:
+    'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.',
 });
 
 /**
@@ -48,23 +52,24 @@ const CHOICE_TEXTS = Object.freeze({
  * @param {HTMLElement} root
  * @param {() => object|null} getMaterial campos de `createPackage` do material atual (ou
  *   null, se não houver material para usar)
- * @param {{onSaved?: (material: object) => void}} [options] `onSaved`, depois de baixar um arquivo que
- *   guarda o Caderno
+ * @param {{onKept?: (material: object) => void}} [options] `onKept`, quando o material já está num
+ *   Caderno aberto, que avisa por conta própria até o download
  */
-export function bindNotebookButtons(root, getMaterial, { onSaved } = {}) {
+export function bindNotebookButtons(root, getMaterial, { onKept } = {}) {
   root.querySelector('#btnCreateNotebook')?.addEventListener('click', () => {
     const material = getMaterial();
     if (!material) return;
     openCreateNotebook(material, {
       onCreated(notebook, { hoje, previousType }) {
         openCreatedNotebook(notebook, { previousType });
-        showOpenNotebookVersion(notebook.id, { hoje, onSaved: () => onSaved?.(material) });
+        onKept?.(material);
+        showOpenNotebookVersion(notebook.id, { hoje });
       },
     });
   });
   root.querySelector('#btnAppendNotebook')?.addEventListener('click', () => {
     const material = getMaterial();
-    if (material) openAppendLesson(material, { onSaved: () => onSaved?.(material) });
+    if (material) openAppendLesson(material, { onKept: () => onKept?.(material) });
   });
 }
 
@@ -82,6 +87,16 @@ function notebookChoices() {
     ...openNotebookEntries().map(({ id, caderno }) => ({ id, titulo: caderno.titulo })),
     ...[...light].map(([id, titulo]) => ({ id, titulo })),
   ];
+}
+
+/** O aviso de que o Caderno aberto é mais antigo que outro arquivo dele, também aberto na visita. */
+function olderVersionHtml(openEntry) {
+  const newest = openEntry && compareVersions(openEntry)?.mostRecent.versaoConteudo;
+  if (!newest || newest <= openEntry.caderno.versaoConteudo) return '';
+  return html`<div data-older-version>
+    ${versionsNoticeHtml(openEntry)}
+    <p class="notebook-notice" role="note">${CHOICE_TEXTS.antiga}</p>
+  </div>`;
 }
 
 /** A lista dos Cadernos abertos. */
@@ -115,12 +130,12 @@ function choicesHtml(chosen) {
  * @param {object} [options]
  * @param {() => Date} [options.hoje]
  * @param {object} [options.readers] `readPdf` e `readEpub`, injetáveis para testes
- * @param {() => void} [options.onSaved] depois de baixar um arquivo que guarda o Caderno
+ * @param {() => void} [options.onKept] quando o material entrou no Caderno
  * @returns {Promise<object|null>} o Caderno com o conteúdo novo, ou null se cancelado
  */
 export function openAppendLesson(
   material,
-  { hoje: today = () => new Date(), readers = {}, onSaved } = {}
+  { hoje: today = () => new Date(), readers = {}, onKept } = {}
 ) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const isReady = (id) => openState(id).state === UPLOAD_STATES.READY;
@@ -171,7 +186,10 @@ export function openAppendLesson(
       let detailsFor = null;
       const update = () => {
         const upload = openState(chosen);
-        render(area, uploadStateHtml(upload, errors));
+        render(
+          area,
+          html`${uploadStateHtml(upload, errors)} ${olderVersionHtml(upload.openEntry)}`
+        );
         dialog.querySelector('[data-notebook-status]').textContent = '';
         const notebook = upload.state === UPLOAD_STATES.READY ? upload.openEntry.caderno : null;
         button.disabled = !notebook;
@@ -255,7 +273,8 @@ export function openAppendLesson(
         }
         close();
         toast.sucesso(t.lessonAdded);
-        showOpenNotebookVersion(id, { hoje: moment, onSaved });
+        onKept?.();
+        showOpenNotebookVersion(id, { hoje: moment });
       });
     },
   });

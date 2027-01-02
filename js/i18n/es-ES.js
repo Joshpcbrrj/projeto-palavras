@@ -1344,6 +1344,8 @@ export default {
   'Depois do conteúdo {n}': 'Después del contenido {n}',
   'Cadernos abertos': 'Cuadernos abiertos',
   'Nenhum Caderno aberto.': 'Ningún cuaderno abierto.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'El contenido entrará en la versión más antigua, que es la abierta. Para usar la más reciente, elígela antes en «Cuadernos abiertos», en la pantalla Repasar.',
   'Abrir outro caderno…': 'Abrir otro cuaderno…',
   'Criar caderno novo com este conteúdo': 'Crear un cuaderno nuevo con este contenido',
   'Este arquivo não é um Caderno.': 'Este archivo no es un cuaderno.',

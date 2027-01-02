@@ -118,7 +118,7 @@ export function bindExport(screen) {
   });
   // Caderno (P5a e P5c): o texto atual vira uma lição.
   bindNotebookButtons(r, () => (requireText() ? exportData() : null), {
-    onSaved: ({ texto }) => {
+    onKept: ({ texto }) => {
       if (screen.texto === texto && r.contains(section)) screen.setPendingChanges(false);
     },
   });

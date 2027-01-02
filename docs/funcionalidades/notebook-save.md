@@ -30,7 +30,7 @@ Guardar o Caderno: o site não guarda nada, e o Caderno só existe nos arquivos 
 - A capa é a única imagem do Caderno hoje, e o JSON a guarda: nada se perde nele.
 - O ponto em que a pessoa parou no estudo não vai em nenhum desses arquivos: para isso, há o [Marcador](bookmark.md).
 - Todos os arquivos do mesmo download têm o mesmo nome-base. Caderno aberto de um arquivo: o nome desse arquivo, sem a extensão e sem o sufixo de cópia " (1)". Caderno novo ou renomeado: `caderno_<título>`, sem data.
-- A versão nova (`versaoConteudo` + 1) é gerada uma vez por download, a partir da versão do arquivo enviado. Um Caderno criado no app e ainda não baixado sai na versão 1.
+- A versão nova (`versaoConteudo` + 1) é gerada uma vez por download, a partir da versão do arquivo enviado. Num Caderno aberto, depois de baixar o `.shn`, o ZIP ou o JSON, a base passa a ser a versão baixada: a mudança seguinte sai com o número seguinte, e baixar de novo sem mudar nada repete a versão. Um Caderno criado no app e ainda não baixado sai na versão 1.
 
 ## Erros e recuperação
 
