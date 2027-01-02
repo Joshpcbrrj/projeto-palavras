@@ -12,6 +12,7 @@ import {
   NOTEBOOK_DEPS,
   bindProgressButton,
   createAndOpenNotebook,
+  goAs,
   progressButtonHtml,
 } from '../ui/homeActions.js';
 
@@ -85,7 +86,11 @@ export class LanguagesScreen {
       `
     );
     root.querySelector('#btnCreateLanguagesNotebook').addEventListener('click', () => {
-      createAndOpenNotebook(this.deps, { tipo: NOTEBOOK_TYPES.LANGUAGES });
+      const go = goAs(this.deps.go, {
+        from: ROUTES.LANGUAGES,
+        focus: '#btnCreateLanguagesNotebook',
+      });
+      createAndOpenNotebook({ ...this.deps, go }, { tipo: NOTEBOOK_TYPES.LANGUAGES });
     });
     bindProgressButton(root, ROUTES.LANGUAGES);
   }

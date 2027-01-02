@@ -40,9 +40,14 @@ export function bindMaterials(screen) {
     if (button.id === 'btnClearList') {
       clearMaterials();
       screen.updateList();
+      screen.showFileArea();
       return;
     }
-    if (notebookClick(button, () => screen.updateList())) return;
+    if (notebookClick(button, () => screen.updateList())) {
+      // O botão sai junto com a lista: a área de abrir arquivo, que fica, recebe o foco.
+      if (button.id === 'btnClearNotebooks') screen.showFileArea();
+      return;
+    }
     const { combine, combinePdf, combineEpub, language } = button.dataset;
     if (combine) {
       const focus = `[data-combine="${combine}"][data-language="${language}"]`;

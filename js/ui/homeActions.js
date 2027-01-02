@@ -20,7 +20,7 @@ import {
 import { BOOKMARK_HELP, PROGRESS_FORMAT, readProgressFile } from '../study/progress.js';
 import { notebookChoice, openedIndexes } from '../study/home-actions.js';
 import { NOTEBOOK_ACCEPT } from '../study/notebook-file-types.js';
-import { openFrom } from './backLink.js';
+import { openFrom, rememberOpener } from './backLink.js';
 import { CHOICE_EXTRA, chooseNotebook } from './chooseNotebook.js';
 import { openCreatedNotebook, openNotebookEntries, runNotebookAction } from './openNotebooks.js';
 import { toast } from './toast.js';
@@ -59,6 +59,18 @@ export async function createAndOpenNotebook({ create, open, go }, options = {}) 
   open(created.notebook, { previousType: created.previousType });
   go(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`);
 }
+
+/**
+ * A navegação de um botão: guarda que foi ele quem abriu a tela, para o foco na volta.
+ * @param {Function} go
+ * @param {{from: string, focus: string}} origin a tela do botão e o seletor dele
+ */
+export const goAs =
+  (go, origin) =>
+  (route, ...params) => {
+    rememberOpener(route, origin);
+    go(route, ...params);
+  };
 
 /** Dependências padrão do "Criar Caderno" (injetáveis nos testes). */
 export const NOTEBOOK_DEPS = Object.freeze({
@@ -164,7 +176,9 @@ export function bindSavedContentButton(root, { read = readSavedContent, go = nav
     if (!file) return;
     try {
       const pkg = await read(file);
-      go(contentRoute(contentFromPackage(pkg).tipo), { conteudo: pkg });
+      const route = contentRoute(contentFromPackage(pkg).tipo);
+      rememberOpener(route, { from: ROUTES.MENU, focus: '#btnOpenSaved' });
+      go(route, { conteudo: pkg });
     } catch (error) {
       toast.erro(error.message || 'Não foi possível abrir o conteúdo salvo.');
     }

@@ -12,6 +12,7 @@ import {
   finishBack,
   forgetOrigin,
   openFrom,
+  rememberOpener,
 } from '../js/ui/backLink.js';
 
 let root;
@@ -155,5 +156,74 @@ describe('volta das telas de estudo (Prompt 6, parte 3)', () => {
     finishBack(ROUTES.WORDS, root);
     root.replaceChildren();
     expect(() => finishBack(ROUTES.REVISAR, root)).not.toThrow();
+  });
+});
+
+describe('volta à tela inicial', () => {
+  const HOME_HTML = `<button data-home-action="open"></button><button data-home-action="create"></button>
+    <a href="#/idiomas" data-card="idiomas"></a><a href="#/conteudo/diario" data-card="diario"></a>
+    <a href="#/frases" data-card="frases"></a>`;
+  const CONTENT = `${ROUTES.CONTENT}/diario`;
+  const NOTEBOOKS_ROUTE = `${ROUTES.REVISAR}?area=cadernos`;
+  const focused = () =>
+    document.activeElement.dataset.card ?? document.activeElement.dataset.homeAction;
+
+  beforeEach(() => {
+    root.innerHTML = HOME_HTML;
+  });
+
+  test.each([
+    [ROUTES.LANGUAGES, 'idiomas'],
+    [CONTENT, 'diario'],
+    [ROUTES.REVISAR, 'open'],
+    [ROUTES.TEXT, 'idiomas'],
+  ])('de %s, sem origem, o foco vai ao cartão que leva a ela', (route, card) => {
+    finishBack(route, root);
+    expect(document.activeElement).toBe(document.body);
+    finishBack(ROUTES.MENU, root);
+    expect(focused()).toBe(card);
+  });
+
+  test('a origem vale na tela aberta, mesmo com uma área no endereço, e some na volta', () => {
+    for (const [route, entered] of [
+      [NOTEBOOKS_ROUTE, ROUTES.REVISAR],
+      [CONTENT, CONTENT],
+    ]) {
+      rememberOpener(route, { from: ROUTES.MENU, focus: '[data-home-action="create"]' });
+      finishBack(entered, root);
+      finishBack(ROUTES.MENU, root);
+      expect(focused()).toBe('create');
+      expect(backOrigin(entered)).toBeUndefined();
+      document.activeElement.blur();
+    }
+  });
+
+  test('quem já tem o foco fora da tela, como o nome do app, continua com ele', () => {
+    const brand = document.createElement('button');
+    document.body.append(brand);
+    finishBack(ROUTES.LANGUAGES, root);
+    brand.focus();
+    finishBack(ROUTES.MENU, root);
+    expect(document.activeElement).toBe(brand);
+  });
+
+  test('de "Apoie", o foco vai à linha do rodapé', () => {
+    document.body.insertAdjacentHTML('beforeend', '<a class="footer__support" href="#/apoie"></a>');
+    finishBack(ROUTES.SUPPORT, root);
+    finishBack(ROUTES.MENU, root);
+    expect(document.activeElement.className).toBe('footer__support');
+  });
+
+  test('Frases aberta pelo início volta ao início, também depois do visualizador', () => {
+    const focus = '[data-card="frases"]';
+    rememberOpener(ROUTES.SENTENCES, { from: ROUTES.MENU, focus });
+    finishBack(ROUTES.SENTENCES, root);
+    expect(link(ROUTES.SENTENCES)).toEqual(HOME);
+    finishBack(ROUTES.FILE, root);
+    finishBack(ROUTES.SENTENCES, root);
+    expect(link(ROUTES.SENTENCES)).toEqual(HOME);
+    finishBack(ROUTES.MENU, root);
+    expect(focused()).toBe('frases');
+    expect(link(ROUTES.SENTENCES)).toEqual(['#/idiomas', '← Voltar a Idiomas']);
   });
 });

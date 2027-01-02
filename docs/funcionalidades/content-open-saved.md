@@ -20,7 +20,7 @@ Retomar no editor um conteúdo salvo avulso, para editar, estudar ou adicionar a
 
 1. A pessoa escolhe o `.shn`, o JSON, o PDF ou o EPUB salvo pelo app.
 2. O conteúdo abre no editor geral, do tipo dele, com os campos e o texto.
-3. Dali, "Salvar avulso" de novo ou "Adicionar ao caderno".
+3. Dali, "Salvar avulso" de novo ou "Adicionar ao caderno". Na volta ao início, o foco vai a "Abrir conteúdo salvo".
 
 ## Alternativas
 

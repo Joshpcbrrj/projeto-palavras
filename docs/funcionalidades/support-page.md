@@ -13,7 +13,7 @@
 
 ## Comportamento
 
-A página mostra os QR codes, os links e o botão que copia o endereço de Bitcoin.
+A página mostra os QR codes, os links e o botão que copia o endereço de Bitcoin. "Voltar ao início" leva à tela inicial, com o foco na linha "Apoie" do rodapé.
 
 ## Regras
 
