@@ -9,7 +9,7 @@
 ```txt
 Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no editor geral (Prompt 3, na área dos campos), no "Editar caderno" (os dois níveis do Prompt 7), no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 28).
 
-Contexto: Projeto SkillHNotes, Prompt 12 (a antiga etapa E09 da série E, Decisão 48), depois dos Prompts 11 a 11d e antes do Prompt 32 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e do Prompt 11 e o "Diário de aprendizado" do PLANO-EVOLUCAO.md.
+Contexto: Projeto SkillHNotes, Prompt 12 (a antiga etapa E09 da série E, Decisão 48), depois dos Prompts 11 a 11d e antes do Prompt 32 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e do Prompt 11 e o "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md.
 Origem: pedido do dono do projeto durante a E03 (1/2) (11/12/2026): avaliar se não seria melhor a pessoa criar o tipo e os campos do Caderno. A escolha foi o caminho híbrido, numa etapa própria.
 
 Tarefa: Permitir que a pessoa defina os campos do próprio Caderno, sem perder os modelos prontos e sem mudança incompatível no formato.
@@ -47,7 +47,7 @@ Botões, rótulos, mensagens e `LOSSES`, com o teste de paridade.
 - Validação própria por campo além de texto e ano.
 
 ## 9. Documentação
-docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITETURA.md, PLANO-EVOLUCAO.md e o CHANGELOG.
+docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITETURA.md, docs/plans/PLANO-EVOLUCAO.md e o CHANGELOG.
 
 ## Validação
 `npm run check`, `npm run test:e2e`, `npm run epubcheck`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular).

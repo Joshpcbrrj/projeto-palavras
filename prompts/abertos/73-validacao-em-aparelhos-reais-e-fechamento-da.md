@@ -24,8 +24,8 @@ Executar com o dono do projeto e registrar em docs/<idioma>/manual-validation.md
 
 ## 2. Documentação
 - Conferir a documentação técnica (três idiomas), o guia de uso (8 idiomas) e os três READMEs contra o que foi publicado.
-- PLANO-APRENDIZAGEM.md: marcar o que foi comprovado, deixar o que ficou para depois com o motivo e propor o destino do arquivo.
-- Marcar a rodada como concluída no prompts/README.md, no PLANO-APRENDIZAGEM.md e na lista de conferência do Notion.
+- docs/plans/PLANO-APRENDIZAGEM.md: marcar o que foi comprovado, deixar o que ficou para depois com o motivo e propor o destino do arquivo.
+- Marcar a rodada como concluída no prompts/README.md, no docs/plans/PLANO-APRENDIZAGEM.md e na lista de conferência do Notion.
 
 ## Validação
 `npm run check` e o teste de links da documentação.

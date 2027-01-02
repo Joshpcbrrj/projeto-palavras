@@ -32,7 +32,7 @@ Tarefa: Organizar o Caderno pela origem dos materiais, sem mudar a ordem das li�
 - Um botão cria uma lição de Palavras com o vocabulário daquele material (a partir do glossário), ligada à mesma origem e à mesma coleção.
 
 ## 6. Arquivos, textos, documentação e testes
-- Só campos opcionais. PDF e EPUB juntos. Textos nos 8 idiomas. Atualizar docs/ (inglês, português e espanhol, Decisão 26), o guia de uso (fonte) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
+- Só campos opcionais. PDF e EPUB juntos. Textos nos 8 idiomas. Atualizar docs/ (inglês, português e espanhol, Decisão 26), o guia de uso (fonte) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: Parte, coleções no Gerenciar, índice na ordem e por tema (todos os temas, Sem origem, ordem dentro do tema), links do índice no PDF e no EPUB, linha de referência com campos vazios, "Palavras do material", Caderno sem origem igual a antes, textos nos 8 idiomas e teste de ponta a ponta.
 
 ## Validação

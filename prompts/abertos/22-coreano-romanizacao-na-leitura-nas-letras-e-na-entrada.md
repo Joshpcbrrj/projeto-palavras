@@ -40,7 +40,7 @@ Tarefa: Mostrar a romanização do coreano onde hoje aparece o hangul, aproveita
 - A romanização calculada não é guardada. A romanização trazida pela letra fica num campo opcional por frase (o Caderno v1 permite), e o Prompt 32 (formato final) o mantém. O texto do material não muda.
 
 ## 7. Textos, documentação e testes
-- Textos nos 8 idiomas de IDIOMAS_INTERFACE (opção de escrita, pergunta dos pares, aviso de texto só em romanização, resultado do ditado). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar a Decisão 40 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas de IDIOMAS_INTERFACE (opção de escrita, pergunta dos pares, aviso de texto só em romanização, resultado do ditado). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar a Decisão 40 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: tabela de iniciais, vogais e finais, cada regra de pronúncia, hífen, diferenças conhecidas, trecho não hangul, exibição nas três formas nos três modos, PDF e EPUB, voz recebendo só hangul, parênteses, detecção dos pares (inglês repetido, estrofes, par que não bate, palavras em inglês no meio), texto só em romanização, ditado e quiz em hangul e em romanização com variantes, campo opcional no Caderno, textos nos 8 idiomas e teste de ponta a ponta (colar uma letra com hangul e romanização, estudar e fazer o ditado digitando a romanização).
 
 ## Validação

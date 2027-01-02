@@ -36,7 +36,7 @@ Tarefa: Deixar a pessoa estudar nesses cinco idiomas com o que o app já faz, av
 - Respostas digitadas em transliteração aceitas no ditado e no quiz de grego.
 
 ## 6. Textos, documentação e testes
-- Textos nos 8 idiomas (nomes dos idiomas, avisos de voz). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md (códigos novos), o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P16 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas (nomes dos idiomas, avisos de voz). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md (códigos novos), o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P16 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: idiomas novos em IDIOMAS e IDIOMAS_BASE, detecção do grego, separação de frases do grego, İ e ı do turco, comparação com e sem acentos e mácrons, aviso da voz grega, latim com e sem a voz italiana aceita, sem voz, transliteração (tabela, ditongos, espírito áspero como h), PDF e EPUB, Caderno com os códigos novos, textos nos 8 idiomas e teste de ponta a ponta.
 
 ## Validação

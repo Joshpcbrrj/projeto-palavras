@@ -113,7 +113,7 @@ export async function open(page, route = '', { sw = false } = {}) {
 
 /**
  * Violações já conhecidas, que dependem de mudar o app e ficam para um PR `fix/...` próprio
- * (lista no G2 do PLANO-DE-MELHORIAS.md). `alvo` limita a pendência a um elemento; sem ele,
+ * (lista no G2 do docs/plans/PLANO-DE-MELHORIAS.md). `alvo` limita a pendência a um elemento; sem ele,
  * vale para a regra inteira. Cada ocorrência aparece como anotação no relatório do teste:
  * nada é desligado em silêncio. Ao corrigir no app, apagar a linha daqui.
  */

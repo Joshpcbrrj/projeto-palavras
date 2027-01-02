@@ -39,7 +39,7 @@ Tarefa: Publicar o JSON Schema de cada formato, congelar arquivos de referência
 - O pacote dos materiais avulsos continua sem migração.
 
 ## 5. Documentação e testes
-- Documentação técnica disponível nesta etapa: schemas, arquivos de referência e a política de versões. CHANGELOG com a versão nova. Marcar no PLANO-APRENDIZAGEM.md.
+- Documentação técnica disponível nesta etapa: schemas, arquivos de referência e a política de versões. CHANGELOG com a versão nova. Marcar no docs/plans/PLANO-APRENDIZAGEM.md.
 - Testes: concordância schema e validador, arquivos de referência, campo desconhecido com risco de perda (bloquear e orientar atualização), conversão v1 → v2.
 
 ## Validação

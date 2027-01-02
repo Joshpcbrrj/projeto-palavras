@@ -11,7 +11,7 @@
 ```txt
 Escopo: fonética no PDF, no EPUB e no Caderno, sem mudar a tela.
 
-Contexto: Projeto "Aprendendo Palavras". Fase P11 do PLANO-DE-MELHORIAS.md e Decisões 11, 12, 18 e 21. Os prompts anteriores a este na fila já estão concluídos: a opção de fonética, a tela e os campos `fonetica` e `leituraKana` existem desde o Prompt 15.
+Contexto: Projeto "Aprendendo Palavras". Fase P11 do docs/plans/PLANO-DE-MELHORIAS.md e Decisões 11, 12, 18 e 21. Os prompts anteriores a este na fila já estão concluídos: a opção de fonética, a tela e os campos `fonetica` e `leituraKana` existem desde o Prompt 15.
 
 Tarefa: Levar a fonética, quando a opção estiver ligada, ao PDF e ao EPUB, avulsos e do Caderno, e à recuperação do JSON.
 
@@ -29,7 +29,7 @@ Tarefa: Levar a fonética, quando a opção estiver ligada, ao PDF e ao EPUB, av
 - A fonética visível no EPUB (e no PDF, se a opção b for escolhida) entra no que é recuperável; atualizar a lista do que se perde. A leitura em kana sai como imagem no PDF e só é recuperável pelo EPUB (Decisão 11). O rōmaji visível não refaz `leituraKana`, porque o Hepburn é ambíguo (ō pode ser おう ou おお; ji pode ser じ ou ぢ): a leitura volta pelo EPUB ou pelo JSON.
 
 ## 4. Textos, documentação e testes
-- Textos nos 8 idiomas. Atualizar docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md, docs/ARQUITETURA.md, o README (fonética, fontes e créditos) e o CHANGELOG com a versão nova; marcar no PLANO-DE-MELHORIAS.md os itens de P11.
+- Textos nos 8 idiomas. Atualizar docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md, docs/ARQUITETURA.md, o README (fonética, fontes e créditos) e o CHANGELOG com a versão nova; marcar no docs/plans/PLANO-DE-MELHORIAS.md os itens de P11.
 - Testes: fonética nos arquivos com a opção ligada e ausente com ela desligada (PDF, EPUB e Caderno), japonês nas quatro escritas nos arquivos (rōmaji com mácron no PDF e no EPUB), mapa de páginas com a fonética ligada e desligada, recuperação incluindo a fonética visível, ida e volta JSON → PDF/EPUB → reabrir com o Caderno idêntico, EPUBCheck sem erros.
 
 ## Validação

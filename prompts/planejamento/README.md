@@ -1,6 +1,6 @@
 # Planejamento
 
-O projeto avança em etapas pequenas (Decisão 48): implementar uma etapa, mesclar, rodar o [ciclo 05](05-ciclo-validar-e-replanejar.md) e só então detalhar as próximas. O ciclo valida o resultado, registra o que se aprendeu no [PLANO-EVOLUCAO](../../PLANO-EVOLUCAO.md) e ajusta os próximos prompts. Os marcos de cada ciclo estão nele.
+O projeto avança em etapas pequenas (Decisão 48): implementar uma etapa, mesclar, rodar o [ciclo 05](05-ciclo-validar-e-replanejar.md) e só então detalhar as próximas. O ciclo valida o resultado, registra o que se aprendeu no [PLANO-EVOLUCAO](../../docs/plans/PLANO-EVOLUCAO.md) e ajusta os próximos prompts. Os marcos de cada ciclo estão nele.
 
 - **Detalhadas:** só as próximas etapas. O resto fica como horizonte, sem prompt pronto.
 - **Decisões:** são do dono do projeto. Uma ideia só vira requisito depois de registrada em [DECISOES](../../DECISOES.md).

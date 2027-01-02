@@ -49,4 +49,4 @@ O conteúdo usa o mesmo pacote do PDF e do EPUB avulsos (`js/contracts/package.j
 
 ## Origem e evolução
 
-Fases P5a, P5b e P5c do [PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md). Criar um Caderno do zero: [Criar Caderno](notebook-create.md). Conteúdo novo pelo editor: [Adicionar ao caderno](content-add-to-notebook.md).
+Fases P5a, P5b e P5c do [PLANO-DE-MELHORIAS](../plans/PLANO-DE-MELHORIAS.md). Criar um Caderno do zero: [Criar Caderno](notebook-create.md). Conteúdo novo pelo editor: [Adicionar ao caderno](content-add-to-notebook.md).
