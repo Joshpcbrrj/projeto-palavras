@@ -6,6 +6,7 @@
  * cartão que leva à tela de onde a pessoa veio.
  */
 
+import { LESSON_TYPES } from '../config.js';
 import { html } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
 import { translate } from '../services/i18n.js';
@@ -24,6 +25,9 @@ const LABELS = Object.freeze({
 
 /** As telas de estudo, que moram em Idiomas. */
 const STUDY = new Set([ROUTES.WORDS, ROUTES.SENTENCES, ROUTES.TEXT]);
+
+/** As telas que se abrem por um cartão de Idiomas: as de estudo e o "Texto com tradução" (Decisão 125). */
+const FROM_LANGUAGES = new Set([...STUDY, `${ROUTES.CONTENT}/${LESSON_TYPES.TRANSLATED}`]);
 
 /** Telas entre as quais a origem continua valendo: uma revisão aberta pela fila volta para ela. */
 const KEEPS_ORIGIN = new Set([
@@ -68,7 +72,7 @@ const screenOf = (route) => route.split('?')[0];
 function homeEntry(root, route) {
   if (route === ROUTES.SUPPORT) return document.querySelector('.footer__support');
   if (route === ROUTES.REVISAR) return root.querySelector('[data-home-action="open"]');
-  return root.querySelector(`a[href="#/${STUDY.has(route) ? ROUTES.LANGUAGES : route}"]`);
+  return root.querySelector(`a[href="#/${FROM_LANGUAGES.has(route) ? ROUTES.LANGUAGES : route}"]`);
 }
 
 /**
@@ -110,7 +114,7 @@ export function finishBack(route, root) {
   if (origin && screenOf(origin.from) === route) {
     origins.delete(lastRoute);
     focusOpener(root, origin.focus);
-  } else if (route === ROUTES.LANGUAGES && STUDY.has(lastRoute)) {
+  } else if (route === ROUTES.LANGUAGES && FROM_LANGUAGES.has(lastRoute)) {
     root.querySelector(`a[href="#/${lastRoute}"]`)?.focus();
   } else if (route === ROUTES.MENU && document.activeElement === document.body) {
     homeEntry(root, lastRoute)?.focus();

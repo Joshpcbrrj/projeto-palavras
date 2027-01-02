@@ -51,7 +51,7 @@ O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento)
 - O valor é gerado por `encodePackage` e lido por `decodePackage` (em `js/contracts/package.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
 - O pacote inclui título, idiomas, itens, contexto, significados, notas, favoritos, marcações, fonte, tradução e a agenda de revisão (`progresso`/`revisao`). Ao reabrir, o material volta igual ao exportado (o teste de ida e volta compara o pacote inteiro).
 - Leitores de EPUB ignoram propriedades com prefixo desconhecido; o EPUBCheck aceita a declaração.
-- Conteúdo avulso (3.44.0): os campos opcionais `tipoConteudo`, `campos` e, desde a 3.50.0, `notaConteudo` do pacote, descritos em `FORMATO-PDF.md` ("Conteúdo avulso"), vão no mesmo pacote e voltam iguais ao reabrir em "Abrir conteúdo salvo".
+- Conteúdo avulso (3.44.0): os campos opcionais `tipoConteudo`, `campos` e, desde a 3.50.0, `notaConteudo` do pacote, descritos em `FORMATO-PDF.md` ("Conteúdo avulso"), vão no mesmo pacote e voltam iguais ao reabrir em "Abrir conteúdo salvo". O "Texto com tradução" (3.66.0) segue a mesma regra, com "…" no trecho sem tradução.
 
 ### EPUB do Caderno de Estudos
 

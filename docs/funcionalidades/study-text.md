@@ -28,6 +28,7 @@ Ouvir um texto frase a frase e praticar a pronúncia, com o texto da própria pe
 
 - **Guardar vocabulário com contexto:** selecionar uma palavra ou expressão no leitor e "Adicionar seleção". A palavra entra com a frase de origem e fica destacada no texto. Links para o Cambridge Dictionary e o YouGlish (inglês). "Estudar palavras capturadas" abre Palavras.
 - **Cloze:** exercício de lacuna com uma palavra capturada ou com a frase atual.
+- **Vindo do editor:** "Estudar agora", no [Texto com tradução](content-create.md#texto-com-tradução), abre o texto aqui, com a tradução. O conteúdo ainda não foi salvo, e sair pergunta antes.
 - Revisão de um conteúdo de Texto do Caderno: [Revisar um conteúdo](notebook-review.md).
 
 ## Regras e limites

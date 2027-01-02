@@ -77,6 +77,7 @@ const LANGUAGE_STUDY_TYPES = Object.freeze([
   LESSON_TYPES.WORDS,
   LESSON_TYPES.SENTENCES,
   LESSON_TYPES.TEXT,
+  LESSON_TYPES.TRANSLATED,
 ]);
 
 /**
@@ -97,6 +98,24 @@ export function acceptedLessonTypes(type) {
 /** O tipo de Caderno aceita o tipo de lição (tipo fora do catálogo nunca é aceito). */
 export const acceptsLessonType = (notebookTypeKey, lessonTypeKey) =>
   acceptedLessonTypes(notebookTypeKey).includes(lessonTypeKey);
+
+/**
+ * Os tipos que o Caderno recebe e quantos conteúdos de cada um ele já tem (Decisão 125). O Misto
+ * recebe todos (`todos`), e a lista traz só os que ele já tem.
+ * @param {object} notebook o Caderno; sem conteúdos, só os tipos
+ * @returns {{todos: boolean, tipos: {tipo: string, total: number}[]}}
+ */
+export function receivedTypes(notebook) {
+  const type = notebookType(notebook);
+  const totals = new Map();
+  for (const lesson of notebook.sessoes ?? []) {
+    const key = lessonType(lesson);
+    totals.set(key, (totals.get(key) ?? 0) + 1);
+  }
+  const tipos = acceptedLessonTypes(type).map((tipo) => ({ tipo, total: totals.get(tipo) ?? 0 }));
+  const todos = type === NOTEBOOK_TYPES.MIXED;
+  return { todos, tipos: todos ? tipos.filter((entry) => entry.total) : tipos };
+}
 
 /** Lições do Caderno que um tipo de Caderno não aceita (a recusa de trocar o tipo). */
 export const refusedLessons = (notebook, type) =>

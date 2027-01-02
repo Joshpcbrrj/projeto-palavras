@@ -51,7 +51,8 @@ export function writtenLessonTitle(title, text) {
  * tipo (um item por linha em Palavras e Frases; o texto inteiro nos outros) e o tipo, os
  * campos, as etiquetas e a Nota, só quando não são os padrões.
  * @param {{tipo: string, titulo?: string, idioma: string, texto: string, campos?: object,
- *   etiquetas?: string[], notaConteudo?: string}} lesson
+ *   etiquetas?: string[], notaConteudo?: string, traducaoAlinhada?: string[],
+ *   idiomaDestino?: string}} lesson `traducaoAlinhada`: uma tradução por trecho (Decisão 125)
  * @throws {NotebookError} tipo fora do catálogo (`tipo`) ou lição vazia (`vazia`)
  */
 export function writtenLesson({
@@ -62,6 +63,8 @@ export function writtenLesson({
   campos: fields,
   etiquetas: tags,
   notaConteudo: note,
+  traducaoAlinhada: aligned,
+  idiomaDestino: target,
 }) {
   const mode = lessonTypeMode(type);
   if (!mode) fail(NOTEBOOK_MESSAGES, 'tipo');
@@ -82,6 +85,8 @@ export function writtenLesson({
       idioma: language,
       idiomaOrigem: language,
       ...(isText ? { texto: body } : { itens: items }),
+      ...(isText && aligned ? { traducaoAlinhada: aligned } : {}),
+      ...(target ? { idiomaDestino: target } : {}),
       revisao: null,
     },
   };

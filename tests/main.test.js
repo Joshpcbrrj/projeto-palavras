@@ -35,9 +35,9 @@ const mocks = vi.hoisted(() => {
   return state;
 });
 
-vi.mock('../js/config.js', () => ({
+vi.mock('../js/config.js', async (original) => ({
+  ...(await original()),
   APP: { nome: 'Aprendendo Palavras', versao: 'test-version' },
-  TYPES: { WORDS: 'palavras', SENTENCES: 'frases' },
 }));
 vi.mock('../js/core/nav.js', async (original) => ({
   ...(await original()),

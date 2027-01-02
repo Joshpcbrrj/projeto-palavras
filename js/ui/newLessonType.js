@@ -2,12 +2,13 @@
  * "Novo conteúdo" no card dos Cadernos abertos (Prompt 3, parte 1c; D3 da Decisão 85): antes de
  * escrever, a escolha do tipo, entre os que o Caderno aceita. Os tipos do editor geral abrem o
  * editor, com este Caderno já escolhido em "Adicionar ao caderno"; os de Idiomas (Palavras,
- * Frases e Texto), o diálogo de sempre; os outros tipos pedem "Tornar Misto" ao adicionar. Só
+ * Frases e Texto), o diálogo de sempre; os outros tipos pedem "Tornar Misto" ao adicionar. No Caderno
+ * de Idiomas, os quatro tipos dele vêm juntos, num grupo só (Decisão 125). Só
  * monta e liga: os tipos vêm de `newLessonTypes` (`js/study/content-edit.js`).
  */
 
 import { html } from '../core/dom.js';
-import { lessonTypeName } from '../study/notebook-types.js';
+import { lessonTypeName, perLessonLanguage } from '../study/notebook-types.js';
 import { openDialog } from './dialog.js';
 import { RESTRICTED_TYPE_TEXTS } from './restrictedType.js';
 import { WRITTEN_LESSON_TEXTS } from './writtenLesson.js';
@@ -65,8 +66,12 @@ export function chooseNewLessonType(notebook, types, suggested = []) {
         <strong data-i18n-ignore>${notebook.titulo}</strong> · <span>${t.pergunta}</span>
       </p>
       <div class="new-lesson-type" data-new-lesson-types>
-        ${groupHtml(t.editor, types.editor, { checkedFirst: true, suggested })}
-        ${groupHtml(t.idiomas, types.idiomas)}
+        ${
+          perLessonLanguage(notebook)
+            ? html`${groupHtml(t.editor, types.editor, { checkedFirst: true, suggested })}
+              ${groupHtml(t.idiomas, types.idiomas)}`
+            : groupHtml(t.idiomas, [...types.idiomas, ...types.editor], { checkedFirst: true })
+        }
         ${groupHtml(RESTRICTED_TYPE_TEXTS.outrosTipos, types.outros)}
       </div>
       <div class="dialog__actions">

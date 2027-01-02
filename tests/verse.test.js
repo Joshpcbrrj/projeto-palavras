@@ -12,7 +12,7 @@ describe('títulos de seção por tipo de conteúdo', () => {
   test('só os tipos de prosa têm títulos; sem tipo (Idiomas), como sempre', () => {
     const withTitles = Object.values(LESSON_TYPES).filter(hasSectionTitles);
     expect(withTitles.sort()).toEqual(
-      ['documentacao', 'frases', 'livre', 'palavras', 'texto', 'trecho'].sort()
+      ['documentacao', 'frases', 'livre', 'palavras', 'texto', 'traduzido', 'trecho'].sort()
     );
     expect(hasSectionTitles(undefined)).toBe(true);
   });

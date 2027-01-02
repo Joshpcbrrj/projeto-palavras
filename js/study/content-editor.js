@@ -30,11 +30,13 @@ import { validateFields, validateLessonNote } from './notebook.js';
 import { moveLesson } from './notebook-manage.js';
 import { TITLE_LABEL, lessonFieldLines, lessonTypeName } from './notebook-types.js';
 import { appendOpenLesson } from './open-notebooks.js';
+import { alignedTranslations, hasTranslations, translationRows } from './passage-translations.js';
 import { writtenLesson } from './written-lesson.js';
 
 /** Textos do editor geral (traduzidos pelo catálogo, nos 8 idiomas). */
 export const CONTENT_EDITOR_TEXTS = Object.freeze({
   inicio: 'Início',
+  idiomas: 'Idiomas',
   novo: 'Novo conteúdo',
   tipo: 'Tipo',
   idioma: 'Idioma do conteúdo',
@@ -67,11 +69,6 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   salvarNoCaderno: 'Salvar no Caderno',
   etiquetasAjuda: 'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.',
   editarNaoRevisa: 'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.',
-  traducoes: 'Tradução de cada trecho',
-  traducoesAjuda:
-    'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.',
-  traducao: 'Tradução',
-  marcado: 'Revisar',
   faltaTitulo: 'Falta tradução',
   faltaUm:
     '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).',
@@ -143,9 +140,13 @@ function fieldsFor(type, fields, today) {
  * Conteúdo novo de um tipo, com os campos já preenchidos (Decisão 81f): no Diário, a data de
  * hoje; nos outros, os campos do catálogo vazios.
  * @param {string} type
- * @param {{idioma: string, hoje?: Date}} options
+ * @param {{idioma: string, idiomaDestino?: string, hoje?: Date}} options `idiomaDestino`: o da
+ *   tradução
  */
-export function newContent(type, { idioma: language, hoje: today = new Date() }) {
+export function newContent(
+  type,
+  { idioma: language, idiomaDestino: target, hoje: today = new Date() }
+) {
   return {
     tipo: type,
     idioma: language,
@@ -153,6 +154,8 @@ export function newContent(type, { idioma: language, hoje: today = new Date() })
     texto: '',
     campos: fieldsFor(type, {}, today),
     notaConteudo: '',
+    traducoes: {},
+    ...(target ? { idiomaDestino: target } : {}),
   };
 }
 
@@ -208,14 +211,22 @@ export function contentFromPackage(pkg) {
     texto: pkg.tipo === TYPES.TEXT ? pkg.texto : pkg.itens.join('\n'),
     campos: { ...pkg.campos },
     notaConteudo: pkg.notaConteudo ?? '',
+    traducoes: {},
+    idiomaDestino: pkg.idiomaDestino,
     pacote: pkg,
   };
 }
 
+/** O que conta como mudança: os campos do tipo atual e a tradução de cada trecho. */
+const comparable = (content) =>
+  JSON.stringify({
+    ...content,
+    campos: currentFields(content),
+    traducoes: translationRows(content).map((row) => row.traducao.trim()),
+  });
+
 /** Houve mudança desde o conteúdo novo (para perguntar antes de sair). */
-export const contentChanged = (content, initial) =>
-  JSON.stringify({ ...content, campos: currentFields(content) }) !==
-  JSON.stringify({ ...initial, campos: currentFields(initial) });
+export const contentChanged = (content, initial) => comparable(content) !== comparable(initial);
 
 /**
  * Prévia de como o conteúdo aparece no livro: "Título: …", "Tipo: …", os campos do tipo e o
@@ -224,6 +235,7 @@ export const contentChanged = (content, initial) =>
  * @param {string} uiLanguage
  */
 export function contentPreview(content, uiLanguage) {
+  const rows = translationRows(content);
   return {
     titulo: content.titulo.trim(),
     tipo: lessonTypeName(content.tipo, uiLanguage),
@@ -232,6 +244,8 @@ export function contentPreview(content, uiLanguage) {
       uiLanguage
     ),
     texto: contentBodyText(content.texto),
+    // Com alguma tradução escrita, o livro traz os trechos, cada um com a dele.
+    trechos: alignedTranslations(rows)?.map((traducao, i) => [rows[i].trecho, traducao]) ?? [],
     notaConteudo: contentNoteText(content.notaConteudo),
   };
 }
@@ -240,6 +254,13 @@ export function contentPreview(content, uiLanguage) {
 function writtenNote(content) {
   const note = contentNoteText(content.notaConteudo);
   return note ? validateLessonNote({ notaConteudo: note }) : {};
+}
+
+/** A tradução de cada trecho e o idioma dela, só quando há alguma escrita. */
+function writtenTranslations(content) {
+  const aligned = hasTranslations(content) && alignedTranslations(translationRows(content));
+  if (!aligned) return {};
+  return { traducaoAlinhada: aligned, idiomaDestino: content.idiomaDestino };
 }
 
 /**
@@ -257,6 +278,7 @@ export function contentLesson(content) {
     texto: content.texto,
     ...(Object.keys(fields).length ? { campos: fields } : {}),
     ...writtenNote(content),
+    ...writtenTranslations(content),
   });
 }
 
@@ -351,6 +373,7 @@ export function contentLessonInput(content) {
     // As etiquetas do "Novo conteúdo" (D4 da parte 1c) vão para o Caderno; o avulso não as guarda.
     ...(content.etiquetas?.length ? { etiquetas: [...content.etiquetas] } : {}),
     ...writtenNote(content),
+    ...writtenTranslations(content),
   };
 }
 

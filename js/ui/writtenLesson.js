@@ -39,6 +39,7 @@ import { bindMoreOptions, moreOptionsHtml } from './moreOptions.js';
 import { openDialog } from './dialog.js';
 import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
 import { needsMixed } from '../study/notebook-type-change.js';
+import { bindTranslations } from './passageTranslations.js';
 import { toast } from './toast.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -50,6 +51,8 @@ export const WRITTEN_LESSON_TEXTS = Object.freeze({
   conteudo: 'Texto do conteúdo',
   umPorLinha: 'Um item por linha.',
   textoLivre: 'Escreva como quiser: as quebras de linha ficam.',
+  comecar: 'Por qual conteúdo você quer começar?',
+  soPrimeiro: 'É só o primeiro. Os outros tipos entram depois, em "Novo conteúdo".',
   novaLicao: '➕ Novo conteúdo',
   novaLicaoTitulo: 'Novo conteúdo',
   novaLicaoRotulo: 'Novo conteúdo · {titulo}',
@@ -112,7 +115,8 @@ function writtenLessonHtml() {
         <span data-items-help>${t.umPorLinha}</span>
         <span data-text-help hidden>${t.textoLivre}</span>
       </span>
-    </label>`;
+    </label>
+    <div class="content-translations" data-written-translations hidden></div>`;
 }
 
 /**
@@ -137,18 +141,40 @@ function bindWrittenLesson(dialog, { notebookType: type, notebook, only, tipo })
     dialog.querySelector('[data-items-help]').hidden = isText;
     dialog.querySelector('[data-text-help]').hidden = !isText;
   };
-  typeHost.addEventListener('change', syncHelp);
-  syncHelp();
+  const text = dialog.querySelector('#writtenLessonText');
+  const language = dialog.querySelector('#writtenLanguage');
+  const translations = bindTranslations(
+    dialog.querySelector('[data-written-translations]'),
+    () => ({
+      tipo: typeHost.querySelector('[data-lesson-type-select]').value,
+      texto: text.value,
+      idioma: language.value,
+    })
+  );
+  const sync = () => {
+    syncHelp();
+    translations.draw();
+  };
+  typeHost.addEventListener('change', sync);
+  text.addEventListener('input', translations.draw);
+  language.addEventListener('change', translations.draw);
+  sync();
   return {
     summary: () => details.summary(),
-    read: () => ({
-      ...details.read(),
-      titulo: dialog.querySelector('#writtenLessonTitle').value,
-      texto: dialog.querySelector('#writtenLessonText').value,
-    }),
+    read: () => {
+      const traducaoAlinhada = translations.read();
+      return {
+        ...details.read(),
+        titulo: dialog.querySelector('#writtenLessonTitle').value,
+        texto: text.value,
+        ...(traducaoAlinhada
+          ? { traducaoAlinhada, idiomaDestino: settings.get('idiomaDestino') }
+          : {}),
+      };
+    },
     setNotebookType(next) {
       details.setNotebookType(next);
-      syncHelp();
+      sync();
     },
   };
 }
@@ -196,7 +222,8 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo
       </div>
       ${notebookTypeNoticesHtml()}
       <section class="dialog__section">
-        <h3 class="dialog__heading">${t.primeiroConteudo}</h3>
+        <h3 class="dialog__heading">${w.comecar}</h3>
+        <p class="field__help">${w.soPrimeiro}</p>
         <div data-lesson-type-host></div>
         ${writtenLessonHtml()}
       </section>

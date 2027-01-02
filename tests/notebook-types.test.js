@@ -79,6 +79,7 @@ describe('catálogo', () => {
       'palavras',
       'frases',
       'texto',
+      'traduzido',
       'letra',
       'poema',
       'roteiro',
@@ -103,6 +104,7 @@ describe('catálogo', () => {
       palavras: TYPES.WORDS,
       frases: TYPES.SENTENCES,
       texto: TYPES.TEXT,
+      traduzido: TYPES.TEXT,
       letra: TYPES.TEXT,
       poema: TYPES.TEXT,
       roteiro: TYPES.TEXT,
@@ -123,6 +125,7 @@ describe('catálogo', () => {
       palavras: [],
       frases: ['autor', 'obra'],
       texto: [],
+      traduzido: [],
       letra: ['artista', 'musica', 'album', 'ano'],
       poema: ['autor', 'obra', 'ano'],
       roteiro: ['obra', 'cena'],
@@ -151,7 +154,7 @@ describe('catálogo', () => {
     );
     const all = Object.values(LESSON_TYPES);
     expect(entries).toEqual({
-      idiomas: [['palavras', 'frases', 'texto'], true],
+      idiomas: [['palavras', 'frases', 'texto', 'traduzido'], true],
       musica: [['letra'], false],
       poesia: [['poema'], false],
       roteiro: [['roteiro'], false],
@@ -221,6 +224,7 @@ describe('tipo efetivo, com os padrões', () => {
     expect(typesForMode('frases')).toEqual(['frases']);
     expect(typesForMode('texto')).toEqual([
       'texto',
+      'traduzido',
       'letra',
       'poema',
       'roteiro',
@@ -239,7 +243,7 @@ describe('tipo efetivo, com os padrões', () => {
 
   test('sugeridos e "Estudar" inicial; tipo desconhecido usa o de Idiomas', () => {
     expect(suggestedLessonTypes('musica')).toEqual(['letra']);
-    expect(suggestedLessonTypes(undefined)).toEqual(['palavras', 'frases', 'texto']);
+    expect(suggestedLessonTypes(undefined)).toEqual(['palavras', 'frases', 'texto', 'traduzido']);
     expect(initialStudy('idiomas')).toBe(true);
     expect(initialStudy(undefined)).toBe(true);
     expect(initialStudy('musica')).toBe(false);
@@ -255,14 +259,14 @@ describe('tipo efetivo, com os padrões', () => {
 });
 
 describe('o que cada tipo de Caderno aceita (E11, Decisão 71, regra B)', () => {
-  const study = ['palavras', 'frases', 'texto'];
+  const study = ['palavras', 'frases', 'texto', 'traduzido'];
   const table = {
     idiomas: study,
     musica: ['letra', 'anotacao', ...study],
     poesia: ['poema', 'anotacao', ...study],
     roteiro: ['roteiro', 'anotacao', ...study],
     livro: ['trecho', 'anotacao', ...study],
-    frases: ['frases', 'anotacao', 'palavras', 'texto'],
+    frases: ['frases', 'anotacao', 'palavras', 'texto', 'traduzido'],
     anotacoes: ['anotacao', ...study],
     culinaria: ['receita', 'anotacao', ...study],
     documentacao: ['documentacao', 'anotacao', ...study],

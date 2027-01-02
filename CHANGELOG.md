@@ -5,6 +5,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.66.0] - 2027-01-02
+
+### Adicionado
+
+- "Texto com tradução", o quarto cartão de Idiomas: você escreve o texto e a sua tradução de cada trecho, vê como fica no livro, estuda na hora, salva avulso ou põe num Caderno (Decisão 125). Dá para salvar antes de traduzir tudo.
+- O Caderno de Idiomas passa a receber quatro tipos: Palavras, Frases, Texto e Texto com tradução. Os outros Cadernos também aceitam o tipo novo.
+- "Este Caderno recebe:" mostra os tipos aceitos ao criar um Caderno e no Caderno aberto, com quantos conteúdos há de cada um.
+
+### Alterado
+
+- Um Caderno com um "Texto com tradução" só abre a partir desta versão. Se o app pedir, recarregue a página para atualizar.
+
+### Documentação
+
+- Decisão 125, com a rodada de Idiomas na fila: revisão por conteúdo, sumário "Por tipo", mapa de gramática e extras. O pedido para o Caderno de Música entra na questão 14 (M19 a M22).
+
 ## [3.65.1] - 2027-01-02
 
 ### Alterado

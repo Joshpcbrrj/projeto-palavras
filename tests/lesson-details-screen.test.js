@@ -281,7 +281,7 @@ describe('editar lição', () => {
     const closed = openEditLesson(notebook, poem.id, { hoje: () => LATER });
     const d = last();
     expect(d.querySelector('[data-lesson-type-select]').value).toBe('poema');
-    expect(typeOptions(d)).toEqual(['letra', 'anotacao', 'texto', 'poema']);
+    expect(typeOptions(d)).toEqual(['letra', 'anotacao', 'texto', 'traduzido', 'poema']);
     typeTag(d, 'drummond');
     d.querySelector('[data-save-edit]').click();
     const edited = await closed;

@@ -54,9 +54,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // A parte 3 (3.64.0) acrescenta os dois cartões de Idiomas (screens/home.css) e os grupos de "Guardar
 // este estudo" (screens/study.css), deixa a lista do resultado quebrar a linha em tela estreita e tira
 // o cabeçalho antigo das telas de estudo (layout/screen.css, screens/create.css): de 860 para 861 regras.
+// O "Texto com tradução" (3.66.0, Decisão 125) acrescenta "Este Caderno recebe:" (screens/notebook.css), a
+// grade de Idiomas em duas colunas (screens/home.css) e o lugar de "Estudar agora" (screens/content.css):
+// de 861 para 867 regras.
 const REFERENCE = Object.freeze({
-  sha256: '3d6a5020a7d68660c4458e6f802d8c3df167043c88e24cae7be6f60b198d9a99',
-  rules: 861,
+  sha256: '09ce399d1d5501cbe75d12bd9fac29c3f2f129cf0b23737b955e175b98422a18',
+  rules: 867,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

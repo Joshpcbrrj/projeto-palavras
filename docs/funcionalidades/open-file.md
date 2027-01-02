@@ -45,7 +45,7 @@ Abre um PDF, EPUB, TXT, MD, SRT ou VTT escolhido no cartão "Ler", na tela Revis
 - **Novo conteúdo:** abre o [editor geral](content-create.md) com o trecho no Texto. O conteúdo nasce avulso, pode ir para um Caderno, e sair sem salvar pergunta antes. O corpo mantém os espaços e as quebras de linha. O idioma é o reconhecido no arquivo ou, sem certeza, o de estudo.
 - **Campos preenchidos:** só os que o arquivo informa, e todos podem ser mudados. O autor e o livro (ou a obra) vêm dos dados do PDF ou do EPUB (sem ilustradores nem tradutores, quando o EPUB diz o papel de cada um); o capítulo, do sumário ou do marcador, quando a seleção é um capítulo inteiro; as páginas, da seleção no PDF.
 - **Copiar o trecho:** o texto como está no arquivo. Se o navegador recusar, um diálogo mostra o texto já selecionado para copiar à mão.
-- **Sugestão do destino** (`suggestDestination`), na ordem: legenda, o estudo; acordes sobre a letra, Letra (uma linha solta como "D3" num livro não conta); o tipo do Caderno aberto (com vários, só se forem todos do mesmo tipo; o Misto não sugere nada); EPUB, Trecho; o resto, o estudo. Dá para escolher outro destino sempre.
+- **Sugestão do destino** (`suggestDestination`), na ordem: legenda, o estudo; acordes sobre a letra, Letra (uma linha solta como "D3" num livro não conta); o tipo do Caderno aberto (com vários, só se forem todos do mesmo tipo; o Misto não sugere nada, e o de Idiomas sugere o estudo); EPUB, Trecho; o resto, o estudo. Dá para escolher outro destino sempre.
 - Num PDF, os espaços de uma cifra dependem de como o arquivo foi feito e podem não ficar iguais. Em TXT e MD, ficam.
 
 ## Ordem de leitura

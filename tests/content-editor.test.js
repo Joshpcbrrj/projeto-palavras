@@ -55,6 +55,7 @@ const bodies = (entry) => entry.caderno.sessoes.map((lesson) => lesson.conteudo.
 describe('tipos do editor geral e rotas', () => {
   test('os tipos de corpo em texto, menos o Texto de Idiomas (Decisão 83)', () => {
     expect(editorTypes()).toEqual([
+      'traduzido',
       'letra',
       'poema',
       'roteiro',
@@ -91,6 +92,7 @@ describe('conteúdo novo e troca de tipo', () => {
       texto: '',
       campos: { data: '2026-12-17' },
       notaConteudo: '',
+      traducoes: {},
     });
     expect(newContent('letra', { idioma: 'en-US', hoje: TODAY }).campos).toEqual({});
     // Sem `hoje`, a data do dia.
@@ -137,6 +139,7 @@ describe('prévia do livro e lição pronta', () => {
       tipo: 'Diário',
       campos: [['Data', '2026-12-17']],
       texto: 'Linha 1\nLinha 2',
+      trechos: [],
       notaConteudo: '',
     });
     expect(contentPreview(content, 'en-US')).toMatchObject({

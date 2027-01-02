@@ -17,6 +17,7 @@ import { dailyQueue } from './daily-queue.js';
 import { itemRecords } from './notebook-items.js';
 import { ITEM_LEVELS } from './notebook-manage.js';
 import { lessonType } from './notebook-types.js';
+import { writtenTranslation } from './passage-translations.js';
 import { inReview, reviewMode } from './review-mode.js';
 
 /** Quantidades oferecidas. */
@@ -47,7 +48,7 @@ function passageItems(content) {
     group: SESSION_GROUPS.REVIEW,
     index,
     text: passages[index].texto,
-    answers: [content.traducaoAlinhada?.[index]].filter(Boolean),
+    answers: [writtenTranslation(content.traducaoAlinhada?.[index])].filter(Boolean),
     context: '',
     note: '',
   }));

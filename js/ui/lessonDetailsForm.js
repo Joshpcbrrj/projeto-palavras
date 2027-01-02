@@ -40,6 +40,7 @@ import {
 } from '../study/notebook-types.js';
 import { otherLessonTypes } from '../study/notebook-type-change.js';
 import { MORE_OPTIONS_TEXTS } from './moreOptions.js';
+import { receivedTypesHtml } from './receivedTypes.js';
 import { RESTRICTED_TYPE_TEXTS } from './restrictedType.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -91,7 +92,8 @@ export function notebookTypeFieldHtml({ tipo: chosen = NOTEBOOK_TYPES.LANGUAGES 
 /** Os avisos do tipo escolhido: o idioma por conteúdo e os conteúdos fora do estudo. */
 export function notebookTypeNoticesHtml() {
   const t = LESSON_DETAILS_TEXTS;
-  return html`<p class="field__help" data-type-language hidden>${t.languageDefault}</p>
+  return html`<div data-received-types-host></div>
+    <p class="field__help" data-type-language hidden>${t.languageDefault}</p>
     <p class="field__help" data-type-study hidden>${t.outOfStudy}</p>`;
 }
 
@@ -163,6 +165,10 @@ export function bindNotebookOptions(dialog, onType) {
     dialog.querySelector('[data-review-days]').hidden = mode.value !== REVIEW_MODES.INTERVAL;
     dialog.querySelector('[data-type-language]').hidden = !perLessonLanguage({ tipo: type.value });
     dialog.querySelector('[data-type-study]').hidden = initialStudy(type.value);
+    render(
+      dialog.querySelector('[data-received-types-host]'),
+      receivedTypesHtml({ tipo: type.value })
+    );
   };
   mode.addEventListener('change', sync);
   type.addEventListener('change', () => {

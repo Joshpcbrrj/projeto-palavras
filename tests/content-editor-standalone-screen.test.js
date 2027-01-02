@@ -356,7 +356,7 @@ describe('conteúdo reaberto de um arquivo', () => {
     expect(text($('#contentTextHelp'))).toContain('use Estudar agora');
     fill('[data-content-title]', 'Viagem 2');
     $('[data-content-study]').click();
-    expect(study).toHaveBeenCalledWith({ ...pkg, titulo: 'Viagem 2' });
+    expect(study).toHaveBeenCalledWith({ ...pkg, titulo: 'Viagem 2' }, true);
   });
 
   test('Idiomas "Estudar agora" abre a tela de estudo com o material', async () => {

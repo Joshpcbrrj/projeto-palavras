@@ -1965,4 +1965,20 @@ export default {
   'Baixar MP3': 'Scarica l’MP3',
   'Baixar TSV para Anki': 'Scarica il TSV per Anki',
   'Continuar depois': 'Continua più tardi',
+
+  // Texto com tradução e os tipos que o Caderno recebe (Decisão 125).
+  'Texto com tradução': 'Testo con traduzione',
+  'Escreva o texto e a sua tradução, trecho por trecho':
+    'Scrivi il testo e la tua traduzione, brano per brano',
+  'Tradução de cada trecho · {atual} de {total}': 'Traduzione di ogni brano · {atual} di {total}',
+  'Mudar um trecho mantém a tradução dos outros. Dá para salvar antes do fim: o trecho sem tradução aparece com "…" até você completar.':
+    'Modificare un brano mantiene la traduzione degli altri. Puoi salvare prima di finire: il brano senza traduzione mostra "…" finché non lo completi.',
+  'Escreva o texto, e cada trecho aparece aqui com o campo da tradução.':
+    'Scrivi il testo e ogni brano appare qui con il campo della traduzione.',
+  'Este Caderno recebe:': 'Questo Quaderno accetta:',
+  'todos os tipos': 'tutti i tipi',
+  'nenhum ainda': 'ancora nessuno',
+  'Por qual conteúdo você quer começar?': 'Da quale contenuto vuoi iniziare?',
+  'É só o primeiro. Os outros tipos entram depois, em "Novo conteúdo".':
+    'È solo il primo. Gli altri tipi si aggiungono dopo, in "Nuovo contenuto".',
 };

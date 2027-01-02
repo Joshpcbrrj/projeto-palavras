@@ -36,6 +36,7 @@ import {
 } from '../js/study/notebook-recovery.js';
 import { rebuildNotebook } from '../js/services/notebook-recovery.js';
 import { translate } from '../js/services/i18n.js';
+import { writtenTranslation } from '../js/study/passage-translations.js';
 import {
   RECOVERY_TODAY,
   fullNotebook,
@@ -162,6 +163,45 @@ describe('fidelidade medida (Caderno gerado pelo app)', () => {
     expect(rebuilt.copiaQuebradaEm).toBe('2026-12-05');
     expect(rebuilt.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES);
     expect(rebuilt.recuperadoEm).toBe('2026-12-05');
+  });
+});
+
+describe('Texto com tradução (Decisão 125)', () => {
+  const translated = () =>
+    createNotebook(
+      { titulo: 'Meu inglês', idioma: 'en' },
+      {
+        tipo: 'traduzido',
+        conteudo: {
+          tipo: TYPES.TEXT,
+          idioma: 'en-US',
+          titulo: 'My apartment',
+          texto: 'I live here. The rent went up.',
+          traducaoAlinhada: ['Moro aqui.', '…'],
+        },
+      },
+      { hoje: RECOVERY_TODAY }
+    );
+
+  test.each(LATIN)('PDF e EPUB (interface %s): o tipo e cada tradução voltam', async (language) => {
+    const options = { idiomaInterface: language };
+    const fromFiles = [
+      await fromPdf(notebookPdf(translated(), options)),
+      fromEpub(notebookEpub(translated(), options)),
+    ];
+    for (const { caderno: rebuilt } of fromFiles) {
+      expect(rebuilt.sessoes[0]).toMatchObject({
+        tipo: 'traduzido',
+        conteudo: {
+          texto: 'I live here. The rent went up.',
+        },
+      });
+      // O PDF devolve a marca do que falta como três pontos; o app reconhece as duas.
+      expect(rebuilt.sessoes[0].conteudo.traducaoAlinhada.map(writtenTranslation)).toEqual([
+        'Moro aqui.',
+        '',
+      ]);
+    }
   });
 });
 

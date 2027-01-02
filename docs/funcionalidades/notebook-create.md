@@ -26,12 +26,13 @@ Começar um Caderno sem precisar de um material antes. O Caderno nasce com o pri
 ## Alternativas e cancelamento
 
 - Na subpágina Idiomas, o diálogo já vem com o tipo Idiomas.
+- Com "Texto com tradução" no primeiro conteúdo, o diálogo mostra um campo de tradução para cada trecho; dá para deixar algum para depois.
 - Um tipo de conteúdo que o tipo do Caderno não aceita mostra o aviso de tipo restrito, com "Tornar Misto" ([Editar Caderno](notebook-edit.md)).
 - Fechar ou cancelar o diálogo não cria nada.
 
 ## Regras e limites
 
-- Os tipos oferecidos são os que o tipo do Caderno aceita ([Tipos](notebook-types.md)): Idiomas só aceita Palavras, Frases e Texto; o Misto aceita todos.
+- Os tipos oferecidos são os que o tipo do Caderno aceita ([Tipos](notebook-types.md)): Idiomas aceita Palavras, Frases, Texto e Texto com tradução; o Misto aceita todos. "Este Caderno recebe:" os mostra no diálogo.
 - O modo de revisão padrão é a escada `REVIEW_STEPS` ([Modo de revisão](review-mode.md)).
 - Título e criador: até 200 caracteres. Campos de texto curto: até 200. Etiquetas: até 20, de até 40 caracteres.
 - O primeiro conteúdo vazio é recusado ("Escreva o texto do conteúdo.").

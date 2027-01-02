@@ -8,8 +8,15 @@
  * escreve vai com `data-i18n-ignore`.
  */
 
-import { FIELD_FORMATS, LANGUAGES, LESSON_FIELDS, LESSON_TYPE_CATALOG } from '../../config.js';
+import {
+  FIELD_FORMATS,
+  LANGUAGES,
+  LESSON_FIELDS,
+  LESSON_TYPES,
+  LESSON_TYPE_CATALOG,
+} from '../../config.js';
 import { html } from '../../core/dom.js';
+import { ROUTES } from '../../core/nav.js';
 import { markdownHtml } from '../../core/markdown.js';
 import {
   CONTENT_EDITOR_TEXTS,
@@ -22,6 +29,8 @@ import {
 import { MAX_FIELD_LENGTH, TYPE_LABEL, YEAR_LIMITS } from '../../study/notebook-types.js';
 import { MAX_TITLE } from '../../study/notebook-manage.js';
 import { contentNoteSection } from '../../study/notebook-content.js';
+import { hasTranslations } from '../../study/passage-translations.js';
+import { languageSelect } from '../../ui/components.js';
 import { contentNoteFieldHtml } from '../../ui/noteToolbar.js';
 import { saveStatusHtml } from '../../ui/saveStatus.js';
 
@@ -119,7 +128,16 @@ export function previewHtml(content, notebook = NO_NOTEBOOK) {
         </p>`
     )}
     <hr class="content-book__rule" />
-    <p class="content-book__body" data-i18n-ignore>${preview.texto}</p>
+    ${
+      preview.trechos.length
+        ? preview.trechos.map(
+            ([passage, translation]) =>
+              html`<p class="content-book__line" data-i18n-ignore data-preview-passage>
+                <span>${passage}</span><br /><em>${translation}</em>
+              </p>`
+          )
+        : html`<p class="content-book__body" data-i18n-ignore>${preview.texto}</p>`
+    }
     ${previewNoteHtml(preview.notaConteudo, notebook)}`;
 }
 
@@ -174,38 +192,27 @@ function typeSelectHtml(content, locked, types = editorTypes()) {
   </select>`;
 }
 
-/**
- * Os trechos do corpo com a tradução de cada um (D2 da parte 1c), só no conteúdo do Caderno com
- * tradução alinhada. O trecho novo ou alterado leva a marca e o campo vazio.
- * @param {{trecho: string, chave: string, traducao: string, marcado: boolean, novo: boolean}[]} rows
- */
-export function translationsHtml(rows) {
-  const t = CONTENT_EDITOR_TEXTS;
-  return html`<p class="field__label" id="contentTranslationsTitle">${t.traducoes}</p>
-    <p class="field__help">${t.traducoesAjuda}</p>
-    <span class="sr-only" id="contentTranslationLabel">${t.traducao}</span>
-    <ol class="content-passages" aria-labelledby="contentTranslationsTitle">
-      ${rows.map(
-        (row, index) => html`<li
-          class="content-passage${row.novo ? ' content-passage--new' : ''}"
-          data-content-passage="${index}"
-        >
-          <p class="content-passage__text">
-            <span data-i18n-ignore id="contentPassage-${index}">${row.trecho}</span>
-            ${row.marcado ? html`<span class="content-passage__mark" data-passage-marked>● <span>${t.marcado}</span></span>` : ''}
-          </p>
-          <input
-            class="input"
-            maxlength="1000"
-            data-content-translation="${row.chave}"
-            data-i18n-ignore
-            aria-labelledby="contentTranslationLabel contentPassage-${index}"
-            placeholder="${t.traducao}"
-            value="${row.traducao}"
-          />
-        </li>`
-      )}
-    </ol>`;
+/** "Estudar agora": os de Idiomas e o "Texto com tradução" fora do Caderno, que se estuda no card. */
+export const studyButtonHtml = (content, edit) =>
+  isLanguageContent(content) || (content.tipo === LESSON_TYPES.TRANSLATED && !edit)
+    ? html`<button type="button" class="btn btn--secondary" data-content-study>
+        ${CONTENT_EDITOR_TEXTS.estudar}
+      </button>`
+    : '';
+
+/** A parte da tradução: o idioma dela (só no "Texto com tradução") e os trechos. */
+export function translationAreaHtml(content) {
+  if (!hasTranslations(content)) return '';
+  return html`${
+    content.tipo === LESSON_TYPES.TRANSLATED
+      ? languageSelect({
+          id: 'contentTargetLanguage',
+          value: content.idiomaDestino,
+          label: 'Idioma da tradução',
+        })
+      : ''
+  }
+    <div class="content-translations" data-content-translations></div>`;
 }
 
 /** O título da barra: o conteúdo novo, o salvo ou, ao editar, a lição e o Caderno. */
@@ -225,9 +232,12 @@ function barTitleHtml(content, edit) {
  * @param {object} content o conteúdo (`newContent`, `contentFromPackage` ou `contentFromLesson`)
  * @param {object} [view] `edit`: a lição editada (`numero`, o título do `caderno` e o próprio Caderno, `notebook`); `fromNotebook`:
  *   o editor veio de um Caderno (o "Novo conteúdo" ou a edição: a volta leva ao card e as etiquetas
- *   aparecem, D4); `types`: os tipos do seletor
+ *   aparecem, D4); `fromLanguages`: veio do cartão de Idiomas, e a volta leva a ela; `types`: os tipos do seletor
  */
-export function editorHtml(content, { edit, fromNotebook = Boolean(edit), types } = {}) {
+export function editorHtml(
+  content,
+  { edit, fromNotebook = Boolean(edit), fromLanguages = false, types } = {}
+) {
   const t = CONTENT_EDITOR_TEXTS;
   const locked = isLanguageContent(content);
   return html`<section class="screen screen--content" data-content-view="edit">
@@ -236,17 +246,15 @@ export function editorHtml(content, { edit, fromNotebook = Boolean(edit), types 
         ${
           fromNotebook
             ? html`<a href="#/revisar?area=cadernos"><span aria-hidden="true">←</span> ${t.caderno}</a>`
-            : html`<a href="#/"><span aria-hidden="true">←</span> ${t.inicio}</a>`
+            : fromLanguages
+              ? html`<a href="#/${ROUTES.LANGUAGES}"><span aria-hidden="true">←</span> ${t.idiomas}</a>`
+              : html`<a href="#/"><span aria-hidden="true">←</span> ${t.inicio}</a>`
         }
       </p>
       <h1 class="content-bar__title">${barTitleHtml(content, edit)}</h1>
       <div class="content-bar__actions">
         ${saveMenuHtml()}
-        ${
-          locked
-            ? html`<button type="button" class="btn btn--secondary" data-content-study>${t.estudar}</button>`
-            : ''
-        }
+        <span class="content-bar__study" data-content-study-slot>${studyButtonHtml(content, edit)}</span>
         ${
           edit
             ? html`<button type="button" class="btn btn--primary" data-content-save-notebook>
@@ -311,8 +319,8 @@ ${content.texto}</textarea
           >
           <span class="field__help" id="contentTextHelp">${locked ? t.somenteLeitura : t.ajudaTexto}</span>
         </div>
+        <div data-content-translation-area>${translationAreaHtml(content)}</div>
         ${contentNoteFieldHtml(content.notaConteudo)}
-        ${edit?.traducoes ? html`<div class="content-translations" data-content-translations></div>` : ''}
         ${
           fromNotebook
             ? html`<div class="field content-tags">

@@ -1848,4 +1848,19 @@ export default {
   'Baixar MP3': '下载 MP3',
   'Baixar TSV para Anki': '下载 Anki 用 TSV',
   'Continuar depois': '稍后继续',
+
+  // Texto com tradução e os tipos que o Caderno recebe (Decisão 125).
+  'Texto com tradução': '带翻译的文本',
+  'Escreva o texto e a sua tradução, trecho por trecho': '逐段写下文本和你自己的翻译',
+  'Tradução de cada trecho · {atual} de {total}': '每个片段的翻译 · {atual}/{total}',
+  'Mudar um trecho mantém a tradução dos outros. Dá para salvar antes do fim: o trecho sem tradução aparece com "…" até você completar.':
+    '修改一个片段不会影响其他片段的翻译。可以在完成前保存：没有翻译的片段会显示“…”，直到你补充为止。',
+  'Escreva o texto, e cada trecho aparece aqui com o campo da tradução.':
+    '写下文本后，每个片段都会在这里出现，并带有翻译栏。',
+  'Este Caderno recebe:': '此笔记本可收录：',
+  'todos os tipos': '所有类型',
+  'nenhum ainda': '暂无',
+  'Por qual conteúdo você quer começar?': '你想从哪个内容开始？',
+  'É só o primeiro. Os outros tipos entram depois, em "Novo conteúdo".':
+    '这只是第一个。其他类型可以之后在“新内容”中添加。',
 };
