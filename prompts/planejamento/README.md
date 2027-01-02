@@ -29,11 +29,14 @@ Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explic
 
 - Plano de Desenvolvimento — SkillHNotes, hoje na página "Caminho: fila, etapas e planos futuros" (a página antiga foi apagada): https://app.notion.com/p/435345e2044381db8bb6dd0d29d3fad5
 
-**Guias de método** (usados no ciclo 05):
+**Guias de método** (usados no ciclo 05): o livro de estudo sobre trabalho com IA, no Notion, em 12 temas. Ele substitui os guias anteriores.
 
-- Metodologia de Desenvolvimento de Software Assistido por Agentes de IA (as sete fases): https://app.notion.com/p/Metodologia-de-Desenvolvimento-de-Software-Assistido-por-Agentes-de-IA-42f345e204438065ba01fdc7cac5d8dd
-- Manual prático — Como conduzir um projeto real com agentes de programação: https://app.notion.com/p/Manual-pr-tico-Como-conduzir-um-projeto-real-com-agentes-de-programa-o-42f345e20443805b8d50c3dc9813740e
-- Guia de Padrões para Bons Prompts e Engenharia de Contexto em Agentes de Programação: https://app.notion.com/p/Guia-de-Padr-es-para-Bons-Prompts-e-Engenharia-de-Contexto-em-Agentes-de-Programa-o-42f345e204438055b6e9fb9de9719443
+- Página inicial, com a trilha de estudo: https://app.notion.com/p/435345e2044381c68a29cf07cb58a945
+- Tema 2. Anatomia de um bom pedido: https://app.notion.com/p/449345e204438114aa87edebe8765760
+- Tema 4. Contexto: o que dar e o que deixar fora: https://app.notion.com/p/449345e204438154b618c681afb2e3d2
+- Tema 6. Planejar antes de executar: https://app.notion.com/p/449345e2044381728806c2a88f111355
+- Tema 7. Dividir tarefas e retomar sessões: https://app.notion.com/p/449345e204438166b641fafc8d81f4c4
+- Tema 9. Verificar, testar e revisar: https://app.notion.com/p/449345e20443813eabd2c380c5d3c7f3
 
 **Situação por categoria**: Funcional (visto funcionando) / Implementada, não validada (só lida no código) / Parcial / Só interface / Só documentada / Planejada / Obsoleta / Não determinada (dizer por quê).
 

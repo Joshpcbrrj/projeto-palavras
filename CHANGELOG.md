@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - Decisão 130: o que faltava das páginas de ideias do Notion passa para o horizonte e para os Prompts 29, 32, 33 e 41, antes de as páginas saírem.
+- Os guias de método do planejamento apontam para o livro de estudo no Notion, reescrito em 12 temas, no lugar dos guias antigos.
 
 ## [3.67.0] - 2027-01-02
 
