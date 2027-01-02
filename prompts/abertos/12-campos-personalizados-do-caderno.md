@@ -4,12 +4,10 @@
 
 - [ ] Feito
 
-> **Ajuste de 17/12/2026 (questão [10](../decisoes/10-tipos-criados-pela-pessoa.md)):** este prompt cria o **modelo de campo** (rótulo escrito pela pessoa, formato texto curto, data ou ano, ordem e valor inicial opcional), que o [Prompt 13a](13a-tipos-de-conteudo-criados-pela-pessoa.md) reutiliza para os tipos criados pela pessoa. Desenhar os campos próprios já pensando em juntá-los num tipo com nome, levável a outro Caderno. O formato data chega no Prompt 3.
-
 ```txt
-Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no editor geral (Prompt 3, na área dos campos), no "Editar caderno" (os dois níveis do Prompt 7), no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 28).
+Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no editor geral (Prompt 3, na área dos campos), no "Editar caderno" (os dois níveis do Prompt 7), no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto, data e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 28).
 
-Contexto: Projeto SkillHNotes, Prompt 12 (a antiga etapa E09 da série E, Decisão 48), depois dos Prompts 11 a 11d e antes do Prompt 32 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e do Prompt 11 e o "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md.
+Contexto: Projeto SkillHNotes, Prompt 12 (a antiga etapa E09 da série E, Decisão 48), depois dos Prompts 11 a 11d e antes do Prompt 32 (o formato final precisa conhecer os campos próprios). Questão prompts/decisoes/10-tipos-criados-pela-pessoa.md, com os pontos ainda abertos no quadro deste prompt. Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e do Prompt 11 e o "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md.
 Origem: pedido do dono do projeto durante a E03 (1/2) (11/12/2026): avaliar se não seria melhor a pessoa criar o tipo e os campos do Caderno. A escolha foi o caminho híbrido, numa etapa própria.
 
 Tarefa: Permitir que a pessoa defina os campos do próprio Caderno, sem perder os modelos prontos e sem mudança incompatível no formato.
@@ -23,7 +21,8 @@ Tarefa: Permitir que a pessoa defina os campos do próprio Caderno, sem perder o
 - Usar superpowers:test-driven-development. Nada de /cartographer:audit.
 
 ## 3. Modelo (campos opcionais da v1)
-- Propor no plano: um campo opcional do Caderno com a definição dos campos próprios (id gerado, rótulo escrito pela pessoa, formato texto ou ano, tipos de lição em que aparece) e os valores em `campos` da lição, sem colidir com as chaves do catálogo (por exemplo, um prefixo nas chaves próprias).
+- **Decidido (questão 10, 17/12/2026):** este prompt cria o modelo de campo: rótulo escrito pela pessoa, formato (texto curto, data ou ano), ordem e valor inicial opcional. O Prompt 13a reutiliza o mesmo modelo para juntar campos num tipo com nome, que se leva a outro Caderno: desenhar já pensando nisso. Os três formatos existem em `FIELD_FORMATS` (js/config.js).
+- Propor no plano: um campo opcional do Caderno com a definição dos campos próprios (id gerado, rótulo escrito pela pessoa, formato, ordem, valor inicial opcional e tipos de lição em que aparece) e os valores em `campos` da lição, sem colidir com as chaves do catálogo (por exemplo, um prefixo nas chaves próprias).
 - Limites de quantidade e tamanho (rótulo, valor), com a medição do tamanho do JSON, como na E03 (1/2).
 - Apagar ou trocar a definição de um campo: o que acontece com os valores guardados (Decisão 55d como ponto de partida).
 
@@ -44,7 +43,7 @@ Botões, rótulos, mensagens e `LOSSES`, com o teste de paridade.
 
 ## 8. Parar e perguntar
 - Qualquer mudança incompatível no Caderno; se o modelo pedir a v2, deixar para o Prompt 32 e registrar.
-- Validação própria por campo além de texto e ano.
+- Validação própria por campo além de texto, data e ano.
 
 ## 9. Documentação
 docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITETURA.md, docs/plans/PLANO-EVOLUCAO.md e o CHANGELOG.

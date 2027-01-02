@@ -31,11 +31,15 @@ Tarefa: Transformar o visualizador num lugar para ler o livro ouvindo, marcar o 
 ### 3.1 Ler o livro (1/2)
 - **Decidido:** no visualizador, um EPUB ganha "Ler o livro": o capítulo escolhido abre no leitor de Textos, com a narração e o shadowing de hoje, e o leitor oferece "Próximo capítulo" e "Capítulo anterior" sem voltar ao visualizador.
 - **Decidido (ferramentas de leitura, pedido do dono do projeto, 12/12/2026):** a leitura tem um conjunto de ferramentas que a pessoa liga e desliga como quiser, as mesmas do estudo das lições de idiomas: **narração** ligada ou desligada (desligada, o livro é lido em silêncio, com o destaque da frase e o avanço pela pessoa); **shadowing** ligado ou desligado (o "Modo shadowing" do leitor: ocultar o texto e pausar depois de cada frase para repetir); **velocidade** mais lenta ou mais rápida (o `speedControl` do leitor, `SPEECH_RATE` de 0,5× a 1,5×); a pausa entre frases e os atalhos de teclado de hoje. As ferramentas ficam juntas numa barra do leitor, visível no celular, e a escolha vale para o livro inteiro durante a visita (nada guardado no navegador). Nenhuma ferramenta nova de áudio é criada: o Prompt 8 reaproveita as do leitor (js/screens/TextScreen.js e js/ui/components.js), sem uma segunda cópia.
+- **Palavra falada em destaque (Decisão 128):** durante a narração, a palavra que está sendo dita fica destacada dentro da frase. Depende do evento `boundary` da voz: se ele não chegar, continua o destaque da frase, como hoje, sem erro nem aviso. O destaque fica num lugar só do leitor, para o karaokê do Prompt 63 usar o mesmo. Não depender só da cor, respeitar `prefers-reduced-motion` e não anunciar cada palavra no leitor de tela.
+- **Controles na tela bloqueada e no fone (Decisão 128):** tocar, pausar, frase anterior e próxima frase pela Media Session, com o título do livro e o capítulo. Começar por uma prova em aparelhos reais, porque a narração usa a fala do navegador (`speechSynthesis`), e não um arquivo de áudio, e o sistema pode não mostrar os controles. Se a prova falhar, registrar o resultado e não entregar a função; não tocar áudio mudo para forçá-la sem perguntar. A interface não promete a função onde ela não aparece.
 - **Analisar e propor no plano:** como lembrar o capítulo em que a pessoa está durante a visita (sem guardar nada no navegador) e se o progresso salvo (o Marcador, Decisão 77) pode guardar a posição no livro sem mudar o formato do progresso; capítulos muito longos (dividir em partes?); outros formatos além do EPUB.
 
 ### 3.2 Destaques (2/2)
 - **Decidido:** a pessoa seleciona um trecho (no leitor ou no visualizador) e escolhe "Destacar"; o destaque guarda o trecho, a posição (capítulo e, quando houver, a página) e a Nota opcional (o mesmo campo da Decisão 81d), editável depois.
 - **Decidido:** a lista "Destaques" do livro mostra os destaques na ordem do livro; um clique leva ao trecho. Os destaques existem só na visita e somem ao fechar a página: a tela avisa, e o caminho para guardá-los é levá-los ao Caderno (3.3).
+- **Destaque que vira pergunta (Decisão 128):** em cada destaque, a pessoa pode escrever uma pergunta que o trecho responde. Ao estudar, a pergunta aparece primeiro, e o trecho só depois de "Mostrar a resposta". É opcional, e quem escreve é a pessoa: o app não cria perguntas.
+- **Para o quadro de decisões:** o nome do campo, onde a pergunta mora (um campo opcional do conteúdo Destaque ou a Nota) e se um destaque aceita mais de uma.
 - **Analisar e propor no plano:** a seleção pelo teclado e no celular (como no Prompt 72) e o conflito com a seleção da captura de expressões.
 
 ### 3.3 Conteúdo "Destaque" (2/2)
@@ -45,12 +49,14 @@ Tarefa: Transformar o visualizador num lugar para ler o livro ouvindo, marcar o 
 - **Antes do código:** apresentar o JSON proposto, as chaves e a recuperação. Verificar compatibilidade do tipo novo com o contrato v1 e bloquear operações com risco de perda.
 
 ## 4. Textos
-1/2: "Ler o livro", os capítulos e a barra de ferramentas. 2/2: "Destacar", "Destaques", a Nota no destaque, o tipo "Destaque" e os campos novos.
+1/2: "Ler o livro", os capítulos e a barra de ferramentas. 2/2: "Destacar", "Destaques", a pergunta do destaque, "Mostrar a resposta", a Nota no destaque, o tipo "Destaque" e os campos novos.
 
 ## 5. Testes
 - 1/2, leitura: capítulo seguinte e anterior, primeiro e último capítulo, capítulo vazio, livro sem sumário.
 - 1/2, ferramentas: narração ligada e desligada, shadowing ligado e desligado, velocidade no mínimo e no máximo, a escolha mantida ao trocar de capítulo.
-- 2/2, destaques: criar, anotar, editar, apagar, ordem do livro, seleção vazia recusada, seleção pelo teclado.
+- 1/2, palavra falada: voz que envia `boundary`, voz que não envia (fica a frase), mudança de velocidade, pausa e retomada, troca de capítulo no meio da fala.
+- 1/2, Media Session, se a prova aprovar: cada comando, navegador sem suporte e limpeza dos controles ao sair do leitor.
+- 2/2, destaques: criar, anotar, editar, apagar, ordem do livro, seleção vazia recusada, seleção pelo teclado; com e sem pergunta, e a resposta escondida até a pessoa pedir.
 - 2/2, conteúdo Destaque: catálogo, validação (tipo, campos), Caderno de Livro e Misto, tipo restrito com "Tornar Misto", ida e volta pelo JSON, pelo PDF e pelo EPUB, recuperação pelas páginas e as perdas registradas.
 - Nas duas: nada guardado no navegador (teste que confere o armazenamento depois do fluxo).
 - Ponta a ponta: (1/2) abrir um EPUB, ler um capítulo ouvindo, mudar a velocidade, desligar a narração e ir ao próximo; (2/2) destacar dois trechos com Nota e levá-los a um Caderno de Livro como dois conteúdos Destaque; baixar e reabrir.
@@ -71,5 +77,5 @@ A 2/2 mexe no Caderno, no PDF e no EPUB: rodar o `npm run epubcheck`. No navegad
 - Commits: `feat: read books chapter by chapter with narration and shadowing` (1/2) e `feat: book highlights and reading lessons` (2/2).
 
 ## Relatório final (além do padrão)
-A leitura e os destaques, o conteúdo Destaque no JSON, no PDF e no EPUB e o que muda para o Prompt 9 (o visualizador com imagens), o Marcador (a posição no livro), o Prompt 72 (seleção) e o Prompt 32 (o tipo novo na v2 do Caderno).
+A leitura e os destaques, o resultado da prova da Media Session em cada aparelho, as vozes que enviam a palavra falada, o conteúdo Destaque no JSON, no PDF e no EPUB e o que muda para o Prompt 9 (o visualizador com imagens), o Marcador (a posição no livro), o Prompt 63 (o destaque da palavra), o Prompt 72 (seleção) e o Prompt 32 (o tipo novo na v2 do Caderno).
 ```

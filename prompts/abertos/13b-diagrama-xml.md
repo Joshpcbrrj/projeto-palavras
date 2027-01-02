@@ -18,6 +18,7 @@ A pessoa desenha, guarda e reabre diagramas com o teclado ou com o mouse, sem qu
 
 - Depende dos Prompts 3, 7, 10, 13a, 31, 32 e 49. Vem depois do lançamento 4.0.0 e das extensões (Decisões 100d e 102f).
 - Demo aprovada do editor, no claro, no escuro e no celular, com a barra, a lista acessível e o cartão novo.
+- **Aviso ao dono, antes do estudo de funções:** pedir que ele ligue o `rea` e o conector do Miro no `/mcp`, porque os dois ficam desligados, e esperar a resposta. Sem eles, seguir só com a documentação pública e dizer isso na matriz. No Miro, usar só uma conta e um quadro de teste.
 - Prova do maxGraph antes do plano: carrega do CDN com versão fixa e hash, sem build; tamanho medido; Chromium, Firefox e WebKit; licença conferida. Se falhar, parar e perguntar.
 
 ## Decisões

@@ -16,6 +16,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - A fila, o plano de evolução, o plano de melhorias e o planejamento guardam só o que está aberto ou em vigor.
 - As fontes de cada regra e a rastreabilidade dos prompts passam para `docs/desenvolvimento/`.
 - Os quatro planos (evolução, melhorias, extensões e aprendizagem) saem da raiz e passam para `docs/plans/`, com os links atualizados.
+- Decisão 128: as ideias de estudo aprovadas entram nos Prompts 8, 18a, 18b, 19, 20, 27 e 40, e as descartadas ficam registradas com o motivo. O Prompt 12 passa a ter um texto só, e o 13b lembra de ligar as ferramentas do estudo de funções.
 - O `npm run docs:impact` e o `npm run test:patch` não quebram mais quando a mudança passa de 1 MiB.
 
 ## [3.66.0] - 2027-01-02
