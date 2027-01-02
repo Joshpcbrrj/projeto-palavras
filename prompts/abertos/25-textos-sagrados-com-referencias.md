@@ -32,7 +32,7 @@ Tarefa: Deixar a pessoa estudar trechos de textos sagrados com a referência de 
 - O índice "Por tema" (Prompt 58) agrupa estes materiais por livro.
 
 ## 5. Textos, documentação e testes
-- Textos nos 8 idiomas (tipos, campos, nomes dos livros e das suratas). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas (tipos, campos, nomes dos livros e das suratas). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: cada tipo e seus campos, nomes da lição com campos vazios, reconhecimento dos formatos de número de versículo, versículo dividido em frases, texto sem números, referência nas duas partes, PDF e EPUB com as referências, tradução embaixo de cada versículo, reabrir, Caderno, textos nos 8 idiomas e teste de ponta a ponta (colar um capítulo numerado, estudar e baixar).
 
 ## Validação

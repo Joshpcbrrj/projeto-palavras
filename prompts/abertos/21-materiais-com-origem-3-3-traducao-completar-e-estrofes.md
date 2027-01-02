@@ -21,7 +21,7 @@ Tarefa: Acrescentar os complementos ao material com origem, todos opcionais, no 
 - Ler o material com origem (Prompts 19 e 20), o cloze do leitor, a nota por item do PDF revisável, o ditado e o rōmaji como entrada (Prompt 18). Apresentar o plano e aguardar aprovação.
 
 ## 2. Tradução embaixo de cada linha (Decisão 42)
-- A pessoa cola a própria tradução, e o app alinha linha a linha com o texto, reaproveitando as traduções alinhadas que já existem (H6 do PLANO-DE-MELHORIAS.md). Com quantidades de linhas diferentes, o app avisa e deixa ajustar à mão.
+- A pessoa cola a própria tradução, e o app alinha linha a linha com o texto, reaproveitando as traduções alinhadas que já existem (H6 do docs/plans/PLANO-DE-MELHORIAS.md). Com quantidades de linhas diferentes, o app avisa e deixa ajustar à mão.
 - Em toda parte (tela, PDF e EPUB), cada linha do original vem com a tradução logo embaixo, em sombra: o original com a cor forte do texto, a tradução mais clara e menor, sempre legível (contraste mínimo de 4,5:1 nos dois temas). Nunca no fim do arquivo nem em outra coluna, para dar para acompanhar a música ou o texto sem perder a linha, inclusive sem internet nos arquivos baixados.
 - Na parte embaralhada e na parte na ordem, a tradução acompanha cada frase.
 - A tradução é da pessoa (campo opcional). A tradução nativa do navegador, onde existir, pode sugerir um rascunho marcado como automático.
@@ -39,7 +39,7 @@ Tarefa: Acrescentar os complementos ao material com origem, todos opcionais, no 
 
 ## 6. Arquivos, textos, documentação e testes
 - Só campos opcionais no JSON e no Caderno; reabrir o PDF e o EPUB recupera a tradução, as estrofes e as notas. PDF e EPUB juntos.
-- Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: alinhamento com e sem a mesma quantidade de linhas, tradução embaixo de cada linha em sombra na tela, no PDF e no EPUB (contraste nos dois temas), completar o texto (níveis, acertos, erros, rōmaji), montar na ordem pelo teclado, estrofes e refrão, "Refrão primeiro", notas, reabrir, acessibilidade (axe), textos nos 8 idiomas e teste de ponta a ponta.
 
 ## Validação

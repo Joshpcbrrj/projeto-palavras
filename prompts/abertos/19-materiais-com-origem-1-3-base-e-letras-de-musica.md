@@ -43,7 +43,7 @@ Tarefa: Deixar a pessoa dizer de onde vem o material (letra de música, poema, m
 - O Prompt 32 (formato final) leva estes campos para o formato da 4.0.0.
 
 ## 6. Textos, documentação e testes
-- Textos nos 8 idiomas de IDIOMAS_INTERFACE (tipos, campos, link, nomes da lição, "Ouvir na ordem", títulos das duas partes). Atualizar docs/ARQUITETURA.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md e docs/FORMATO-PROGRESSO.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P14 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas de IDIOMAS_INTERFACE (tipos, campos, link, nomes da lição, "Ouvir na ordem", títulos das duas partes). Atualizar docs/ARQUITETURA.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md e docs/FORMATO-PROGRESSO.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: cada tipo e seus campos, campos vazios no nome, link inválido recusado, divisão por linha e por estrofe, refrão uma vez, ordem embaralhada guardada e reaberta igual, "Ouvir na ordem", PDF e EPUB com as duas partes e os campos, reabrir PDF e EPUB, JSON e Caderno sem os campos abrindo como antes, recuperação, textos nos 8 idiomas e teste de ponta a ponta (colar uma letra, estudar embaralhado, ouvir na ordem e baixar o PDF e o EPUB).
 
 ## Validação

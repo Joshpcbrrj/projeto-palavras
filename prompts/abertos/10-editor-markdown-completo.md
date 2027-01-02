@@ -24,7 +24,7 @@ Valem 13, 41, 54, 57, 65, 66, 80(e), 81(d, f), 88, 98(a, e, f), 100(e, p) e 101.
 
 - o Markdown aceito, elemento por elemento, e o que fica de fora do Joplin (por exemplo, a lista de tarefas);
 - o nome e o formato do modo `markdown` no JSON;
-- a biblioteca do Mermaid: versão fixa com hash, Content-Security-Policy, tamanho e carregamento só quando usada, contra o princípio 10 do [PLANO-EVOLUCAO](../../PLANO-EVOLUCAO.md);
+- a biblioteca do Mermaid: versão fixa com hash, Content-Security-Policy, tamanho e carregamento só quando usada, contra o princípio 10 do [PLANO-EVOLUCAO](../../docs/plans/PLANO-EVOLUCAO.md);
 - se o bloco de código e o Mermaid viram uma quarta parte (recomendado) ou entram na terceira.
 
 ## Escopo e exclusões

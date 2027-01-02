@@ -96,6 +96,8 @@ describe('leitura do Markdown', () => {
   test('o histórico fica de fora das regras de estado atual', () => {
     expect(isHistorical('prompts/decisoes/01-formato.md')).toBe(true);
     expect(isHistorical('DECISOES.md')).toBe(true);
+    expect(isHistorical('docs/plans/PLANO-DE-MELHORIAS.md')).toBe(true);
+    expect(isHistorical('docs/plans/PLANO-EVOLUCAO.md')).toBe(false);
     expect(isHistorical('docs/ARQUITETURA.md')).toBe(false);
   });
 });

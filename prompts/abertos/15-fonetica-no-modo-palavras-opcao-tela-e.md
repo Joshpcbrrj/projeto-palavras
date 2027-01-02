@@ -11,7 +11,7 @@
 ```txt
 Escopo: opção, tela e campos no formato. Fica para depois: PDF, EPUB e Caderno (Prompt 16) e a escrita da interface (Prompt 17).
 
-Contexto: Projeto "Aprendendo Palavras". Fase P11 do PLANO-DE-MELHORIAS.md e Decisões 12, 18, 20, 22 e 35. Os prompts anteriores a este na fila já estão concluídos: os dicionários e a consulta no navegador existem desde o Prompt 14. A fonética foi dividida em dois prompts (Decisão 16): este cuida da opção, da tela e dos dados; o PDF, o EPUB e o Caderno em arquivo são o Prompt 16.
+Contexto: Projeto "Aprendendo Palavras". Fase P11 do docs/plans/PLANO-DE-MELHORIAS.md e Decisões 12, 18, 20, 22 e 35. Os prompts anteriores a este na fila já estão concluídos: os dicionários e a consulta no navegador existem desde o Prompt 14. A fonética foi dividida em dois prompts (Decisão 16): este cuida da opção, da tela e dos dados; o PDF, o EPUB e o Caderno em arquivo são o Prompt 16.
 
 Tarefa: Mostrar a fonética (IPA) das palavras no modo Palavras, na tela, com uma opção para o app todo que liga e desliga, e guardar a fonética no material, no progresso e no Caderno. Textos e Frases ficam de fora.
 

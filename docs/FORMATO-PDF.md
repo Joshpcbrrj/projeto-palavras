@@ -122,7 +122,7 @@ O MP3 usa tags ID3v2.3 (UTF-16) com título, artista/app, tipo e ano; o comentá
 
 O app não mantém compatibilidade com arquivos gerados por versões anteriores. Uma mudança incompatível no pacote usa um novo marcador (`…:v4:`) e vale só para os arquivos novos: a versão anterior não é lida nem migrada, e o arquivo antigo é recusado com uma mensagem clara.
 
-A leitura antiga que ainda existe no código é temporária e será removida, como registrado em `PLANO-DE-MELHORIAS.md` ("Remover a leitura de formatos antigos"): os PDFs das versões 1 e 2 (`js/files/legacy.js`), o campo `glossario` e o JSON de materiais legados.
+A leitura antiga que ainda existe no código é temporária e será removida, como registrado em `docs/plans/PLANO-DE-MELHORIAS.md` ("Remover a leitura de formatos antigos"): os PDFs das versões 1 e 2 (`js/files/legacy.js`), o campo `glossario` e o JSON de materiais legados.
 
 ## Matriz de preservação (Estabilização 12b)
 

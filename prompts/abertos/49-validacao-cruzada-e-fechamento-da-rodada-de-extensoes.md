@@ -9,7 +9,7 @@
 ```txt
 Escopo: validar, registrar e fechar a rodada, sem funcionalidade nova. Defeito encontrado vira PR fix/... próprio.
 
-Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 5 e 11. O site e a extensão (Chrome, Edge e Firefox) estão publicados ou prontos para publicar (Prompts 42 a 48). O contrato entre eles são os arquivos: o JSON do Caderno e o do progresso.
+Contexto: Projeto SkillHNotes. docs/plans/PLANO-EXTENSOES.md, seções 5 e 11. O site e a extensão (Chrome, Edge e Firefox) estão publicados ou prontos para publicar (Prompts 42 a 48). O contrato entre eles são os arquivos: o JSON do Caderno e o do progresso.
 
 Tarefa: Conferir, em navegadores e aparelhos reais, que o estudo passa de um lugar para outro pelos arquivos, revisar a documentação desta rodada e fechar o plano.
 
@@ -25,7 +25,7 @@ Executar com o dono do projeto e registrar em docs/<idioma>/manual-validation.md
 
 ## 2. Documentação
 - Conferir a documentação técnica (três idiomas), o guia de uso (8 idiomas) e os três READMEs contra o que foi publicado: cada função descrita existe, nada promete offline ou horário exato, links das lojas funcionando.
-- PLANO-EXTENSOES.md: marcar o que foi comprovado, deixar o que ficou para depois com o motivo e propor o destino do arquivo (registro interno ou resumo na documentação técnica).
+- docs/plans/PLANO-EXTENSOES.md: marcar o que foi comprovado, deixar o que ficou para depois com o motivo e propor o destino do arquivo (registro interno ou resumo na documentação técnica).
 - Marcar a rodada como concluída no prompts/README.md e na lista de conferência do Notion (Decisão 34: o repositório é a fonte; o Notion só guarda as caixas de conferência).
 
 ## Validação

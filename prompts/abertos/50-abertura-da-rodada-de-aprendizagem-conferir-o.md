@@ -10,7 +10,7 @@ Deixar o núcleo de aprendizagem (Prompts 51 a 55, 66 e 70) pronto para executar
 
 ## Estado atual
 
-O [PLANO-APRENDIZAGEM](../../PLANO-APRENDIZAGEM.md) é de 05/12/2026. Desde então, a Decisão 100(c) pôs o núcleo antes das extensões, a 97 mudou os formatos, e as etapas 4b, 18a e 18b já entregaram parte do estudo ativo. O resto da rodada (56 a 73, sem o 66 e o 70) fica depois do 13d.
+O [PLANO-APRENDIZAGEM](../../docs/plans/PLANO-APRENDIZAGEM.md) é de 05/12/2026. Desde então, a Decisão 100(c) pôs o núcleo antes das extensões, a 97 mudou os formatos, e as etapas 4b, 18a e 18b já entregaram parte do estudo ativo. O resto da rodada (56 a 73, sem o 66 e o 70) fica depois do 13d.
 
 ## Pré-condições e dependências
 

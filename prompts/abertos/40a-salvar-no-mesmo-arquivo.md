@@ -89,7 +89,7 @@ Os testes apagam ou alteram de propósito cada tipo de dado, para provar que a c
 
 ## Documentação
 
-[notebook-save](../../docs/funcionalidades/notebook-save.md), [save-status](../../docs/funcionalidades/save-status.md), [privacidade](../../docs/funcionalidades/privacy.md), a documentação técnica nos idiomas em vigor, o guia de uso (fonte) e o CHANGELOG. No mesmo PR, a regra das instruções "progresso só em arquivos que a pessoa baixa" e a do [PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md).
+[notebook-save](../../docs/funcionalidades/notebook-save.md), [save-status](../../docs/funcionalidades/save-status.md), [privacidade](../../docs/funcionalidades/privacy.md), a documentação técnica nos idiomas em vigor, o guia de uso (fonte) e o CHANGELOG. No mesmo PR, a regra das instruções "progresso só em arquivos que a pessoa baixa" e a do [PLANO-DE-MELHORIAS](../../docs/plans/PLANO-DE-MELHORIAS.md).
 
 ## Rastreabilidade
 

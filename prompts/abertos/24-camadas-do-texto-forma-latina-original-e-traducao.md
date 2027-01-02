@@ -48,7 +48,7 @@ Tarefa: Criar as camadas do texto e aplicá-las em todo o app e nos arquivos.
 - Atualizar CSP e js/config.js (objeto CDN) para as bibliotecas novas, se houver.
 
 ## 7. Textos, documentação e testes
-- Textos nos 8 idiomas (botões, escolha do download, avisos). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md (layout do PDF e do EPUB, recuperação), o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P17 no PLANO-DE-MELHORIAS.md e o resultado da prova de conceito do japonês em DECISOES.md.
+- Textos nos 8 idiomas (botões, escolha do download, avisos). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md (layout do PDF e do EPUB, recuperação), o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P17 no docs/plans/PLANO-DE-MELHORIAS.md e o resultado da prova de conceito do japonês em DECISOES.md.
 - Testes: ordem das camadas, sombra com contraste nos dois temas, as 8 combinações dos botões (inclusive o modo escuta), preferências no arquivo gerado, tradução do navegador embaixo de cada frase nos modos Frases e Texto, escolha das camadas no download do PDF e do EPUB, EPUB com ruby e sombra, PDF com texto selecionável, recuperação do JSON a partir do PDF novo, forma da pessoa com prioridade, tabela do russo, pinyin (tons, polifonia), japonês em kana e com kanji (conforme a decisão), respostas digitadas na forma latina, CSP, acessibilidade (axe), textos nos 8 idiomas e teste de ponta a ponta (uma letra em coreano com tradução: ouvir, desligar camadas, baixar o PDF e o EPUB).
 
 ## Validação

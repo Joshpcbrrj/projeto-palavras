@@ -42,7 +42,7 @@ Tarefa: Acrescentar os tipos de livro, filme, série, vídeo e discurso, com os 
 - O mesmo fluxo do Prompt 19: frases embaralhadas, depois "Ouvir na ordem". PDF e EPUB com os campos no topo e as duas partes; reabrir recupera tudo; JSON e Caderno só com campos opcionais.
 
 ## 6. Textos, documentação e testes
-- Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: LRC (cabeçalho, vários tempos na mesma linha, formato estendido, arquivo sem tempos), cada tipo, nomes com campos vazios, ano inválido, sugestão pelos metadados do EPUB e do PDF (com e sem metadados), limpeza das legendas (tempos, tags, frase cortada, duas falas), tempo da cena no app, no PDF e no EPUB, reabrir, textos nos 8 idiomas e teste de ponta a ponta (abrir um SRT, escolher o trecho, estudar e baixar).
 
 ## Validação

@@ -9,7 +9,7 @@
 ```txt
 Escopo: arquivos do guia, documentação e fechamento do plano, sem funcionalidade nova.
 
-Contexto: Projeto SkillHNotes. Os prompts anteriores a este na fila estão concluídos, inclusive a instalação pelo navegador (Prompt 40). É a "Última etapa" da seção 6 do PLANO-DE-MELHORIAS.md e o item M5 da seção 8, e o último prompt desta rodada: a próxima (PLANO-EXTENSOES.md) começa no Prompt 42 e não entra aqui.
+Contexto: Projeto SkillHNotes. Os prompts anteriores a este na fila estão concluídos, inclusive a instalação pelo navegador (Prompt 40). É a "Última etapa" da seção 6 do docs/plans/PLANO-DE-MELHORIAS.md e o item M5 da seção 8, e o último prompt desta rodada: a próxima (docs/plans/PLANO-EXTENSOES.md) começa no Prompt 42 e não entra aqui.
 
 Tarefa: Gerar de uma vez os arquivos finais do guia de uso, revisar toda a documentação contra o app real e fechar o plano desta rodada.
 
@@ -19,7 +19,7 @@ Tarefa: Gerar de uma vez os arquivos finais do guia de uso, revisar toda a docum
 
 ## 2. Inventário
 - Listar todos os documentos: README.md, README.pt-BR.md, README.es.md, CONTRIBUTING.md, CLAUDE.md, SECURITY.md, CODE_OF_CONDUCT.md, CHANGELOG.md, docs/README.md, docs/en, docs/pt-BR e docs/es (incluindo o relatório do TTS, a validação manual, o histórico e pwa-and-offline.md), docs/guide/ e dicionarios/fonetica/CREDITOS.md.
-- PLANO-DE-MELHORIAS.md: propor o destino depois desta rodada (continuar na raiz como registro interno, ou resumir na documentação técnica e arquivar).
+- docs/plans/PLANO-DE-MELHORIAS.md: propor o destino depois desta rodada (continuar em docs/plans/ como registro interno, ou resumir na documentação técnica e arquivar).
 
 ## 3. Conferência
 - Cada funcionalidade descrita existe; cada funcionalidade existente está descrita. Nada de uso offline prometido.
@@ -28,7 +28,7 @@ Tarefa: Gerar de uma vez os arquivos finais do guia de uso, revisar toda a docum
 - Idiomas e vozes do MP3 conforme o Prompt 27, com tamanhos e licenças.
 - Formatos (PDF, EPUB, Caderno, progresso) descrevendo só o formato atual (depois do Prompt 33).
 - CLAUDE.md e CONTRIBUTING.md com as regras que valem depois do rebrand.
-- PLANO-EXTENSOES.md continua como plano futuro: conferir que a seção 16 descreve o que os Prompts 32 e 40 fizeram (endereço e aviso de versão) e que a lista de arquivos empacotados e a porta js/platform/ continuam com o Prompt 43 (Decisão 34). Não implementar nada dele.
+- docs/plans/PLANO-EXTENSOES.md continua como plano futuro: conferir que a seção 16 descreve o que os Prompts 32 e 40 fizeram (endereço e aviso de versão) e que a lista de arquivos empacotados e a porta js/platform/ continuam com o Prompt 43 (Decisão 34). Não implementar nada dele.
 
 ## 4. Plano de melhorias
 - Fechar as fases concluídas e deixar claro o que ficou para depois, com o motivo.

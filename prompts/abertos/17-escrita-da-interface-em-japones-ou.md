@@ -31,7 +31,7 @@ Tarefa: Quando o idioma da interface for japonês, deixar a pessoa escolher a es
 - EPUBCheck sem erros.
 
 ## 5. Documentação e testes
-- Atualizar o README, docs/ARQUITETURA.md e o CHANGELOG com a versão nova, e marcar no PLANO-DE-MELHORIAS.md o item P13.
+- Atualizar o README, docs/ARQUITETURA.md e o CHANGELOG com a versão nova, e marcar no docs/plans/PLANO-DE-MELHORIAS.md o item P13.
 - Testes: as três escritas na tela, troca de escrita e volta ao padrão, troca para outro idioma escondendo a escolha, PDF e EPUB nas três escritas, catálogos completos, conversão de hiragana para katakana, datas conforme a escolha aprovada e mapa de páginas do Caderno com os rótulos em kana (Prompt 24, feito).
 
 ## Validação

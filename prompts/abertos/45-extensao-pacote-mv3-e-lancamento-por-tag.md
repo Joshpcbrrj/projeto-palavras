@@ -7,7 +7,7 @@
 ```txt
 Escopo: pacote da extensão com o app numa aba, CI e lançamento por tag. Fica para depois: janela rápida e painel lateral (Prompt 46), agenda (Prompt 47) e lojas (Prompt 48).
 
-Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 4, 6 e 10. Os Prompts 43 e 44 criaram a porta de plataforma, o empacotamento e o calendário. O Manifest V3 não aceita código remoto nem script inline; o Firefox exige `data_collection_permissions` em extensões novas. Não existe ainda lançamento por tag: o site continua com uma versão por PR (Decisão 15), e os pacotes da extensão saem quando o dono do projeto criar a tag.
+Contexto: Projeto SkillHNotes. docs/plans/PLANO-EXTENSOES.md, seções 4, 6 e 10. Os Prompts 43 e 44 criaram a porta de plataforma, o empacotamento e o calendário. O Manifest V3 não aceita código remoto nem script inline; o Firefox exige `data_collection_permissions` em extensões novas. Não existe ainda lançamento por tag: o site continua com uma versão por PR (Decisão 15), e os pacotes da extensão saem quando o dono do projeto criar a tag.
 
 Tarefa: Criar a extensão para Chrome e Firefox que abre o app completo numa aba da própria extensão, com um pacote só e o manifesto gerado para cada navegador, e o workflow que anexa os pacotes a uma Release a partir de uma tag.
 
