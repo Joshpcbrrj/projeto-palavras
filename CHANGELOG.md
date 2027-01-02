@@ -5,6 +5,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 do Prompt 6: validação e aprendizado no diário e Prompt 7 reescrito no modelo, com a parte 1/2 em três PRs. A correção do foco ao voltar ao início entra na fila antes dele.
+- As skills `preparar-pr` e `conferir-merge` continuam (Decisão 123). A `preparar-pr` passa a lembrar a comparação do Cartographer e a não fazer commit enquanto os testes de navegador rodam.
+
 ## [3.65.0] - 2027-01-01
 
 ### Alterado

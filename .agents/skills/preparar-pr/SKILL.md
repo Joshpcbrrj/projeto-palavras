@@ -14,15 +14,16 @@ Ordem dos passos para levar uma mudança pronta até o PR. As regras ficam no [C
 
 ## 2. Fechar o conteúdo
 
-| Se a mudança…                              | Fazer                                                                                                                                                        |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| muda um arquivo publicado do app           | CHANGELOG em "Não lançado", conferir com `npm run version:plan -- <patch, minor ou major>` e gravar com `npm run version:apply -- <patch, minor ou major>`   |
-| é só documentação, prompt ou ferramenta    | CHANGELOG em "Não lançado", sem versão                                                                                                                       |
-| muda comportamento, dados ou arquitetura   | página em `docs/funcionalidades/`, ARQUITETURA e `FORMATO-*`                                                                                                 |
-| conclui um prompt (a última parte)         | [apagar o prompt e trocar os links](../../../prompts/CONTRATO.md#prompt-executado-é-apagado-decisão-103), marcar `[x]` na fila e atualizar o diário do plano |
-| conclui uma parte que não é a última       | anotar o andamento no arquivo do prompt, que continua em `abertos/`                                                                                          |
-| muda o `CLAUDE.md`                         | `npm run instructions:sync`                                                                                                                                  |
-| acrescenta nota a um item de `DECISOES.md` | recuo de 5 espaços nos itens de três dígitos; com 4, o Prettier junta a nota ao parágrafo                                                                    |
+| Se a mudança…                              | Fazer                                                                                                                                                           |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| muda um arquivo publicado do app           | CHANGELOG em "Não lançado", conferir com `npm run version:plan -- <patch, minor ou major>` e gravar com `npm run version:apply -- <patch, minor ou major>`      |
+| é só documentação, prompt ou ferramenta    | CHANGELOG em "Não lançado", sem versão                                                                                                                          |
+| muda a estrutura do código                 | a comparação do antes e depois com o [Cartographer](../../../CONTRIBUTING.md#cartographer-e-revisões-estruturais); no PR, o recorte, os achados e as limitações |
+| muda comportamento, dados ou arquitetura   | página em `docs/funcionalidades/`, ARQUITETURA e `FORMATO-*`                                                                                                    |
+| conclui um prompt (a última parte)         | [apagar o prompt e trocar os links](../../../prompts/CONTRATO.md#prompt-executado-é-apagado-decisão-103), marcar `[x]` na fila e atualizar o diário do plano    |
+| conclui uma parte que não é a última       | anotar o andamento no arquivo do prompt, que continua em `abertos/`                                                                                             |
+| muda o `CLAUDE.md`                         | `npm run instructions:sync`                                                                                                                                     |
+| acrescenta nota a um item de `DECISOES.md` | recuo de 5 espaços nos itens de três dígitos; com 4, o Prettier junta a nota ao parágrafo                                                                       |
 
 ## 3. Verificar
 
@@ -36,6 +37,7 @@ Falhou: parar, achar a causa e só seguir com a verificação passando.
 
 ## 4. Commit e texto do PR
 
+- Não fazer commit enquanto os testes de navegador rodam: o pre-commit disputa o processador com eles e pode falhar pelo limite de tempo.
 - Commit e título em inglês, `type: description`; no título, o prompt e a versão quando houver.
 - Corpo em inglês, com todas as seções do [modelo](../../../.github/PULL_REQUEST_TEMPLATE.md), num arquivo fora do repositório.
 - "Local evidence" só tem o que rodou nesta versão do código, com os números. O que não rodou aparece como não feito, com o motivo. Item da lista que não se aplica fica desmarcado, com o motivo.
