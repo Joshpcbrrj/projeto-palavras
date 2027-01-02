@@ -3,6 +3,7 @@ import { mountScreen } from './helpers/screens.js';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { MenuScreen } from '../js/screens/MenuScreen.js';
 import { setNavigator } from '../js/core/nav.js';
+import { finishBack } from '../js/ui/backLink.js';
 import { settings } from '../js/services/settings.js';
 
 let root;
@@ -122,6 +123,29 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     for (const card of root.querySelectorAll('[data-home-action]')) {
       expect(card.tagName).toBe('BUTTON');
     }
+  });
+
+  test('na volta de Revisar, o foco vai à ação que escolheu o arquivo', () => {
+    mount();
+    for (const key of ['open', 'edit']) {
+      const button = root.querySelector(`[data-home-action="${key}"]`);
+      button.click();
+      choose(root.querySelector('#notebookFiles'), [new File(['{}'], 'caderno.json')]);
+      finishBack('revisar', root);
+      finishBack('', root);
+      expect(document.activeElement).toBe(button);
+      button.blur();
+    }
+  });
+
+  test('Frases aberta por "Mais tipos": na volta, o foco vai ao link dela', () => {
+    mount();
+    const sentences = root.querySelector('a[href="#/frases"]');
+    sentences.addEventListener('click', (event) => event.preventDefault());
+    sentences.click();
+    finishBack('frases', root);
+    finishBack('', root);
+    expect(document.activeElement).toBe(sentences);
   });
 
   test('"Continuar": o progresso salvo abre o seletor do JSON', () => {

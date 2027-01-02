@@ -355,6 +355,7 @@ describe('Reabrir material para revisão', () => {
     expect(root.querySelector('.material__title').textContent).toBe('Notas');
 
     root.querySelector('#btnClearList').click();
+    expect(document.activeElement.id).toBe('fileArea');
     expect(root.querySelector('#materialsArea').textContent.trim()).toBe('');
   });
 

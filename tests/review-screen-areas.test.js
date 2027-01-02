@@ -237,6 +237,7 @@ describe('organização da tela (Prompt 6, parte 1)', () => {
     expect(before('#materialsArea', '#openFileCard')).toBe(true);
 
     $('#btnClearNotebooks').click();
+    expect(document.activeElement).toBe($('#fileArea'));
     expect($('#reviewIntro').hidden).toBe(false);
     expect($('#fileArea').classList).not.toContain('file-area--compact');
     expect(before('#openFileCard', '#materialsArea')).toBe(true);

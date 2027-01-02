@@ -2,6 +2,7 @@ import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { LanguagesScreen } from '../js/screens/LanguagesScreen.js';
 import { SupportScreen } from '../js/screens/SupportScreen.js';
+import { finishBack } from '../js/ui/backLink.js';
 import { toast } from '../js/ui/toast.js';
 
 let root;
@@ -49,6 +50,10 @@ describe('subpágina Idiomas (E13)', () => {
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('revisar?area=cadernos'));
     expect(create).toHaveBeenCalledWith({ tipo: 'idiomas' });
     expect(open).toHaveBeenCalledWith(created, { previousType: undefined });
+    // Pelo "voltar" do navegador, o foco volta ao botão.
+    finishBack('revisar', root);
+    finishBack('idiomas', root);
+    expect(document.activeElement).toBe(button);
   });
 
   test('"Abrir marcador" também fica na subpágina, num grupo separado do Caderno', () => {

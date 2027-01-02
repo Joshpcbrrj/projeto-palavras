@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.65.1] - 2027-01-02
+
+### Alterado
+
+- Frases, aberta por "Mais tipos" na tela inicial, volta ao início. Antes, o link do topo levava a Idiomas.
+
+### Corrigido
+
+- Ao voltar à tela inicial, pelo link do topo ou pelo "voltar" do navegador, o foco vai a quem abriu a tela: Idiomas, os tipos de conteúdo, "Criar", "Abrir" ou "Editar Caderno", "Abrir conteúdo salvo" e "Apoie". Antes, quem usa o teclado ou um leitor de tela recomeçava do topo da página.
+- "Limpar cadernos" e "Limpar lista" levam o foco à área de abrir arquivo, em vez de perdê-lo.
+
 ### Documentação
 
 - Ciclo 05 do Prompt 6: validação e aprendizado no diário e Prompt 7 reescrito no modelo, com a parte 1/2 em três PRs. A correção do foco ao voltar ao início entra na fila antes dele.

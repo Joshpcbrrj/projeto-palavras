@@ -20,7 +20,7 @@ Abrir um ou mais Cadernos para estudar, revisar, editar e baixar. O site não gu
 
 1. "Abrir Caderno" aceita o `.shn`, o JSON, o PDF ou o EPUB, sem pedir o formato antes. Cada arquivo vai para o leitor do formato dele.
 2. A tela vira "Cadernos abertos (N)", com um cartão por Caderno.
-3. Vários Cadernos podem ficar abertos ao mesmo tempo. "Limpar cadernos" fecha todos.
+3. Vários Cadernos podem ficar abertos ao mesmo tempo. "Limpar cadernos" fecha todos, e o foco vai à área de abrir arquivo. "Limpar lista", dos arquivos avulsos, faz o mesmo.
 
 ## Organização da tela
 
@@ -29,7 +29,7 @@ A tela de `#/revisar` muda conforme o que está aberto:
 - **Com um Caderno:** o título é "Cadernos abertos (N)". Cada cartão vem nesta ordem: o nome, a situação da revisão com "Revisar atrasadas e de hoje" em destaque e "Calendário de revisões" ao lado, o calendário de estudo recolhido, "Conteúdos", "Editar" (Novo conteúdo, Editar Caderno e Notas), os avisos e "Baixar". Depois dos Cadernos vêm os arquivos avulsos abertos e, no fim, "Abrir outro arquivo".
 - **Sem Caderno:** o título é "Abrir arquivo", com a área de arquivos no topo e os [arquivos avulsos](material-reopen.md) logo abaixo.
 - **Uma área só para todos os formatos.** O app reconhece cada arquivo.
-- **Volta:** "Voltar ao início" fica no topo. O [Calendário de revisões](review-calendar.md) e a [Fila do dia](daily-queue.md) abertos daqui voltam para cá, com o foco no botão usado.
+- **Volta:** "Voltar ao início" fica no topo e devolve o foco à ação da tela inicial que abriu esta tela. O [Calendário de revisões](review-calendar.md) e a [Fila do dia](daily-queue.md) abertos daqui voltam para cá, com o foco no botão usado.
 - **Endereços:** `?area=cadernos`, `cadernos-pdf` e `cadernos-epub` levam aos Cadernos abertos ou, sem nenhum, à área de arquivos, com o pedido para abrir um. `?area=pdf` e `?area=epub` levam à área de arquivos.
 
 ## Alternativas

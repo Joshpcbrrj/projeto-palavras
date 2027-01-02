@@ -27,9 +27,11 @@ import {
   bindSavedContentButton,
   chooseAndRun,
   createAndOpenNotebook,
+  goAs,
   progressButtonHtml,
   savedContentButtonHtml,
 } from '../ui/homeActions.js';
+import { rememberOpener } from '../ui/backLink.js';
 import { openInViewer } from '../ui/fileViewerLink.js';
 import { bindFileCheckButton, fileCheckButtonHtml } from '../ui/fileCheck.js';
 import { calendarStripClick, calendarStripHtml, onNewDay } from '../ui/reviewCalendar.js';
@@ -141,11 +143,16 @@ export class MenuScreen {
     this.pendingAction = null;
   }
 
+  /** Navega guardando a ação que abriu a tela: na volta, o foco vai ao botão dela. */
+  goAs(key, go = this.deps.go) {
+    return goAs(go, { from: ROUTES.MENU, focus: `[data-home-action="${key}"]` });
+  }
+
   /** Dependências da escolha do Caderno: o seletor do Caderno leva a ação junto. */
   get choiceDeps() {
     return {
       ...CHOICE_DEPS,
-      go: this.deps.go,
+      go: this.goAs('edit'),
       pick: (action) => {
         this.pendingAction = action;
         this.root.querySelector('#notebookFiles').click();
@@ -155,7 +162,7 @@ export class MenuScreen {
 
   /** "Criar Caderno" (E11). */
   createNotebook(options = {}) {
-    return createAndOpenNotebook(this.deps, options);
+    return createAndOpenNotebook({ ...this.deps, go: this.goAs('create') }, options);
   }
 
   build(root) {
@@ -261,7 +268,8 @@ export class MenuScreen {
       const files = chosen(notebookInput);
       if (!files.length) return;
       const { route } = notebookFilesTarget(files);
-      navigate(route, this.pendingAction ? { files, then: this.pendingAction } : { files });
+      const go = this.goAs(this.pendingAction ? 'edit' : 'open', navigate);
+      go(route, this.pendingAction ? { files, then: this.pendingAction } : { files });
     });
     const edit = root.querySelector('[data-home-action="edit"]');
     edit.addEventListener('click', () => {
@@ -292,6 +300,14 @@ export class MenuScreen {
         openInViewer({ file, route: ROUTES.MENU, focus: 'button[data-content-card="ler"]' });
       } else navigate(route, { files });
     });
+
+    // As telas de estudo voltam para Idiomas; aberta por aqui, Frases volta ao início.
+    const sentences = `a[href="#/${ROUTES.SENTENCES}"]`;
+    root
+      .querySelector(sentences)
+      .addEventListener('click', () =>
+        rememberOpener(ROUTES.SENTENCES, { from: ROUTES.MENU, focus: sentences })
+      );
 
     root.querySelector('[data-home-calendar]').addEventListener('click', calendarStripClick);
     bindSavedContentButton(root);
