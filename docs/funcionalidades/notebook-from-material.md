@@ -26,6 +26,7 @@ Guardar num Caderno o material que a pessoa está estudando, com o progresso.
 
 ## Regras e limites
 
+- Um [Texto com tradução](content-create.md#texto-com-tradução) entra no Caderno com o mesmo tipo, já escolhido no diálogo.
 - O Caderno guarda só o idioma-base (`en`, `pt`), escolhido ao criar e fixo depois. Cada conteúdo guarda a variante (`en-GB`, `pt-PT`). Só há seletor de variante quando a base tem mais de uma (inglês e português).
 - Ao incrementar, um material de outro idioma-base é recusado ("Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.").
 - Cada arquivo enviado é validado antes de qualquer alteração: o de outra versão do app é recusado com a mensagem de versão, e o que não é um Caderno também.
