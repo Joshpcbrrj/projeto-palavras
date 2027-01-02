@@ -1,6 +1,6 @@
 # 04 — SkillHNotes: Identidade visual e conceito estético
 
-> **Documento de contexto, não é prompt.** Veio do Notion do dono do projeto (07/12/2026) e foi guardado aqui sem mudanças no conteúdo, exceto a grafia do nome, que segue a Decisão 47 (SkillHNotes, com H maiúsculo). É uma visão em construção: nada aqui está aprovado nem é requisito até virar decisão em `DECISOES.md` (etapa 02 do planejamento). Os pontos em que este texto contraria o `CLAUDE.md` ou o `DECISOES.md` estão em [CONFLITOS-E-SOBREPOSICOES.md](CONFLITOS-E-SOBREPOSICOES.md); enquanto não forem decididos, valem as regras atuais.
+> **Documento de contexto, não é prompt.** Veio do Notion do dono do projeto (07/12/2026) e foi guardado aqui sem mudanças no conteúdo, exceto a grafia do nome, que segue a Decisão 47 (SkillHNotes, com H maiúsculo). É uma visão em construção: nada aqui está aprovado nem é requisito até virar decisão em `DECISOES.md` (etapa 02 do planejamento). Os pontos em que este texto contraria o `CLAUDE.md` ou o `DECISOES.md` estão em [CONFLITOS-E-SOBREPOSICOES.md](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/contexto/CONFLITOS-E-SOBREPOSICOES.md); enquanto não forem decididos, valem as regras atuais.
 
 Este documento apresenta a direção visual e conceitual desejada para o SkillHNotes.
 

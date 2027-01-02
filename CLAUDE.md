@@ -1,6 +1,6 @@
 # Instruções do projeto — Aprendendo Palavras
 
-Claude e Codex seguem este núcleo comum. Prevalecem as [fontes normativas de cada regra](prompts/planejamento/saidas/estabilizacao-12c-fontes-e-leituras.md).
+Claude e Codex seguem este núcleo comum. Prevalecem as [fontes normativas de cada regra](docs/desenvolvimento/fontes-normativas.md).
 
 **Sincronização** — Edite só `CLAUDE.md`, rode `npm run instructions:sync` e inclua os dois arquivos no mesmo commit. Antes, incorpore à fonte edições de `AGENTS.md`, pois a sincronização manual sobrescreve a cópia. O pre-commit sincroniza se a fonte estiver toda preparada e a cópia intacta. `npm run check` confere a igualdade sem editar.
 
@@ -72,6 +72,6 @@ Gatilho → fonte normativa. Convenções de código (ES modules, nomes em ingl�
 ## Plano de trabalho
 
 - Prompts e decisões só no repositório: `Execute o prompt prompts/abertos/NN-nome.md`; todo prompt executado é apagado no PR que o conclui, com os links trocados pelos do commit (Decisão 103), e citado com "(feito)". Questões do dono em `prompts/decisoes/`; renumerar só em momento combinado. Decisões em [DECISOES](DECISOES.md); números antigos e novos na [tabela](prompts/README.md#número-antigo--número-novo-decisão-81m-17122026). O Notion guarda só a conferência do dono e é atualizado com autorização.
-- Ordem: a posição na [fila](prompts/README.md#ordem), por blocos (A a G). Prompts 3, 3a, 3b, 4, 4a, 4b, 4c, 4d, 4e e 5, [Estabilização](prompts/estabilizacao/README.md) e [rodada OT](prompts/planejamento/saidas/ot-07-encerramento.md) (Decisão 104) feitos, com o ciclo 05 do 4c e a correção das letras no PDF e no EPUB (Decisão 113); com o ciclo 05 do 5 e as skills da Decisão 123; Prompt 6 feito, com o ciclo 05 dele; a correção do foco ao voltar ao início feita (3.65.1); o Texto com tradução feito (3.66.0); agora o PR 1a do Prompt 7, dentro da rodada de Idiomas (Decisão 125h); a [comparação por linhas](prompts/estabilizacao/abertos/comparacao-por-linhas.md) vem depois do Prompt 10 e do ciclo dele, antes da música (11 a 11d e 11g, Decisões 114 e 115); nunca avançar sozinho. Ciclo 05 depois de cada etapa completa do Bloco B e antes de cada bloco seguinte; os documentos de `prompts/planejamento/contexto/` são propostas.
+- Ordem: a posição na [fila](prompts/README.md#ordem), por blocos (A a G); o que já foi feito e o próximo passo estão só nela. Nunca avançar sozinho. Ciclo 05 depois de cada etapa completa do Bloco B e antes de cada bloco seguinte. A [comparação por linhas](prompts/estabilizacao/abertos/comparacao-por-linhas.md) vem depois do Prompt 10 e do ciclo dele, antes da música. Os documentos de `prompts/planejamento/contexto/` são propostas. Material usado sai no PR que conclui o último prompt que o usa ([contrato](prompts/CONTRATO.md#material-usado-sai-decisão-126), Decisão 126).
 - Prompts 32 e 33 abrem PR contra `release/4.0.0`. Nada do [PLANO-APRENDIZAGEM](PLANO-APRENDIZAGEM.md) antes do 41 mesclado, salvo o 31 e o 54, nem do [PLANO-EXTENSOES](PLANO-EXTENSOES.md) antes do 70.
 - Visão geral: [README](README.md). Melhorias: [PLANO-DE-MELHORIAS](PLANO-DE-MELHORIAS.md).

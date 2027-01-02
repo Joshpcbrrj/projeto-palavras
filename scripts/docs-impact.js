@@ -10,12 +10,11 @@
  * Com `--pr-body <arquivo>`: confere que a seção "Documentation impact" do texto do PR foi
  * preenchida (a CI passa o texto pelo evento do PR, sem chamar a API). Reprova se faltar.
  */
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { addedLines } from './patch-coverage.js';
+import { addedLines, gitIn } from './patch-coverage.js';
 import { isHistorical, removeAll } from './docs-check.js';
 
 /**
@@ -96,7 +95,7 @@ export function impactSignals(changes, featurePages) {
         file,
         [
           'prompts/README.md',
-          'prompts/planejamento/saidas/estabilizacao-13c-rastreabilidade.md',
+          'docs/desenvolvimento/rastreabilidade.md',
           'prompts/estabilizacao/README.md',
         ],
         'prompt criado, movido ou apagado: a fila, a rodada e a rastreabilidade'
@@ -194,7 +193,7 @@ function run(root, args) {
     console.log(`docs-impact: a seção "${PR_SECTION}" está preenchida.`);
     return 0;
   }
-  const git = (...gitArgs) => execFileSync('git', gitArgs, { cwd: root, encoding: 'utf8' });
+  const git = gitIn(root);
   let base;
   try {
     base = git('merge-base', 'origin/main', 'HEAD').trim();

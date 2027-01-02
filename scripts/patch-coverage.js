@@ -12,6 +12,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** O git na pasta, com a saída em texto: o limite padrão do Node, 1 MiB, corta um PR grande. */
+export const gitIn =
+  (root) =>
+  (...args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
 /**
  * As linhas acrescentadas ou alteradas de cada arquivo, a partir de um `git diff -U0`.
  * @param {string} diff
@@ -70,7 +76,7 @@ export function uncoveredLines(lcov, added, root) {
 }
 
 function run(root) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  const git = gitIn(root);
   let base;
   try {
     base = git('merge-base', 'origin/main', 'HEAD').trim();

@@ -253,7 +253,7 @@ O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáti
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.
 - [`docs/FORMATO-SHN.md`](docs/FORMATO-SHN.md) — arquivo `.shn`, com o Caderno, as imagens e o progresso.
 - [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md) — progresso da sessão em JSON: campos, validação e versão.
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto antes do Caderno (histórico); o plano atual está em [`prompts/README.md`](prompts/README.md) e no [`DECISOES.md`](DECISOES.md).
+- [`prompts/README.md`](prompts/README.md) e [`DECISOES.md`](DECISOES.md) — o plano atual e as decisões do projeto.
 
 Os testes usam Vitest e jsdom para validar extração, sessões, leitura em voz alta simulada, revisão de arquivos, integridade de PDFs e atualização do PWA. `npm run test:coverage` aplica os limites globais configurados em `vitest.config.js`.
 

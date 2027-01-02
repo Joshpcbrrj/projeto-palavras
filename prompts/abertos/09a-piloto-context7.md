@@ -14,7 +14,7 @@ A documentação das bibliotecas é lida nas páginas oficiais, e as versões fi
 
 ## Pré-condições e dependências
 
-Depende dos Prompts 4d e 9. O plano precisa da aprovação do dono antes de instalar qualquer coisa. O [protocolo do 4d](../planejamento/saidas/04d-piloto-chrome-devtools.md#o-que-o-piloto-ensinou-sobre-medir) é o ponto de partida: fixar antes se mede a ferramenta disponível ou usada, com o que fazer se ela ficar sem uso; conferir o uso na primeira execução; e medir primeiro o lado sem ela, para haver espaço para ganho.
+Depende dos Prompts 4d e 9. O plano precisa da aprovação do dono antes de instalar qualquer coisa. O [piloto do 4d](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/04d-piloto-chrome-devtools.md#o-que-o-piloto-ensinou-sobre-medir) ensinou três cuidados: fixar antes se mede a ferramenta disponível ou usada, com o que fazer se ela ficar sem uso; conferir o uso na primeira execução; e medir primeiro o lado sem ela, para haver espaço para ganho.
 
 ## Decisões
 

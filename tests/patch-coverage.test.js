@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { addedLines, uncoveredLines } from '../scripts/patch-coverage.js';
+import { addedLines, gitIn, uncoveredLines } from '../scripts/patch-coverage.js';
 
 const DIFF = [
   'diff --git a/js/a.js b/js/a.js',
@@ -63,4 +63,14 @@ describe('uncoveredLines', () => {
   test('tudo coberto: nenhuma linha', () => {
     expect(uncoveredLines(lcov, new Map([['js/a.js', new Set([2])]]), root)).toEqual([]);
   });
+});
+
+test('a leitura do git aceita um diff maior que 1 MiB, o limite padrão do Node', () => {
+  // Um alias do git escreve 2 MB sem criar nem tocar em repositório.
+  const big = gitIn(process.cwd())(
+    '-c',
+    "alias.big=!head -c 2000000 /dev/zero | tr '\\0' a",
+    'big'
+  );
+  expect(big).toHaveLength(2_000_000);
 });

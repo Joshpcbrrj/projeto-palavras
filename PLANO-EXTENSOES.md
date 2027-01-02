@@ -1,6 +1,6 @@
 # Plano de implementação: extensões de navegador
 
-> **Plano para o futuro. Não implementar nada daqui antes de o Prompt 41 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.2, a partir do plano deixado por um colega que saiu do time e da análise do código e do `PLANO-DE-MELHORIAS.md`. A rodada atual (até o Prompt 41) vem primeiro. Esta rodada vai do **Prompt 42** (abertura), na subpágina "Prompts não realizados" do Notion, ao **Prompt 49** (fechamento), na subpágina "Prompts para implementação de extensões".
+> **Plano para o futuro. Não implementar nada daqui antes de o Prompt 41 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.2, a partir do plano deixado por um colega que saiu do time e da análise do código e do `PLANO-DE-MELHORIAS.md`. A rodada atual (até o Prompt 41) vem primeiro. Esta rodada vai do **Prompt 42** (abertura), em [`prompts/abertos/`](prompts/README.md#ordem), ao **Prompt 49** (fechamento), na subpágina "Prompts para implementação de extensões".
 
 Quando esta rodada começar, o app já terá o nome SkillHNotes, os identificadores em inglês, o Caderno na v2, a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, e a instalação pelo navegador com aviso de versão nova. O lançamento por tag nasce nesta rodada (Prompt 45). Por isso, os caminhos e nomes novos deste plano já estão em inglês (por exemplo, `js/platform/`), seguindo a convenção que passa a valer no Prompt 16 (feito). Políticas de lojas e versões citadas aqui foram conferidas em 05/12/2026 e **precisam ser conferidas de novo no Prompt 42**.
 

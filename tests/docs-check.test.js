@@ -56,8 +56,8 @@ function queueRepo(overrides = {}) {
       '## 5. Rastreabilidade',
       '| ID  | Arquivo |',
       '| --- | ------- |',
-      '| 3   | [03-fluxo](../../abertos/03-fluxo.md) |',
-      '| 13a | [13a-tipos](../../abertos/13a-tipos.md) |',
+      '| 3   | [03-fluxo](../../prompts/abertos/03-fluxo.md) |',
+      '| 13a | [13a-tipos](../../prompts/abertos/13a-tipos.md) |',
     ].join('\n'),
     [ROUND]: [
       '| Etapa | Dependência |',
@@ -177,9 +177,9 @@ describe('IDs por fila', () => {
         '- [ ] [13 — Livre](abertos/13-livre.md)',
       ].join('\n'),
       [TRACEABILITY]: [
-        '| 3   | [03-fluxo](../../abertos/03-fluxo.md) |',
-        '| 13  | [13-livre](../../abertos/13-livre.md) |',
-        '| 13a | [13a-tipos](../../abertos/13a-tipos.md) |',
+        '| 3   | [03-fluxo](../../prompts/abertos/03-fluxo.md) |',
+        '| 13  | [13-livre](../../prompts/abertos/13-livre.md) |',
+        '| 13a | [13a-tipos](../../prompts/abertos/13a-tipos.md) |',
       ].join('\n'),
       'prompts/abertos/13-livre.md': prompt('PROMPT 13'),
     });
@@ -189,9 +189,9 @@ describe('IDs por fila', () => {
   test('acusa ID repetido, nome trocado, caixa errada e fila diferente da tabela', () => {
     const repo = queueRepo({
       [TRACEABILITY]: [
-        '| 3   | [03-fluxo](../../abertos/03-fluxo.md) |',
-        '| 3   | [03-fluxo](../../abertos/03-fluxo.md) |',
-        '| 4   | [13a-tipos](../../abertos/13a-tipos.md) |',
+        '| 3   | [03-fluxo](../../prompts/abertos/03-fluxo.md) |',
+        '| 3   | [03-fluxo](../../prompts/abertos/03-fluxo.md) |',
+        '| 4   | [13a-tipos](../../prompts/abertos/13a-tipos.md) |',
       ].join('\n'),
       'prompts/abertos/03-fluxo.md': prompt('PROMPT 3', true),
     });
@@ -212,7 +212,7 @@ describe('IDs por fila', () => {
         '- [ ] [13a — Tipos](abertos/13a-tipos.md)',
       ].join('\n'),
       [TRACEABILITY]: `| 3 | [03-fluxo](${pinned('abertos/03-fluxo.md')}) |
-| 13a | [13a-tipos](../../abertos/13a-tipos.md) |`,
+| 13a | [13a-tipos](../../prompts/abertos/13a-tipos.md) |`,
       'prompts/feitos/02-telas.md': '# 2',
       'prompts/planejamento/01-auditoria.md': '# 1\n\n- [x] Feito\n',
       'prompts/planejamento/05-ciclo.md': '# 5, que se repete',
