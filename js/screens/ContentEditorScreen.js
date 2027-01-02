@@ -16,7 +16,7 @@
  * Só monta e liga: as regras ficam em `js/study/content-editor.js`.
  */
 
-import { DEFAULT_LANGUAGE, LANGUAGES } from '../config.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, LESSON_TYPES } from '../config.js';
 import { render } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
 import { settings } from '../services/settings.js';
@@ -24,11 +24,11 @@ import {
   contentFromLesson,
   editTypes,
   missingTranslations,
-  passageRows,
   saveContentEdit,
 } from '../study/content-edit.js';
 import { needsMixed } from '../study/notebook-type-change.js';
-import { lessonType, notebookType } from '../study/notebook-types.js';
+import { lessonType, notebookType, perLessonLanguage } from '../study/notebook-types.js';
+import { carriedTranslations, translationRows } from '../study/passage-translations.js';
 import {
   CONTENT_EDITOR_TEXTS,
   changeContentType,
@@ -36,17 +36,20 @@ import {
   contentFromExcerpt,
   contentFromPackage,
   contentPackage,
+  contentRoute,
   languageRoute,
   newContent,
 } from '../study/content-editor.js';
 import { notebookErrorMessage } from '../study/notebook-material.js';
 import { SAVE_CONTEXTS, SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../study/save-status.js';
+import { backOrigin } from '../ui/backLink.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { showSaveStatus } from '../ui/saveStatus.js';
 import { openProgress } from '../ui/homeActions.js';
 import { tagsEditor } from '../ui/lessonDetailsForm.js';
 import { openNotebookEntries, saveOpenContentEdit } from '../ui/openNotebooks.js';
 import { bindContentNote } from '../ui/noteToolbar.js';
+import { markTranslations, readTranslations, translationsHtml } from '../ui/passageTranslations.js';
 import { NO_CHANGE, askTurnMixed } from '../ui/restrictedType.js';
 import { toast } from '../ui/toast.js';
 import { openAddContent } from './content/add.js';
@@ -55,7 +58,8 @@ import {
   editorHtml,
   fieldsHtml,
   previewHtml,
-  translationsHtml,
+  studyButtonHtml,
+  translationAreaHtml,
   typeTitleHtml,
 } from './content/form.js';
 
@@ -104,7 +108,7 @@ export class ContentEditorScreen {
         }),
       go = () => navigate(NOTEBOOKS_ROUTE),
       save = saveContent,
-      study = (material) => openProgress({ material }),
+      study = (material, unsaved) => openProgress({ material, unsaved }),
       redirect = (route) => setTimeout(() => navigate(route)),
       hoje = () => new Date(),
       notebooks = openNotebookEntries,
@@ -148,7 +152,11 @@ export class ContentEditorScreen {
         ? contentFromPackage(pkg)
         : languageRoute(type)
           ? null
-          : newContent(type, { idioma: startLanguage(), hoje: hoje() });
+          : newContent(type, {
+              idioma: this.targetLanguage() ?? startLanguage(),
+              idiomaDestino: settings.get('idiomaDestino'),
+              hoje: hoje(),
+            });
       if (this.content && this.destino) this.content = { ...this.content, etiquetas: [] };
       this.leaveTo = languageRoute(type);
     }
@@ -156,7 +164,10 @@ export class ContentEditorScreen {
     // O trecho de um arquivo ainda não foi salvo: sair sem salvar pergunta.
     if (params.trecho) {
       const idioma = params.trecho.idioma || startLanguage();
-      this.content = contentFromExcerpt(type, { ...params.trecho, idioma }, { hoje: hoje() });
+      this.content = {
+        ...contentFromExcerpt(type, { ...params.trecho, idioma }, { hoje: hoje() }),
+        idiomaDestino: this.content.idiomaDestino,
+      };
     }
     this.saved = false;
     this.onBeforeUnload = (event) => {
@@ -164,6 +175,16 @@ export class ContentEditorScreen {
       event.preventDefault();
       event.returnValue = '';
     };
+  }
+
+  /**
+   * O idioma do conteúdo novo para um Caderno de Idiomas: o do último conteúdo dele, porque o
+   * Caderno só aceita o próprio idioma (Decisão 22).
+   */
+  targetLanguage() {
+    const notebook = this.deps.notebooks().find((e) => e.id === this.destino)?.caderno;
+    if (!notebook || perLessonLanguage(notebook)) return undefined;
+    return notebook.sessoes.at(-1)?.conteudo.idioma;
   }
 
   /**
@@ -182,9 +203,13 @@ export class ContentEditorScreen {
       notebook: entry.caderno,
       numero: this.content.licao.numero,
       tipoOriginal: lessonType(lesson),
-      traducoes: Boolean(lesson.conteudo.traducaoAlinhada),
     };
     this.types = editTypes();
+  }
+
+  /** O editor veio de um Caderno: a edição ou o "Novo conteúdo" dele. */
+  inNotebook() {
+    return Boolean(this.edit || this.destino);
   }
 
   /** Há algo escrito que ainda não entrou num Caderno. */
@@ -202,8 +227,14 @@ export class ContentEditorScreen {
       this.deps.redirect(this.leaveTo);
       return;
     }
-    const fromNotebook = Boolean(this.edit || this.destino);
-    render(root, editorHtml(this.content, { edit: this.edit, fromNotebook, types: this.types }));
+    const fromNotebook = this.inNotebook();
+    // O cartão fica em Idiomas; o arquivo aberto pela tela inicial volta para ela.
+    const fromLanguages =
+      this.type === LESSON_TYPES.TRANSLATED && backOrigin(contentRoute(this.type)) === undefined;
+    render(
+      root,
+      editorHtml(this.content, { edit: this.edit, fromNotebook, fromLanguages, types: this.types })
+    );
     const tagsHost = root.querySelector('[data-content-tags]');
     if (tagsHost) {
       const entry = this.deps
@@ -226,12 +257,16 @@ export class ContentEditorScreen {
     form.addEventListener('input', (e) => {
       this.warnDuringSave();
       if (e.target.matches('[data-new-tag]')) return;
+      const before = translationRows(this.content);
       this.read();
-      if (e.target.matches('[data-content-text]')) this.drawTranslations();
+      if (e.target.matches('[data-content-text]')) this.changeText(before);
+      else if (e.target.matches('[data-content-translation]')) this.markMissing();
     });
     form.addEventListener('change', (e) => {
       if (e.target.matches('[data-content-type]')) this.changeType(e.target.value);
       else this.read();
+      // O idioma muda a divisão do texto em trechos.
+      if (e.target.matches('[data-content-language]')) this.drawTranslations();
       if (this.exporting && contentChanged(this.content, this.exporting)) this.warnDuringSave();
     });
     form.addEventListener('submit', (e) => e.preventDefault());
@@ -252,7 +287,9 @@ export class ContentEditorScreen {
       .forEach((button) =>
         button.addEventListener('click', () => this.save(button.dataset.contentSave))
       );
-    root.querySelector('[data-content-study]')?.addEventListener('click', () => this.study());
+    root.querySelector('[data-content-study-slot]').addEventListener('click', (e) => {
+      if (e.target.closest('[data-content-study]')) this.study();
+    });
     root
       .querySelectorAll('[data-content-view-button]')
       .forEach((button) =>
@@ -358,7 +395,8 @@ export class ContentEditorScreen {
   /** "Estudar agora" (Idiomas): a tela de estudo com o material, como o Marcador abre. */
   study() {
     const pkg = this.package();
-    if (pkg) this.deps.study(pkg);
+    // A navegação pelo app não passa por `canLeave`: a tela de estudo é que pergunta ao sair.
+    if (pkg) this.deps.study(pkg, contentChanged(this.content, this.initial));
   }
 
   /** Lê o formulário para o conteúdo e atualiza a prévia. */
@@ -368,10 +406,8 @@ export class ContentEditorScreen {
     r.querySelectorAll('[data-content-field]').forEach((input) => {
       campos[input.dataset.contentField] = input.value;
     });
-    const traducoes = { ...this.content.traducoes };
-    r.querySelectorAll('[data-content-translation]').forEach((input) => {
-      traducoes[input.dataset.contentTranslation] = input.value;
-    });
+    const traducoes = { ...this.content.traducoes, ...readTranslations(r) };
+    const target = r.querySelector('#contentTargetLanguage')?.value;
     this.content = {
       ...this.content,
       idioma: r.querySelector('[data-content-language]').value,
@@ -379,7 +415,8 @@ export class ContentEditorScreen {
       texto: r.querySelector('[data-content-text]').value,
       notaConteudo: r.querySelector('[data-content-note]').value,
       campos,
-      ...(this.content.traducoes ? { traducoes } : {}),
+      traducoes,
+      ...(target ? { idiomaDestino: target } : {}),
     };
     this.saved = false;
     clearTimeout(this.previewing);
@@ -396,15 +433,41 @@ export class ContentEditorScreen {
     // Ao editar, o título da barra é o da lição, sem o tipo.
     const title = r.querySelector('[data-content-type-title]');
     if (title) render(title, typeTitleHtml(type));
+    render(
+      r.querySelector('[data-content-study-slot]'),
+      studyButtonHtml(this.content, { inNotebook: this.inNotebook() })
+    );
+    render(r.querySelector('[data-content-translation-area]'), translationAreaHtml(this.content));
+    this.drawTranslations();
     this.drawPreview();
   }
 
-  /** Os trechos com a tradução de cada um (D2), no conteúdo do Caderno com tradução alinhada. */
+  /** O texto mudou: no "Texto com tradução", o trecho corrigido fica com a tradução dele. */
+  changeText(before) {
+    if (this.guided()) {
+      const carried = carriedTranslations(before, translationRows(this.content));
+      this.content = { ...this.content, traducoes: { ...this.content.traducoes, ...carried } };
+    }
+    this.drawTranslations();
+  }
+
+  /** O tipo que pede a tradução de cada trecho desde o começo (Decisão 125). */
+  guided() {
+    return this.content.tipo === LESSON_TYPES.TRANSLATED;
+  }
+
+  /** A contagem e as marcas do que falta, enquanto a pessoa escreve a tradução. */
+  markMissing() {
+    if (!this.guided()) return;
+    const host = this.root.querySelector('[data-content-translations]');
+    markTranslations(host, translationRows(this.content));
+  }
+
+  /** Os trechos com a tradução de cada um (D2), no conteúdo que a tem. */
   drawTranslations() {
     const host = this.root.querySelector('[data-content-translations]');
     if (!host) return;
-    const { licao: lesson, texto, idioma, traducoes } = this.content;
-    render(host, translationsHtml(passageRows(lesson.conteudo, texto, idioma, traducoes)));
+    render(host, translationsHtml(translationRows(this.content), { guided: this.guided() }));
   }
 
   drawPreview() {
@@ -469,7 +532,8 @@ export class ContentEditorScreen {
         ? await this.deps.askMixed(notebookType(entry.caderno), content.tipo)
         : NO_CHANGE;
     if (!answer) return;
-    const missing = missingTranslations(content);
+    // O "Texto com tradução" pode ser salvo antes do fim, sem perder o que já foi escrito.
+    const missing = this.guided() ? 0 : missingTranslations(content);
     if (missing && !(await this.deps.confirmMissing(missing))) {
       [...this.root.querySelectorAll('[data-content-translation]')]
         .find((input) => !input.value.trim())

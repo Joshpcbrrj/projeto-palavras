@@ -33,6 +33,7 @@ Tradução opcional para o português ([Tradução](translation.md)). Criar ou i
 
 ## Regras e limites
 
+- O estudo de um [Texto com tradução](content-create.md#texto-com-tradução) sai com o mesmo tipo, e o arquivo reabre no editor com as traduções. O idioma da tradução escrita pela pessoa vai no arquivo como ela escolheu. Ao ir para um Caderno, ele continua sendo desse tipo.
 - O PDF desenha só Latin-1 com as fontes padrão. Outros alfabetos viram imagem, com as fontes do aparelho; os dados exatos continuam no pacote.
 - Uma linha de acordes longa demais para a página (71 colunas no PDF) ou para a tela do leitor quebra. No PDF, a distância entre o acorde e o verso é a mesma das outras linhas.
 - Mudança incompatível no pacote exige marcador novo, sem leitura da versão anterior (regra dos formatos).

@@ -4,7 +4,7 @@
  * puras: a tela lê o cartão e passa as escolhas.
  */
 
-import { TYPES } from '../config.js';
+import { LESSON_TYPES, TYPES } from '../config.js';
 import { createReview, defaultTitle } from '../contracts/package.js';
 import { itemsProgress, selectionItems, sessionProgress, studyMode } from './study-result.js';
 
@@ -111,6 +111,10 @@ export function textExportPackage(text, { days, alignedTranslation, interfaceLan
     nivel: text.nivel,
     marcacoesTexto: [...text.marcacoesTexto],
     traducaoAlinhada: alignedTranslation,
+    // O "Texto com tradução" continua sendo o mesmo tipo depois do estudo (Decisão 125).
+    ...(text.material?.tipoConteudo === LESSON_TYPES.TRANSLATED
+      ? { tipoConteudo: LESSON_TYPES.TRANSLATED }
+      : {}),
     preferenciasEstudo: {
       modo: text.shadowingMode ? 'shadowing' : 'leitura',
       velocidade: text.velocidade,

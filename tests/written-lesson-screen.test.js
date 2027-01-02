@@ -91,13 +91,13 @@ describe('"Criar Caderno" com o tipo do atalho (E13)', () => {
 });
 
 describe('"Criar Caderno" na tela inicial', () => {
-  test('primeiro o título e o tipo do Caderno; Idiomas oferece só Palavras, Frases e Texto', () => {
+  test('primeiro o título e o tipo do Caderno; Idiomas oferece os quatro tipos dele', () => {
     openCreateWrittenNotebook();
     const d = last();
     const fields = [...d.querySelectorAll('select, input, textarea')].map((e) => e.id || e.dataset);
     expect(fields.slice(0, 3)).toEqual(['notebookTitle', 'notebookType', 'writtenLanguage']);
     expect(d.querySelector('#notebookType').value).toBe('idiomas');
-    expect(typeOptions(d)).toEqual(['palavras', 'frases', 'texto']);
+    expect(typeOptions(d)).toEqual(['palavras', 'frases', 'texto', 'traduzido']);
     expect(d.querySelector('#writtenLanguage').value).toBe('en-US');
     expect(d.querySelector('[data-language-base]').hidden).toBe(false);
     expect(d.querySelector('[data-language-default]').hidden).toBe(true);
@@ -124,7 +124,7 @@ describe('"Criar Caderno" na tela inicial', () => {
     const closed = openCreateWrittenNotebook({ hoje: () => TODAY });
     const d = last();
     select(d, '#notebookType', 'misto');
-    expect(typeOptions(d)).toHaveLength(12);
+    expect(typeOptions(d)).toHaveLength(13);
     expect(d.querySelector('[data-language-default]').hidden).toBe(false);
     select(d, '[data-lesson-type-select]', 'anotacao');
     expect(d.querySelector('[data-text-help]').hidden).toBe(false);
@@ -147,7 +147,14 @@ describe('"Criar Caderno" na tela inicial', () => {
     const closed = openCreateWrittenNotebook({ hoje: () => TODAY });
     const d = last();
     select(d, '#notebookType', 'musica');
-    expect(typeOptions(d)).toEqual(['letra', 'anotacao', 'palavras', 'frases', 'texto']);
+    expect(typeOptions(d)).toEqual([
+      'letra',
+      'anotacao',
+      'palavras',
+      'frases',
+      'texto',
+      'traduzido',
+    ]);
     d.querySelector('[data-lesson-field="artista"]').value = 'Manu Chao';
     write(d, 'Solo voy con mi pena');
     d.querySelector('[data-create-notebook]').click();
@@ -172,7 +179,7 @@ describe('"Criar Caderno" na tela inicial', () => {
 });
 
 describe('"Novo conteúdo" no card', () => {
-  test('Idiomas: só Palavras, Frases e Texto e só as variantes do idioma do Caderno', async () => {
+  test('Idiomas: os quatro tipos dele e só as variantes do idioma do Caderno', async () => {
     const notebook = createWrittenNotebook(
       { titulo: 'Inglês', idioma: 'en-US', licao: { tipo: 'palavras', texto: 'apple' } },
       { hoje: TODAY }
@@ -184,7 +191,7 @@ describe('"Novo conteúdo" no card', () => {
       },
     });
     const d = last();
-    expect(typeOptions(d)).toEqual(['palavras', 'frases', 'texto']);
+    expect(typeOptions(d)).toEqual(['palavras', 'frases', 'texto', 'traduzido']);
     expect(options(d, '#writtenLanguage').every((code) => code.startsWith('en-'))).toBe(true);
     expect(d.querySelector('#writtenLanguage').value).toBe('en-US');
     write(d, 'far away');
@@ -196,7 +203,14 @@ describe('"Novo conteúdo" no card', () => {
   test('Música: os aceitos e todos os idiomas, com o da última lição', () => {
     openNewLesson(musicNotebook(), { add: () => {} });
     const d = last();
-    expect(typeOptions(d)).toEqual(['letra', 'anotacao', 'palavras', 'frases', 'texto']);
+    expect(typeOptions(d)).toEqual([
+      'letra',
+      'anotacao',
+      'palavras',
+      'frases',
+      'texto',
+      'traduzido',
+    ]);
     expect(options(d, '#writtenLanguage').length).toBeGreaterThan(10);
     expect(d.querySelector('#writtenLanguage').value).toBe('en-US');
   });

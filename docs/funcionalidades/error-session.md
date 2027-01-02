@@ -33,7 +33,7 @@ Praticar em poucos minutos o que mais precisa de atenção, de todos os Cadernos
 - **Mistura:** metade de itens marcados "Revisar", 30% de conteúdos vencidos e 20% já sabidos. Em 5 itens, são 3, 1 e 1. As vagas que sobram vão para "Revisar", depois para os vencidos e por fim para os sabidos. Exemplo: em 10, com 2 marcados e 1 sabido, entram 2, 7 e 1.
 - **Já sabido:** item de conteúdo em dia que está marcado "Entendi" ou, na escada de revisão, cujo conteúdo passou da primeira etapa. No intervalo fixo, só "Entendi".
 - **Vencido:** o conteúdo está na fila de hoje. Não há outra regra de vencimento.
-- **Texto:** entram só os trechos marcados "Revisar", com a tradução alinhada, se houver. "Entendi" desmarca o trecho.
+- **Texto:** entram só os trechos marcados "Revisar", com a tradução alinhada, se houver; o "…" de um trecho ainda sem tradução não conta como resposta. "Entendi" desmarca o trecho.
 - Cada item aparece uma vez, em ordem sorteada. A mesma palavra em dois conteúdos conta como dois itens.
 - Só a marca muda: a etapa, as datas (do conteúdo e do item) e os dias de estudo ficam como estavam. A versão do Caderno sobe uma vez no download.
 - Só com itens já sabidos, não há sessão. Caderno de recordação, conteúdo fora do estudo, Caderno em conflito ou à espera do `.shn` ou do JSON não entram.

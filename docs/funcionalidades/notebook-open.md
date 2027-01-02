@@ -27,6 +27,7 @@ Abrir um ou mais Cadernos para estudar, revisar, editar e baixar. O site não gu
 A tela de `#/revisar` muda conforme o que está aberto:
 
 - **Com um Caderno:** o título é "Cadernos abertos (N)". Cada cartão vem nesta ordem: o nome, a situação da revisão com "Revisar atrasadas e de hoje" em destaque e "Calendário de revisões" ao lado, o calendário de estudo recolhido, "Conteúdos", "Editar" (Novo conteúdo, Editar Caderno e Notas), os avisos e "Baixar". Depois dos Cadernos vêm os arquivos avulsos abertos e, no fim, "Abrir outro arquivo".
+- **Tipos que o Caderno recebe:** cada cartão diz "Este Caderno recebe:", com os tipos aceitos e quantos conteúdos há de cada um ([Tipos](notebook-types.md)).
 - **Sem Caderno:** o título é "Abrir arquivo", com a área de arquivos no topo e os [arquivos avulsos](material-reopen.md) logo abaixo.
 - **Uma área só para todos os formatos.** O app reconhece cada arquivo.
 - **Volta:** "Voltar ao início" fica no topo e devolve o foco à ação da tela inicial que abriu esta tela. O [Calendário de revisões](review-calendar.md) e a [Fila do dia](daily-queue.md) abertos daqui voltam para cá, com o foco no botão usado.

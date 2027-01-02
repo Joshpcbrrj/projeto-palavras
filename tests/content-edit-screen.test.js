@@ -398,14 +398,24 @@ describe('o card: "Novo conteúdo" e "Editar" (D3 e Decisão 83a)', () => {
     expect(navigations).toEqual([]);
   });
 
-  test('Caderno de Idiomas: o diálogo abre direto, e a lição entra só nele', async () => {
+  test('Caderno de Idiomas: os quatro tipos num grupo só; Palavras vai ao diálogo e entra só nele', async () => {
     openCreatedNotebook(notebook('Outro', 'misto', { tipo: 'livre', texto: 'a' }));
     openCreatedNotebook(
       notebook('Vocabulário', 'idiomas', { tipo: 'palavras', texto: 'a' }, 'en-US')
     );
     mountReview();
     root.querySelector('[data-new-lesson="1"]').click();
-    expect(dialog().querySelector('[data-new-lesson-types]')).toBeNull();
+    const groups = [...dialog().querySelectorAll('fieldset')];
+    expect(text(groups[0].querySelector('legend'))).toBe('Idiomas');
+    expect([...groups[0].querySelectorAll('input')].map((i) => i.value)).toEqual([
+      'palavras',
+      'frases',
+      'texto',
+      'traduzido',
+    ]);
+    expect(groups[0].querySelector('input').checked).toBe(true);
+    dialog().querySelector('[data-choose-type]').click();
+    await vi.waitFor(() => expect(dialog().querySelector('#writtenLessonText')).not.toBeNull());
     dialog().querySelector('#writtenLessonText').value = 'apple';
     dialog().querySelector('[data-add-written-lesson]').click();
     await vi.waitFor(() => expect(openNotebookEntries()[1].caderno.sessoes).toHaveLength(2));

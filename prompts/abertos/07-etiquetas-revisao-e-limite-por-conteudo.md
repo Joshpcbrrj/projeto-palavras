@@ -42,7 +42,7 @@ Entram a revisão, a tradução e o Shadowing por conteúdo, o limite, os dois n
 
 ## Partes
 
-Duas partes, a 1/2 em três PRs (ciclo 05 do Prompt 6), nesta ordem, cada um com a própria versão:
+Duas partes, a 1/2 em três PRs (ciclo 05 do Prompt 6), nesta ordem, cada um com a própria versão. O 1a é o segundo PR da rodada de Idiomas; o 1b, o 1c e a 2/2 vêm depois dela (Decisão 125h):
 
 - **1/2, PR 1a:** opções de estudo e revisão por conteúdo.
 - **1/2, PR 1b:** limite de conteúdos e "Editar Caderno" em dois níveis.
@@ -54,7 +54,7 @@ Duas partes, a 1/2 em três PRs (ciclo 05 do Prompt 6), nesta ordem, cada um com
 ### Opções de estudo (1a; a 2/2 completa)
 
 - **Decidido:** na interface, as etiquetas de funcionalidade se chamam "Opções de estudo". São separadas das etiquetas `#`, que só organizam.
-- **Decidido:** cada conteúdo nasce com o padrão marcado: repetição espaçada nos de Idiomas; Shadowing em Texto; Tradução, com a posição, em Palavras, Frases e Texto; Fonética em Palavras, reservada.
+- **Decidido:** cada conteúdo nasce com o padrão marcado: repetição espaçada nos de Idiomas; Shadowing em Texto; Tradução, com a posição, em Palavras, Frases, Texto e Texto com tradução (Decisão 125); Fonética em Palavras, reservada.
 - **Decidido:** aparecem no editor do conteúdo, no card e no livro, na linha "Estudo: …" do início do conteúdo.
 - **Precedência:** o valor gravado no conteúdo, depois o padrão do Caderno e, por último, o do tipo. Mudar um padrão nunca altera os conteúdos que já existem.
 - **Regra num lugar só:** um módulo puro de `js/study/` calcula o padrão e o valor efetivo.
@@ -62,6 +62,7 @@ Duas partes, a 1/2 em três PRs (ciclo 05 do Prompt 6), nesta ordem, cada um com
 
 ### Revisão por conteúdo (1a)
 
+- **Decidido (125d):** a escolha aparece no editor do Texto com tradução, como na [demo](../planejamento/saidas/telas/idiomas-texto-com-traducao-demo.png), e em todos os outros tipos.
 - **Decidido:** cada conteúdo tem o próprio modo: escada (`REVIEW_STEPS`), intervalo fixo de 1 a 360 dias ou nenhum. Sem o campo, o padrão do Caderno é copiado na primeira leitura e gravado no próximo download.
 - **Decidido:** "Estudar este conteúdo" controla a pausa, independentemente do modo. Um conteúdo ativo pode estar num Caderno sem revisão.
 - **Decidido:** trocar o modo conserva o histórico e recalcula a próxima data, sem simular estudo.

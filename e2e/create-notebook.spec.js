@@ -31,7 +31,7 @@ test('cria um Caderno Misto pela tela inicial, baixa e reabre', async ({ page })
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
   await dialog.locator('#notebookType').selectOption('misto');
-  await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(12);
+  await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(13);
   await dialog.locator('#notebookTitle').fill('Meu misto');
   await writeLesson(dialog, {
     type: 'anotacao',
@@ -116,7 +116,7 @@ test('acrescenta Palavras e Letra pelo card de um Caderno Misto, baixa e reabre'
   await expect(reopened).toContainText('3 conteúdos · Versão 2');
 });
 
-test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e Texto', async ({
+test('o Caderno de Idiomas criado na tela inicial oferece os quatro tipos dele', async ({
   page,
 }) => {
   await open(page);
@@ -126,7 +126,8 @@ test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e
   const types = await dialog
     .locator('[data-lesson-type-select] > option')
     .evaluateAll((options) => options.map((o) => o.value));
-  expect(types).toEqual(['palavras', 'frases', 'texto']);
+  expect(types).toEqual(['palavras', 'frases', 'texto', 'traduzido']);
+  await expect(dialog.locator('[data-received-type]')).toHaveCount(4);
   await dialog.locator('#notebookTitle').fill('Inglês');
   await dialog.locator('#writtenLessonText').fill('apple\nhouse');
   await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
@@ -136,9 +137,10 @@ test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e
   await card.getByRole('button', { name: 'Novo conteúdo · Inglês' }).click();
   const next = page.getByRole('dialog');
   const nextTypes = await next
-    .locator('[data-lesson-type-select] > option')
+    .getByRole('group', { name: 'Idiomas' })
+    .getByRole('radio')
     .evaluateAll((options) => options.map((o) => o.value));
-  expect(nextTypes).toEqual(['palavras', 'frases', 'texto']);
+  expect(nextTypes).toEqual(['palavras', 'frases', 'texto', 'traduzido']);
 });
 
 for (const colorScheme of ['light', 'dark']) {
@@ -178,6 +180,9 @@ for (const colorScheme of ['light', 'dark']) {
 
     const card = page.locator('li.material--notebook').filter({ hasText: 'Meu misto' });
     await card.getByRole('button', { name: 'Novo conteúdo · Meu misto' }).click();
+    await expect(dialog).toContainText('Que tipo de conteúdo?');
+    await check('Novo conteúdo (escolha do tipo)');
+    await dialog.getByRole('button', { name: 'Continuar' }).click();
     await expect(dialog.locator('#writtenLessonText')).toBeVisible();
     await check('Novo conteúdo');
     await dialog.getByRole('button', { name: 'Cancelar' }).click();

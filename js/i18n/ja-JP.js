@@ -1951,4 +1951,20 @@ export default {
   'Baixar MP3': 'MP3 をダウンロード',
   'Baixar TSV para Anki': 'Anki 用 TSV をダウンロード',
   'Continuar depois': 'あとで続ける',
+
+  // Texto com tradução e os tipos que o Caderno recebe (Decisão 125).
+  'Texto com tradução': '翻訳付きテキスト',
+  'Escreva o texto e a sua tradução, trecho por trecho':
+    'テキストと自分の翻訳をパッセージごとに書く',
+  'Tradução de cada trecho · {atual} de {total}': '各パッセージの翻訳 · {total} 件中 {atual} 件',
+  'Mudar um trecho mantém a tradução dos outros. Dá para salvar antes do fim: o trecho sem tradução aparece com "…" até você completar.':
+    '1 つのパッセージを変えても、ほかの翻訳は残ります。途中でも保存できます。翻訳のないパッセージは、入力するまで「…」と表示されます。',
+  'Escreva o texto, e cada trecho aparece aqui com o campo da tradução.':
+    'テキストを書くと、各パッセージが翻訳欄とともにここに表示されます。',
+  'Este Caderno recebe:': 'このノートに入れられるもの:',
+  'todos os tipos': 'すべての種類',
+  'nenhum ainda': 'まだなし',
+  'Por qual conteúdo você quer começar?': 'どのコンテンツから始めますか?',
+  'É só o primeiro. Os outros tipos entram depois, em "Novo conteúdo".':
+    'これは最初の 1 つだけです。ほかの種類は、あとで「新しいコンテンツ」から追加できます。',
 };

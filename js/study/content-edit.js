@@ -9,11 +9,9 @@
  * Funções puras: nenhuma altera o que recebe. O formato do Caderno não muda.
  */
 
-import { LANGUAGES, TYPES, baseLanguage } from '../config.js';
+import { LANGUAGES, LESSON_TYPES, TYPES, baseLanguage } from '../config.js';
 import { isoDate } from '../core/utils.js';
-import { contentBodyText } from '../contracts/fields.js';
 import { createPackage } from '../contracts/package.js';
-import { splitForReading } from '../text/extract.js';
 import { LANGUAGE_TYPES, editorTypes, isEditorType } from './content-editor.js';
 import {
   lessonDetails,
@@ -37,6 +35,12 @@ import {
   notebookType,
   perLessonLanguage,
 } from './notebook-types.js';
+import {
+  alignedTranslations,
+  missingIn,
+  passageRows,
+  translationRows,
+} from './passage-translations.js';
 import { writtenLesson } from './written-lesson.js';
 
 /** Recusas do salvar (traduzidas pelo catálogo; `{n}` é o número de trechos). */
@@ -79,54 +83,15 @@ export function contentFromLesson(notebook, lessonId) {
     etiquetas: details.etiquetas,
     notaConteudo: session.notaConteudo ?? '',
     traducoes: {},
+    idiomaDestino: session.conteudo.idiomaDestino,
     licao: { id: session.id, numero: position + 1, conteudo: session.conteudo },
   };
 }
 
-/** Chave de um trecho: o texto com os espaços juntados, para reconhecer o mesmo trecho. */
-const passageKey = (text) => text.replace(/\s+/g, ' ').trim();
-
 /**
- * Os trechos do corpo editado (D2): cada trecho que já existia (o mesmo texto, mesmo em outro
- * lugar) fica com a tradução e a marcação "Revisar" dele; o trecho novo ou alterado vem sem
- * tradução (`novo`). O que a pessoa escreveu no editor (`typed`, pela chave do trecho) vale
- * sobre a tradução antiga.
- * @param {object} original o pacote da lição antes da edição
- * @param {string} text o corpo editado
- * @param {string} language o idioma do conteúdo
- * @param {Record<string, string>} [typed]
- * @returns {{trecho: string, chave: string, traducao: string, marcado: boolean, novo: boolean}[]}
+ * Quantos trechos ficam sem tradução. No conteúdo sem tradução alinhada, 0.
  */
-export function passageRows(original, text, language, typed = {}) {
-  const queue = new Map();
-  splitForReading(original.texto, { idioma: original.idioma }).forEach((passage, index) => {
-    const key = passageKey(passage.texto);
-    queue.set(key, [...(queue.get(key) ?? []), index]);
-  });
-  const marks = new Set(original.marcacoesTexto ?? []);
-  const aligned = original.traducaoAlinhada ?? [];
-  return splitForReading(contentBodyText(text), { idioma: language }).map((passage) => {
-    const key = passageKey(passage.texto);
-    const old = queue.get(key)?.shift();
-    const known = old !== undefined;
-    return {
-      trecho: passage.texto.trim(),
-      chave: key,
-      traducao: typed[key] ?? (known ? (aligned[old] ?? '') : ''),
-      marcado: known && marks.has(old),
-      novo: !known,
-    };
-  });
-}
-
-/** Quantos trechos ficam sem tradução, quando a lição tem tradução alinhada (0 sem ela). */
-export function missingTranslations(content) {
-  const original = content.licao.conteudo;
-  if (!original.traducaoAlinhada) return 0;
-  return passageRows(original, content.texto, content.idioma, content.traducoes).filter(
-    (row) => !row.traducao.trim()
-  ).length;
-}
+export const missingTranslations = (content) => missingIn(translationRows(content));
 
 /** A recusa por falta de tradução, com o número de trechos. */
 const missingError = (n) =>
@@ -139,14 +104,17 @@ const missingError = (n) =>
 /**
  * O pacote da lição depois da edição: o título, o idioma e o corpo, com as marcações e a
  * tradução alinhada que acompanham os trechos (D2). Sem `semTraducao`, falta de tradução é
- * recusada; com ela, a tradução alinhada sai.
+ * recusada; com ela, a tradução alinhada sai. O "Texto com tradução" guarda o que já foi escrito, e o
+ * trecho que falta fica marcado (`alignedTranslations`).
  */
 function editedPackage(original, content, { title, text, semTraducao }) {
   const rows = passageRows(original, text, content.idioma, content.traducoes);
   const marks = rows.flatMap((row, index) => (row.marcado ? [index] : []));
   let aligned;
-  if (original.traducaoAlinhada) {
-    const missing = rows.filter((row) => !row.traducao.trim()).length;
+  if (content.tipo === LESSON_TYPES.TRANSLATED) {
+    aligned = alignedTranslations(rows);
+  } else if (original.traducaoAlinhada) {
+    const missing = missingIn(rows);
     if (missing && !semTraducao) throw missingError(missing);
     aligned = missing ? undefined : rows.map((row) => row.traducao.trim());
   }
@@ -156,6 +124,7 @@ function editedPackage(original, content, { title, text, semTraducao }) {
     titulo: title,
     idioma: content.idioma,
     idiomaOrigem: content.idioma,
+    idiomaDestino: content.idiomaDestino,
     texto: text,
     ...(marks.length ? { marcacoesTexto: marks } : {}),
     ...(aligned ? { traducaoAlinhada: aligned } : {}),

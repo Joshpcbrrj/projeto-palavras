@@ -3,7 +3,7 @@
  * campos que o arquivo informa e o destino sugerido. Funções puras, sem DOM.
  */
 
-import { NOTEBOOK_TYPES } from '../config.js';
+import { LESSON_TYPES, NOTEBOOK_TYPES } from '../config.js';
 import { MAX_FIELD_LENGTH } from '../contracts/fields.js';
 import { hasChords, isChordLine } from '../text/verse.js';
 import { isEditorType } from './content-editor.js';
@@ -140,7 +140,10 @@ export function suggestDestination({ format, text, notebookTypes = [] }) {
   if (chordsOverLyrics(text)) return { type: 'letra', reason: 'chords' };
   const [notebook, ...others] = new Set(notebookTypes);
   if (notebook && !others.length && notebook !== NOTEBOOK_TYPES.MIXED) {
-    const type = suggestedLessonTypes(notebook).find(isEditorType);
+    // O "Texto com tradução" é estudo da língua: no Caderno de Idiomas, o destino segue sendo o estudo.
+    const type = suggestedLessonTypes(notebook).find(
+      (key) => isEditorType(key) && key !== LESSON_TYPES.TRANSLATED
+    );
     return type ? { type, reason: 'notebook' } : { type: null };
   }
   return format === 'epub' ? { type: 'trecho', reason: 'book' } : { type: null };

@@ -20,7 +20,7 @@ Levar a tradução para o português junto do material, sem conta e sem enviar o
 
 - Usa a API de tradução nativa do navegador, quando existe para o par de idiomas.
 - No PDF, a tradução sai numa página extra no fim, "Tradução (português)", com a mesma numeração da lista ou os mesmos parágrafos do texto.
-- A tradução alinhada que a pessoa escreve no Texto vai embaixo de cada trecho (essa é a camada do texto, não esta tradução automática).
+- A tradução que a pessoa escreve no Texto ou no [Texto com tradução](content-create.md#texto-com-tradução) vai embaixo de cada trecho (essa é a camada do texto, não esta tradução automática).
 
 ## Regras e limites
 

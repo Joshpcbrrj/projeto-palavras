@@ -128,6 +128,12 @@ describe('abrir progresso na tela inicial', () => {
     openProgress(words);
     expect(navigations.map((n) => n.rota)).toEqual(['texto', 'palavras']);
     expect(navigations[0].params.resumeState).toEqual({ trechoAtual: 1 });
+    expect(navigations[0].params).not.toHaveProperty('unsaved');
+  });
+
+  test('o texto que ainda não está em nenhum arquivo avisa a tela de Textos', () => {
+    openProgress({ ...createProgress({ data: textData }), unsaved: true });
+    expect(navigations[0].params.unsaved).toBe(true);
   });
 });
 

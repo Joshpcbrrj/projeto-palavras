@@ -13,11 +13,11 @@ import {
   missingTranslations,
   newLessonTypes,
   opensInEditor,
-  passageRows,
   saveContentEdit,
 } from '../js/study/content-edit.js';
 import { contentPackage, editorTypes } from '../js/study/content-editor.js';
 import { NotebookError, validateNotebook } from '../js/study/notebook.js';
+import { passageRows } from '../js/study/passage-translations.js';
 import { appendWrittenLesson, createWrittenNotebook } from '../js/study/written-lesson.js';
 import { NEW_LESSON_TYPE_TEXTS } from '../js/ui/newLessonType.js';
 
@@ -299,15 +299,15 @@ describe('salvar a edição', () => {
 describe('os tipos do "Novo conteúdo" (D3)', () => {
   test('Caderno de Música: a Letra e a Anotação no editor, os de Idiomas e os outros', () => {
     const types = newLessonTypes(notebook('musica', { tipo: 'letra', texto: 'Lá' }));
-    expect(types.editor).toEqual(['letra', 'anotacao']);
+    expect(types.editor).toEqual(['letra', 'anotacao', 'traduzido']);
     expect(types.idiomas).toEqual(['palavras', 'frases', 'texto']);
     expect(types.outros).toContain('receita');
     expect(types.outros).not.toContain('letra');
   });
 
-  test('Caderno de Idiomas: nenhum tipo do editor aceito (o diálogo abre direto)', () => {
+  test('Caderno de Idiomas: o Texto com tradução no editor e os outros três no diálogo', () => {
     const types = newLessonTypes(notebook('idiomas', { tipo: 'palavras', texto: 'a' }, 'en-US'));
-    expect(types.editor).toEqual([]);
+    expect(types.editor).toEqual(['traduzido']);
     expect(types.idiomas).toEqual(['palavras', 'frases', 'texto']);
   });
 

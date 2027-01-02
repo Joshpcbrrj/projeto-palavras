@@ -23,7 +23,7 @@ const setClipboard = (value) =>
 const text = (element) => element.textContent.replace(/\s+/g, ' ').trim();
 
 describe('subpágina Idiomas (E13)', () => {
-  test('título, "Voltar ao início" e os três modos de hoje, com as mesmas rotas', () => {
+  test('título, "Voltar ao início" e os quatro modos, cada um com a sua rota', () => {
     mountScreen(new LanguagesScreen(), root);
     expect(text(root.querySelector('h1'))).toBe('Idiomas');
     expect(root.querySelector('a[href="#/"]').textContent).toContain('Voltar ao início');
@@ -34,6 +34,7 @@ describe('subpágina Idiomas (E13)', () => {
       ['#/texto', 'Textos'],
       ['#/frases', 'Frases'],
       ['#/palavras', 'Palavras'],
+      ['#/conteudo/traduzido', 'Texto com tradução'],
     ]);
     expect(text(modes[0])).toContain('Cole um texto para ouvir frase a frase');
   });

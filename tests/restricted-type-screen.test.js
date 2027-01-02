@@ -94,7 +94,7 @@ describe('seletor do tipo da lição', () => {
   test('os aceitos primeiro e os outros num grupo à parte, com o aviso no rótulo', () => {
     openNewLesson(music(), { add: () => {} });
     const d = last();
-    expect(accepted(d)).toEqual(['letra', 'anotacao', 'palavras', 'frases', 'texto']);
+    expect(accepted(d)).toEqual(['letra', 'anotacao', 'palavras', 'frases', 'texto', 'traduzido']);
     expect(others(d)).toEqual([
       'poema',
       'roteiro',

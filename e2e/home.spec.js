@@ -151,11 +151,16 @@ test('"Abrir Caderno" e o Ler: o Caderno vai ao card; o SRT, para estudar', asyn
   await expect(page.getByRole('heading', { name: 'Idiomas · Frases' })).toBeVisible();
 });
 
-test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {
+test('Idiomas: os quatro modos, ir a Palavras e voltar', async ({ page }) => {
   await open(page);
   await page.locator('[data-content-card="idiomas"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas');
-  await expect(page.locator('.mode__title')).toHaveText(['Textos', 'Frases', 'Palavras']);
+  await expect(page.locator('.mode__title')).toHaveText([
+    'Textos',
+    'Frases',
+    'Palavras',
+    'Texto com tradução',
+  ]);
   await expect(page.getByRole('button', { name: '📓 Criar Caderno de Idiomas' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Abrir marcador/ })).toBeVisible();
   await checkAccessibility(page, 'Subpágina Idiomas');

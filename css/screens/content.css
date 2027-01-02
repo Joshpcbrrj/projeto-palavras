@@ -30,6 +30,10 @@
   gap: 0.5rem;
 }
 
+.content-bar__study:empty {
+  display: none;
+}
+
 /* "Salvar avulso ▾" (1b): os formatos abrem logo abaixo do botão, sem cobrir a tela. */
 .content-save {
   display: flex;

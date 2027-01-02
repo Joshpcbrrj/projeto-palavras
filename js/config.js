@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.65.1',
+  versao: '3.66.0',
 });
 
 export const TYPES = Object.freeze({
@@ -43,6 +43,7 @@ export const LESSON_TYPES = Object.freeze({
   WORDS: 'palavras',
   SENTENCES: 'frases',
   TEXT: 'texto',
+  TRANSLATED: 'traduzido',
   LYRICS: 'letra',
   POEM: 'poema',
   SCRIPT: 'roteiro',
@@ -89,6 +90,8 @@ export const LESSON_TYPE_CATALOG = Object.freeze({
   palavras: lessonEntry('Palavras', 'palavras'),
   frases: lessonEntry('Frases', 'frases', ['autor', 'obra']),
   texto: lessonEntry('Texto', 'texto'),
+  // Decisão 125: a pessoa escreve o texto e a tradução de cada trecho, no editor geral.
+  traduzido: lessonEntry('Texto com tradução', 'texto'),
   letra: lessonEntry('Letra', 'texto', ['artista', 'musica', 'album', 'ano']),
   poema: lessonEntry('Poema', 'texto', ['autor', 'obra', 'ano']),
   roteiro: lessonEntry('Roteiro', 'texto', ['obra', 'cena']),
@@ -109,7 +112,7 @@ const notebookEntry = (nome, licoes, estudar = false) =>
  * esta lição" nas lições novas (Decisão 53b). O Misto (Decisão 69) sugere todos os tipos.
  */
 export const NOTEBOOK_TYPE_CATALOG = Object.freeze({
-  idiomas: notebookEntry('Idiomas', ['palavras', 'frases', 'texto'], true),
+  idiomas: notebookEntry('Idiomas', ['palavras', 'frases', 'texto', 'traduzido'], true),
   musica: notebookEntry('Música', ['letra']),
   poesia: notebookEntry('Poesia', ['poema']),
   roteiro: notebookEntry('Roteiro', ['roteiro']),

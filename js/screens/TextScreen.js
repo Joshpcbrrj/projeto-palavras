@@ -57,7 +57,8 @@ export class TextScreen {
    *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`).
    *   Com `lessonReview` (Prompt 22), a tela revisa uma lição do Caderno: só a leitura, com as
    *   marcações "Revisar" dos trechos, sem editar o texto nem exportar. Com `draft`, a tela volta
-   *   do visualizador de arquivos com o editor preenchido.
+   *   do visualizador de arquivos com o editor preenchido. Com `unsaved`, o material ainda não está em
+   *   nenhum arquivo, e sair pergunta antes.
    */
   constructor(params = {}) {
     const material = params.material || params.draft?.material || null;
@@ -74,7 +75,8 @@ export class TextScreen {
     this.fonte = material?.fonte || null;
     this.nivel = material?.nivel;
     this.marcacoesTexto = new Set(material?.marcacoesTexto || []);
-    this.pendingChanges = false;
+    // O "Texto com tradução" estudado antes de salvar: sair pergunta (Decisão 125).
+    this.pendingChanges = Boolean(params.unsaved);
     this.beforeLeave = (event) => {
       if (!this.pendingChanges) return;
       event.preventDefault();

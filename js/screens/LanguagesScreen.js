@@ -1,13 +1,15 @@
 /**
  * Subpágina Idiomas (E13, Decisão 74): os três modos de estudo de idiomas que ficavam na tela
- * inicial (Textos, Frases e Palavras), com os mesmos textos e as mesmas rotas, e dois grupos
+ * inicial (Textos, Frases e Palavras), com os mesmos textos e as mesmas rotas, o "Texto com tradução",
+ * que abre no editor geral (Decisão 125), e dois grupos
  * embaixo (Prompt 6): "Caderno", com o "Criar Caderno" do tipo Idiomas, e "Continuar", com o "Abrir
  * marcador" (o progresso salvo, Decisão 77).
  */
 
-import { NOTEBOOK_TYPES } from '../config.js';
+import { LESSON_TYPES, NOTEBOOK_TYPES } from '../config.js';
 import { html, render } from '../core/dom.js';
 import { ROUTES } from '../core/nav.js';
+import { contentRoute } from '../study/content-editor.js';
 import {
   NOTEBOOK_DEPS,
   bindProgressButton,
@@ -47,7 +49,7 @@ export class LanguagesScreen {
             <h1 class="menu__title">${t.title}</h1>
             <p class="text-soft">${t.intro}</p>
           </div>
-          <div class="mode-grid">
+          <div class="mode-grid mode-grid--two">
             <a class="mode mode--blue" href="#/${ROUTES.TEXT}">
               <span class="mode__icon" aria-hidden="true">🎧</span>
               <span class="mode__title">Textos</span>
@@ -62,6 +64,13 @@ export class LanguagesScreen {
               <span class="mode__icon" aria-hidden="true">📖</span>
               <span class="mode__title">Palavras</span>
               <span class="mode__description">Cole palavras soltas, uma por linha</span>
+            </a>
+            <a class="mode mode--amber" href="#/${contentRoute(LESSON_TYPES.TRANSLATED)}">
+              <span class="mode__icon" aria-hidden="true">🔁</span>
+              <span class="mode__title">Texto com tradução</span>
+              <span class="mode__description"
+                >Escreva o texto e a sua tradução, trecho por trecho</span
+              >
             </a>
           </div>
           <div class="languages__groups">

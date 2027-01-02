@@ -51,13 +51,24 @@ const expectError = (fn, key, messages = NOTEBOOK_MESSAGES) => {
 
 describe('tipos de lição oferecidos', () => {
   test('Música e Texto: só os aceitos (regra B, E11), a letra primeiro', () => {
-    expect(lessonTypeOptions('musica', TYPES.TEXT)).toEqual(['letra', 'anotacao', 'texto']);
-    expect(lessonTypeOptions('culinaria', TYPES.TEXT)).toEqual(['receita', 'anotacao', 'texto']);
+    expect(lessonTypeOptions('musica', TYPES.TEXT)).toEqual([
+      'letra',
+      'anotacao',
+      'texto',
+      'traduzido',
+    ]);
+    expect(lessonTypeOptions('culinaria', TYPES.TEXT)).toEqual([
+      'receita',
+      'anotacao',
+      'texto',
+      'traduzido',
+    ]);
   });
 
   test('Misto: todos os compatíveis com o corpo', () => {
     expect(lessonTypeOptions('misto', TYPES.TEXT)).toEqual([
       'texto',
+      'traduzido',
       'letra',
       'poema',
       'roteiro',
@@ -71,13 +82,14 @@ describe('tipos de lição oferecidos', () => {
   });
 
   test('sem o modo do corpo (lição escrita no app): todos os aceitos pelo tipo', () => {
-    expect(lessonTypeOptions('idiomas')).toEqual(['palavras', 'frases', 'texto']);
+    expect(lessonTypeOptions('idiomas')).toEqual(['palavras', 'frases', 'texto', 'traduzido']);
     expect(lessonTypeOptions('musica')).toEqual([
       'letra',
       'anotacao',
       'palavras',
       'frases',
       'texto',
+      'traduzido',
     ]);
   });
 
@@ -86,10 +98,10 @@ describe('tipos de lição oferecidos', () => {
     expect(lessonTypeOptions('idiomas', TYPES.SENTENCES)).toEqual(['frases']);
   });
 
-  test('Idiomas aceita só Palavras, Frases e Texto (decisão do dono, 12/12/2026)', () => {
-    expect(lessonTypeOptions('idiomas', TYPES.TEXT)).toEqual(['texto']);
+  test('Idiomas aceita Palavras, Frases, Texto e Texto com tradução (decisão do dono, 12/12/2026)', () => {
+    expect(lessonTypeOptions('idiomas', TYPES.TEXT)).toEqual(['texto', 'traduzido']);
     expect(lessonTypeOptions('idiomas', TYPES.WORDS)).toEqual(['palavras']);
-    expect(lessonTypeOptions(undefined, TYPES.TEXT)).toEqual(['texto']);
+    expect(lessonTypeOptions(undefined, TYPES.TEXT)).toEqual(['texto', 'traduzido']);
   });
 
   test('padrão: o primeiro sugerido que combina; sem nenhum, o tipo do modo', () => {

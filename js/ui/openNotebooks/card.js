@@ -34,6 +34,7 @@ import { notebookDownloadHtml } from '../notebookDownload.js';
 import { EDIT_LESSON_TEXTS } from '../notebookEdit.js';
 import { notesButtonHtml } from '../notebookNotes.js';
 import { editNotebookLabel, EDIT_NOTEBOOK_TEXTS } from '../editNotebook.js';
+import { receivedTypesHtml } from '../receivedTypes.js';
 import { WRITTEN_LESSON_TEXTS } from '../writtenLesson.js';
 import { reviewBadge } from '../components.js';
 import { notebookCalendarHtml } from '../notebookCalendar.js';
@@ -278,6 +279,7 @@ function notebookHtml(openEntry, index, today) {
             : ''
         }
       </p>
+      ${receivedTypesHtml(notebook, { counts: true })}
       <section class="notebook-group ${isKeepsake(notebook) ? '' : 'notebook-group--study'}" data-notebook-panel>
         ${reviewActionsHtml(openEntry, index, today, situation)}
         <details class="notebook-lessons__panel" data-study-calendar>

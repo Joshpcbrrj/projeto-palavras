@@ -15,7 +15,7 @@ import { compareVersions } from '../study/open-notebooks.js';
 import { needsMixed } from '../study/notebook-type-change.js';
 import { notebookType } from '../study/notebook-types.js';
 import { openDialog } from './dialog.js';
-import { lessonDetailsEditor } from './lessonDetailsForm.js';
+import { lessonDetailsEditor, materialLessonType } from './lessonDetailsForm.js';
 import {
   CREATE_NOTEBOOK_TEXTS,
   openCreateNotebook,
@@ -200,6 +200,7 @@ export function openAppendLesson(
           ? lessonDetailsEditor(host, {
               notebookType: notebookType(notebook),
               mode: material.tipo,
+              tipo: materialLessonType(material),
               notebook,
             })
           : null;

@@ -20,7 +20,7 @@ Levar o conteúdo escrito no editor para um Caderno. O "Adicionar ao caderno" do
 
 1. O diálogo oferece três destinos: um Caderno aberto nesta visita, outro arquivo de Caderno (`.shn`, JSON, PDF ou EPUB) ou um Caderno novo.
 2. Num Caderno aberto, "Onde entra": no fim (o padrão), no início ou depois de um conteúdo.
-3. Num Caderno novo, o tipo sugerido é o primeiro do catálogo que sugere o tipo do conteúdo (Música para a Letra, Diário para o Diário); sem nenhum, o Misto.
+3. Num Caderno novo, o tipo sugerido é o primeiro do catálogo que sugere o tipo do conteúdo (Música para a Letra, Diário para o Diário, Idiomas para o Texto com tradução); sem nenhum, o Misto.
 4. O conteúdo entra no Caderno da visita. A linha de estado diz "As mudanças estão só neste Caderno aberto" até "Salvar meu Caderno".
 
 ## Alternativas e cancelamento

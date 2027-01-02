@@ -28,14 +28,15 @@ import { openCreateWrittenNotebook } from './writtenLesson.js';
 
 /**
  * Abre a tela do material com o estado salvo. Só é chamada depois da validação.
- * @param {{material: object, sessao?: object}} progress
+ * @param {{material: object, sessao?: object, unsaved?: boolean}} progress `unsaved`: um Texto que ainda
+ *   não está em nenhum arquivo, para a tela perguntar antes de sair
  * @param {{from: string, focus: string}} [origin] a tela que tem o botão, para a volta (`openFrom`)
  */
-export function openProgress({ material, sessao: session }, origin) {
+export function openProgress({ material, sessao: session, unsaved = false }, origin) {
   const go = (route, params) =>
     origin ? openFrom(route, { ...origin, params }) : navigate(route, params);
   if (material.tipo === TYPES.TEXT) {
-    go(ROUTES.TEXT, { material, resumeState: session });
+    go(ROUTES.TEXT, { material, resumeState: session, ...(unsaved ? { unsaved } : {}) });
     return;
   }
   go(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {

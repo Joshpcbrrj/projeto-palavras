@@ -563,25 +563,26 @@ Um texto opcional em Markdown simples (o mesmo das notas pessoais) que acompanha
 
 O catálogo fica em `js/config.js` (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALOG` e `LESSON_FIELDS`), e as regras puras em [`js/study/notebook-types.js`](../js/study/notebook-types.js). Os valores gravados são em português, como os outros campos do formato.
 
-| Tipo de Caderno | Conteúdos sugeridas        | "Estudar" inicial |
-| --------------- | -------------------------- | ----------------- |
-| `idiomas`       | palavras, frases, texto    | sim               |
-| `musica`        | letra                      | não               |
-| `poesia`        | poema                      | não               |
-| `roteiro`       | roteiro                    | não               |
-| `livro`         | trecho                     | não               |
-| `frases`        | frases                     | não               |
-| `anotacoes`     | anotacao                   | não               |
-| `culinaria`     | receita                    | não               |
-| `documentacao`  | documentacao               | não               |
-| `diario`        | diario                     | não               |
-| `misto`         | todos os tipos de conteúdo | não               |
+| Tipo de Caderno | Conteúdos sugeridas                | "Estudar" inicial |
+| --------------- | ---------------------------------- | ----------------- |
+| `idiomas`       | palavras, frases, texto, traduzido | sim               |
+| `musica`        | letra                              | não               |
+| `poesia`        | poema                              | não               |
+| `roteiro`       | roteiro                            | não               |
+| `livro`         | trecho                             | não               |
+| `frases`        | frases                             | não               |
+| `anotacoes`     | anotacao                           | não               |
+| `culinaria`     | receita                            | não               |
+| `documentacao`  | documentacao                       | não               |
+| `diario`        | diario                             | não               |
+| `misto`         | todos os tipos de conteúdo         | não               |
 
 | Tipo de conteúdo | Modo do corpo | Campos                                  |
 | ---------------- | ------------- | --------------------------------------- |
 | `palavras`       | palavras      | —                                       |
 | `frases`         | frases        | autor, obra                             |
 | `texto`          | texto         | —                                       |
+| `traduzido`      | texto         | —                                       |
 | `letra`          | texto         | artista, musica, album, ano             |
 | `poema`          | texto         | autor, obra, ano                        |
 | `roteiro`        | texto         | obra, cena                              |
@@ -595,20 +596,21 @@ O catálogo fica em `js/config.js` (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALO
 - **Reservados:** `discografia` (tipo de Caderno) e `cifra` (tipo de conteúdo) ficam fora do catálogo e são recusados até a etapa deles (Prompt 11 e Decisão 69).
 - **Sem o campo:** o Caderno sem `tipo` é de Idiomas, e o conteúdo sem `tipo` tem o tipo igual ao modo. Um Caderno anterior à 3.36.0 abre igual e baixa idêntico.
 - **Tipo e modo:** o tipo do conteúdo precisa combinar com o `modo` (uma letra é um texto). O tipo só muda o rótulo e os campos; o corpo continua o pacote de `js/contracts/package.js`.
+- **Texto com tradução (`traduzido`, 3.66.0, Decisão 125):** um texto com `traducaoAlinhada` e `idiomaDestino` no pacote, sem campo novo. O trecho ainda sem tradução leva `"…"` na lista; sem nenhuma tradução escrita, a lista não é gravada. Uma versão do app anterior à 3.66.0 recusa o Caderno que tem este tipo.
 - **Campos (`campos`):** um objeto com chaves do catálogo, de qualquer tipo de conteúdo: ao trocar o tipo, os campos do tipo anterior ficam guardados (Decisão 55d), mas só os do tipo atual aparecem na tela, no PDF e no EPUB. Texto de 1 a 200 caracteres, sem os espaços das pontas, ano inteiro de 1 a 9999 (`ano`) ou data `AAAA-MM-DD` válida (`data`, do Diário; 3.43.0, Decisão 83e). Na recuperação pelas páginas, uma data inválida vira `null`, como um ano inválido. Saem na ordem do catálogo.
 - **Etiquetas (`etiquetas`):** até 20 textos de 1 a 40 caracteres, sem quebra de linha nem " · ", sem repetição (maiúsculas, minúsculas, espaços nas pontas e a forma Unicode não contam; `tagKey`).
 - **Idioma por conteúdo (Decisão 64):** no Caderno de Idiomas (ou sem tipo), todo conteúdo continua no idioma-base do Caderno. Nos outros tipos, cada conteúdo tem o próprio idioma, de qualquer base de `LANGUAGES`: `appendLesson`, `editedVariant` e o validador deixam de exigir a base do Caderno, que continua sendo o idioma principal (capa e painel).
 - **"Estudar" inicial (Decisão 53b):** o conteúdo novo de um Caderno que não é de Idiomas nasce com `estudar: false` (recordação); a pessoa marca o que quer revisar.
-- **O que cada tipo aceita (E11, Decisão 71, regra B):** `acceptedLessonTypes`, uma função única para criar, acrescentar e trocar o tipo de um conteúdo. O Caderno de Idiomas aceita só Palavras, Frases e Texto; o Misto, todos os tipos; os outros, os conteúdos sugeridos, a Anotação e os conteúdos de estudo da língua (Palavras, Frases e Texto). Um tipo de outro tema (uma Receita num Caderno de Música) é recusado: "Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto." A regra vale nas operações (`createNotebook`, `appendLesson` e `applyLessonDetails`, este só quando o tipo muda) e nas telas; o validador não recusa, e um arquivo de outra versão do app com um conteúdo fora da regra continua abrindo (a edição mostra o tipo dela e o mantém).
+- **O que cada tipo aceita (E11, Decisão 71, regra B):** `acceptedLessonTypes`, uma função única para criar, acrescentar e trocar o tipo de um conteúdo. O Caderno de Idiomas aceita Palavras, Frases, Texto e Texto com tradução; o Misto, todos os tipos; os outros, os conteúdos sugeridos, a Anotação e esses quatro de estudo da língua. Um tipo de outro tema (uma Receita num Caderno de Música) é recusado: "Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto." A regra vale nas operações (`createNotebook`, `appendLesson` e `applyLessonDetails`, este só quando o tipo muda) e nas telas; o validador não recusa, e um arquivo de outra versão do app com um conteúdo fora da regra continua abrindo (a edição mostra o tipo dela e o mantém).
 
-  | Tipo de Caderno                                     | Aceita                                        |
-  | --------------------------------------------------- | --------------------------------------------- |
-  | `idiomas`                                           | palavras, frases, texto                       |
-  | `musica`, `poesia`, `roteiro`, `livro`, `culinaria` | o sugerido, anotacao, palavras, frases, texto |
-  | `frases`                                            | frases, anotacao, palavras, texto             |
-  | `anotacoes`                                         | anotacao, palavras, frases, texto             |
-  | `documentacao`, `diario`                            | o sugerido, anotacao, palavras, frases, texto |
-  | `misto`                                             | os 12 tipos (o `livre` só aqui, Decisão 83d)  |
+  | Tipo de Caderno                                     | Aceita                                                   |
+  | --------------------------------------------------- | -------------------------------------------------------- |
+  | `idiomas`                                           | palavras, frases, texto, traduzido                       |
+  | `musica`, `poesia`, `roteiro`, `livro`, `culinaria` | o sugerido, anotacao, palavras, frases, texto, traduzido |
+  | `frases`                                            | frases, anotacao, palavras, texto, traduzido             |
+  | `anotacoes`                                         | anotacao, palavras, frases, texto, traduzido             |
+  | `documentacao`, `diario`                            | o sugerido, anotacao, palavras, frases, texto, traduzido |
+  | `misto`                                             | os 13 tipos (o `livre` só aqui, Decisão 83d)             |
 
 - **Tipo restrito, "Tornar Misto" e "Desfazer" (E12, Decisão 73):** a pessoa pode acrescentar um conteúdo de qualquer tipo em qualquer Caderno. Quando o tipo do Caderno não aceita o do conteúdo (`needsMixed`, em `js/study/notebook-type-change.js`, sobre `acceptsLessonType`), a tela avisa que o tipo é restrito e oferece "Tornar Misto" (`turnMixed`): o Caderno passa a ser `misto` e o conteúdo entra. Sem a escolha, nada muda. O "Desfazer", no "Editar Caderno", volta ao tipo anterior (`changeNotebookType`) e mantém os conteúdos de outros tipos, que ganham a marca " · Misto"; daí em diante, um conteúdo novo fora da regra pede o aviso de novo. O tipo anterior só existe na visita: o Caderno **não ganhou campo**. Trocar para qualquer tipo fixo no "Editar Caderno" segue a mesma regra (os conteúdos ficam); para Idiomas, o campo `tipo` sai e o validador continua exigindo um só idioma-base (`idiomaLicao`). A troca não mexe em `versaoConteudo`, `dataAtualizacao` nem `diasEstudo`; a versão nova sai uma vez por download (`newNotebookVersion`), e o conteúdo que entra junto com o "Tornar Misto" conta o dia, como qualquer conteúdo novo.
 - **Misto calculado:** um Caderno de tipo fixo com alguma conteúdo que o tipo não aceita (vinda de um arquivo de outra versão do app ou deixada pelo "Desfazer") mostra " · Misto" depois do nome do tipo (capa, painel e card). Desde a E11, os conteúdos de estudo da língua e a Anotação não tornam um tipo fixo misto. O tipo `misto` aceita todas e nunca leva a marca.

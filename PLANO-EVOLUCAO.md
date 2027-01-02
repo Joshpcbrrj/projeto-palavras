@@ -567,3 +567,9 @@ As telas e os diálogos abertos pela tela inicial seguem a organização dela: t
 **Correção do foco ao voltar ao início (3.65.1, 02/01/2027):** os dois defeitos do ciclo se reproduziram na `main` nos três navegadores. O mesmo defeito estava em Revisar (por "Abrir" e "Criar Caderno"), em "Abrir conteúdo salvo", no link de "Apoie" e em "Limpar lista", e todos foram corrigidos juntos. O visualizador já voltava certo. Por decisão do dono, Frases aberta pela tela inicial volta ao início.
 
 Aprendizado: `finishBack` apagava as origens ao entrar em Idiomas, no editor e em Revisar, então trocar os links por `openFrom` não bastaria. O teste novo parte de uma lista de portas de entrada; uma tela nova aberta pelo início entra nessa lista.
+
+**Rodada de Idiomas, 1 (feito): Texto com tradução (3.66.0, 02/01/2027):** o Caderno de Idiomas passa a receber um texto com a tradução escrita pela pessoa, e os tipos aceitos ficam à vista (Decisão 125a a c). O formato não ganhou campo: o tipo usa a `traducaoAlinhada`, que já existia.
+
+Aprendizado: a lista de traduções só é guardada completa, e por isso o trecho que falta precisa de uma marca. O PDF devolve "…" como "...", e só o teste de recuperação mostrou isso. "Estudar agora" troca de tela por código e não passa pela pergunta de sair; a tela de Textos passou a saber que o texto ainda não foi salvo.
+
+Revisão em contexto limpo (Decisão 122): 11 achados, todos reais, nenhum falso nem fora do escopo. Dez perdiam ou trocavam algo que a pessoa escreveu ou escolheu (a tradução, o idioma dela, as etiquetas, o tipo ou os trechos "Revisar"), e um travava o editor com a palavra "constructor". Os testes anteriores passavam porque mudavam o texto uma vez só; os novos passam por uma sequência de versões, como numa digitação.
