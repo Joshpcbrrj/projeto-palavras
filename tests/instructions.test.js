@@ -1,11 +1,17 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
 
 test('Claude e Codex recebem as mesmas instruções no repositório', () => {
   expect(readFileSync('AGENTS.md', 'utf8')).toBe(readFileSync('CLAUDE.md', 'utf8'));
+});
+
+test('Claude e Codex rodam os mesmos ganchos', () => {
+  const { hooks } = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
+  expect(Object.keys(hooks)).toContain('Stop');
+  expect(JSON.parse(readFileSync('.codex/hooks.json', 'utf8'))).toEqual({ hooks });
 });
 
 test('sincroniza as instruções sem incluir mudanças parciais ou apagar edições', () => {
@@ -46,6 +52,27 @@ test('sincroniza as instruções sem incluir mudanças parciais ou apagar ediç�
     expect(run('--sync')).toBe(0);
     expect(readFileSync(target, 'utf8')).toBe('nova');
     expect(run('--check')).toBe(0);
+
+    // Os ganchos seguem a mesma regra, e as permissões do Claude não vão para o Codex.
+    const settings = join(cwd, '.claude/settings.json');
+    const codex = join(cwd, '.codex/hooks.json');
+    const save = (hooks) =>
+      writeFileSync(settings, JSON.stringify({ permissions: { deny: ['Read(.env)'] }, hooks }));
+    mkdirSync(join(cwd, '.claude'));
+    save({ Stop: [] });
+    expect(run('--check')).toBe(1);
+    git('add', '.claude');
+    expect(run('--staged')).toBe(0);
+    expect(JSON.parse(git('show', ':.codex/hooks.json'))).toEqual({ hooks: { Stop: [] } });
+    expect(run('--check')).toBe(0);
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'hooks');
+    writeFileSync(codex, 'edição própria');
+    save({ Stop: [1] });
+    git('add', '.claude');
+    expect(run('--staged')).toBe(1);
+    expect(readFileSync(codex, 'utf8')).toBe('edição própria');
+    expect(run('--sync')).toBe(0);
+    expect(JSON.parse(readFileSync(codex, 'utf8'))).toEqual({ hooks: { Stop: [1] } });
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

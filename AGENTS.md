@@ -2,7 +2,7 @@
 
 Claude e Codex seguem este núcleo comum. Prevalecem as [fontes normativas de cada regra](docs/desenvolvimento/fontes-normativas.md).
 
-**Sincronização** — Edite só `CLAUDE.md`, rode `npm run instructions:sync` e inclua os dois arquivos no mesmo commit. Antes, incorpore à fonte edições de `AGENTS.md`, pois a sincronização manual sobrescreve a cópia. O pre-commit sincroniza se a fonte estiver toda preparada e a cópia intacta. `npm run check` confere a igualdade sem editar.
+**Sincronização** — Edite só `CLAUDE.md`, rode `npm run instructions:sync` e inclua os dois arquivos no mesmo commit. Antes, incorpore à fonte edições de `AGENTS.md`, pois a sincronização manual sobrescreve a cópia. O pre-commit sincroniza se a fonte estiver toda preparada e a cópia intacta. `npm run check` confere a igualdade sem editar. Os ganchos seguem a mesma regra: edite só `.claude/settings.json`, e a cópia é o `.codex/hooks.json` (Decisão 127).
 
 ## Identidade e princípios
 
