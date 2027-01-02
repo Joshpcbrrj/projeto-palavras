@@ -74,6 +74,7 @@ Marcar como concluído o item "Remover a leitura de formatos antigos", criado no
 - Branch: `refactor/remover-formatos-antigos`, criada a partir de `release/4.0.0`.
 - Commit: `refactor!: remove support for legacy file formats`.
 - Abrir PR contra `release/4.0.0`, com a lista do que deixa de abrir. Não fazer push sem autorização.
+- Antes de publicar: conferir o plano de volta do Prompt 32, com quem faz, o que fazer e o aviso para quem já salvou arquivos da 4.0.0 (Decisão 130).
 - Depois do merge: abrir o PR `release/4.0.0` → main, com o resumo dos dois prompts. É ele que publica a 4.0.0 no site. Depois do merge, apagar a branch de lançamento.
 
 ## Relatório final

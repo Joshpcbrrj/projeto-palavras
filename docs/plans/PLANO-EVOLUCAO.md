@@ -256,6 +256,9 @@ Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que v
 - Caderno de Matemática e Exatas, com LaTeX e calculadora (Decisão 60).
 - Imagens e mídias dentro do Caderno (Decisões 49d e 61b), além da imagem da palavra (Prompt 16a) e da capa (Prompt 60).
 - Depois do 1.0: "ver a palavra e escolher entre quatro imagens" e o dicionário ilustrado (Decisão 100a); a importação em CSV (100j).
+- Marcadores de capítulo no MP3, para pular de um item ou conteúdo para outro no tocador: depois do Prompt 27, se os tocadores comuns os mostrarem (Decisão 130).
+- Vincular uma pasta do aparelho, para abrir e salvar os Cadernos dela: só depois de "salvar no mesmo arquivo", com a permissão da pessoa e nos navegadores que aceitam (Decisão 130).
+- Receber arquivos, e não só texto, pelo "Compartilhar" do aparelho: só se a prova do Prompt 40 mostrar que o conteúdo não sai do aparelho (Decisão 130).
 
 ## Próximas etapas
 
