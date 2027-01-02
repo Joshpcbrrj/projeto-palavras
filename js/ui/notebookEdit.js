@@ -198,12 +198,13 @@ function confirmRemoval(total) {
  * @param {() => Date} [options.hoje]
  * @param {(caderno: object) => void} [options.aoSalvar] recebe o Caderno editado
  * @param {object} [options.opcoesDownload] repassadas a `showNewVersion` (testes)
+ * @param {typeof showNewVersion} [options.showVersion] quem mostra a versão para baixar
  * @returns {Promise<object|null>} o Caderno editado, ou null se cancelado
  */
 export function openEditLesson(
   notebook,
   lessonId,
-  { hoje: today = () => new Date(), onSave, downloadOptions } = {}
+  { hoje: today = () => new Date(), onSave, downloadOptions, showVersion = showNewVersion } = {}
 ) {
   const t = EDIT_LESSON_TEXTS;
   const position = notebook.sessoes.findIndex((session) => session.id === lessonId);
@@ -324,7 +325,7 @@ export function openEditLesson(
         close();
         toast.sucesso(t.edited);
         onSave?.(edited);
-        showNewVersion(edited, {
+        showVersion(edited, {
           hoje: moment,
           evento: STUDY_EVENTS.licaoEditada,
           downloadOptions,

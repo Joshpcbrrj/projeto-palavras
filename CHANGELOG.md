@@ -5,6 +5,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.65.0] - 2027-01-01
+
+### Alterado
+
+- No fim do estudo e em Textos, "Incrementar ao Caderno" passa a se chamar "Adicionar ao caderno" e lista os Cadernos abertos, com "Abrir outro caderno…" para usar um arquivo (Prompt 6, última parte, Decisão 124). Antes, pedia sempre o arquivo.
+- O Caderno criado ou aumentado no fim do estudo fica em "Cadernos abertos" durante a visita. Dá para guardar vários estudos no mesmo Caderno e baixar uma versão só.
+- "Caderno pronto para baixar" continua aparecendo, e baixar por ela também marca o Caderno aberto como salvo. Vale também depois de "Editar conteúdo" no card.
+- O aviso de progresso não guardado sai quando o estudo entra num Caderno aberto. Até o download, quem avisa ao fechar o site é o Caderno.
+
+### Corrigido
+
+- Depois de baixar um Caderno aberto, a mudança seguinte sai com um número de versão novo. Antes, dois arquivos com conteúdos diferentes podiam sair com a mesma versão, e o app os tratava como cópias em conflito.
+- Numa aba aberta desde o dia anterior, o Caderno mudado hoje sai com a data de hoje.
+
 ## [3.64.0] - 2027-01-01
 
 ### Alterado

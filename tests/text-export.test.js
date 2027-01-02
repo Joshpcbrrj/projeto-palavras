@@ -1,5 +1,6 @@
 import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { clearNotebooks } from '../js/ui/openNotebooks.js';
 
 vi.mock('../js/pdf/exporter.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -32,6 +33,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  clearNotebooks();
   screen?.unmount();
   screen = null;
 });
@@ -45,7 +47,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     const outputs = [...root.querySelectorAll('[data-study-outputs] button')];
     expect(outputs.map((button) => [button.id, button.textContent.trim()])).toEqual([
       ['btnCreateNotebook', '📓 Criar Caderno'],
-      ['btnAppendNotebook', '➕ Incrementar ao Caderno'],
+      ['btnAppendNotebook', '➕ Adicionar ao caderno'],
       ['btnKit', '📦 Kit (PDF + MP3)'],
       ['btnKitEpub', '📦 Kit (EPUB + MP3)'],
       ['btnExportText', '⬇ Baixar PDF'],

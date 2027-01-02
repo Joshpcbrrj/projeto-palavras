@@ -14,12 +14,8 @@ import {
 import { STUDY_EVENTS } from '../js/study/notebook-study.js';
 import { settings } from '../js/services/settings.js';
 import { toast } from '../js/ui/toast.js';
-import {
-  goToLesson,
-  lessonListHtml,
-  openAppendLesson,
-  showNewVersion,
-} from '../js/ui/notebookActions.js';
+import { goToLesson, lessonListHtml, showNewVersion } from '../js/ui/notebookActions.js';
+import { openAppendLesson } from '../js/ui/addToNotebook.js';
 import { openEditLesson } from '../js/ui/notebookEdit.js';
 import { ReviewScreen, _clearOpenMaterials } from '../js/screens/ReviewScreen.js';
 

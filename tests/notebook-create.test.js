@@ -67,14 +67,10 @@ const { fullEpubBytes, fullPdfCopy } = await import('./helpers/notebook-copy.js'
 const { translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
-const {
-  CREATE_NOTEBOOK_TEXTS,
-  openCreateNotebook,
-  openAppendLesson,
-  notebookButtonsHtml,
-  bindNotebookButtons,
-  showNewVersion,
-} = await import('../js/ui/notebookActions.js');
+const { CREATE_NOTEBOOK_TEXTS, openCreateNotebook, notebookButtonsHtml, showNewVersion } =
+  await import('../js/ui/notebookActions.js');
+const { bindNotebookButtons, openAppendLesson } = await import('../js/ui/addToNotebook.js');
+const { clearNotebooks } = await import('../js/ui/openNotebooks.js');
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
 const { downloadFromPanel, notebookDownloadHtml } = await import('../js/ui/notebookDownload.js');
 const { baseLanguageByName, parseLocalDate, recoveryLabels } =
@@ -496,6 +492,7 @@ describe('interface: criar, incrementar e baixar', () => {
   });
 
   afterEach(() => {
+    clearNotebooks();
     dialogs().forEach((d) => d.remove());
     vi.restoreAllMocks();
   });
@@ -540,7 +537,7 @@ describe('interface: criar, incrementar e baixar', () => {
     div.querySelector('#btnCreateNotebook').click();
     expect(last().querySelector('.dialog__title').textContent).toBe('Criar Caderno');
     div.querySelector('#btnAppendNotebook').click();
-    expect(last().querySelector('.dialog__title').textContent).toBe('Incrementar ao Caderno');
+    expect(last().querySelector('.dialog__title').textContent).toBe('Adicionar ao caderno');
   });
 
   test('tela Revisar: o material avulso aberto oferece "Converter em Caderno"', async () => {
@@ -597,8 +594,10 @@ describe('interface: criar, incrementar e baixar', () => {
     button.click();
     const result = await closed;
     expect(result.sessoes.map((s) => s.titulo)).toEqual(['Viagem', 'Hotel']);
-    expect(result.versaoConteudo).toBe(2);
     const version = last();
+    expect(version.querySelector('[data-new-version]').textContent).toMatch(
+      /Versão do conteúdo:\s*2/
+    );
     expect(version.querySelector('[data-pending-notice]').textContent).toContain(
       'Conteúdo novo adicionado, mas falta revisar 1 conteúdo'
     );
@@ -833,7 +832,7 @@ describe('interface: criar, incrementar e baixar', () => {
       expect(dialogs()).toHaveLength(0);
     });
 
-    test('arquivo inválido mostra o erro; vários Cadernos pedem um só', async () => {
+    test('arquivo inválido mostra o erro; vários Cadernos entram na lista, com o último escolhido', async () => {
       const a = notebook();
       const b = notebook();
       openAppendLesson(material());
@@ -844,10 +843,11 @@ describe('interface: criar, incrementar e baixar', () => {
         jsonFile(b, 'b.json'),
       ]);
       await vi.waitFor(() =>
-        expect(d.querySelector('[data-upload-state]').textContent).toContain(UPLOAD_MESSAGES.varios)
+        expect(d.querySelectorAll('input[name="targetNotebook"]')).toHaveLength(2)
       );
+      expect(d.querySelector('input[name="targetNotebook"]:checked').value).toBe(b.id);
       expect(d.querySelectorAll('[data-upload-state] li').length).toBe(1);
-      expect(d.querySelector('[data-append-lesson]').disabled).toBe(true);
+      expect(d.querySelector('[data-append-lesson]').disabled).toBe(false);
     });
 
     test('cópia quebrada sozinha: aviso do Prompt 11; com o JSON, o aviso da quebra', async () => {
@@ -925,6 +925,7 @@ describe('interface: criar, incrementar e baixar', () => {
       expect(d.querySelector('[data-waiting-json]')).not.toBeNull();
 
       // Arquivo que não se deixa ler: o erro aparece e a espera continua.
+      clearNotebooks();
       const readEpub = async () => [
         { ...broken(c, 'ruim.epub'), arquivo: 'leve', motivo: undefined },
       ];
@@ -973,6 +974,7 @@ describe('valores de borda dos módulos do Caderno', () => {
   });
 
   afterEach(() => {
+    clearNotebooks();
     document.querySelectorAll('dialog').forEach((d) => d.remove());
     vi.restoreAllMocks();
   });

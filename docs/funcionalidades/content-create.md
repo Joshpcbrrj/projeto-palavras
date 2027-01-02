@@ -50,4 +50,4 @@ Rótulos em todos os campos, abas acessíveis no celular, nada passa da tela em 
 
 ## Evolução
 
-Editor Markdown estilo Joplin ([Prompt 10](../../prompts/abertos/10-editor-markdown-completo.md)), Música com blocos ([Prompts 11 a 11e](../../prompts/abertos/11-musica-pesquisa-e-contrato.md)), Conteúdo livre completo ([Prompt 13](../../prompts/abertos/13-conteudo-livre.md)) e subtelas ([Prompt 6](../../prompts/abertos/06-subtelas-da-tela-inicial.md)).
+Editor Markdown estilo Joplin ([Prompt 10](../../prompts/abertos/10-editor-markdown-completo.md)), Música com blocos ([Prompts 11 a 11e](../../prompts/abertos/11-musica-pesquisa-e-contrato.md)), Conteúdo livre completo ([Prompt 13](../../prompts/abertos/13-conteudo-livre.md)) e subtelas ([Prompt 6 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/3c9e110d86b357d1ab6d957c663b2fdf65bc3603/prompts/abertos/06-subtelas-da-tela-inicial.md)).

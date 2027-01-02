@@ -10,6 +10,7 @@ import { catalogKeys } from '../js/services/i18n.js';
 import { settings } from '../js/services/settings.js';
 import { finishBack, openFrom } from '../js/ui/backLink.js';
 import { STUDY_OUTPUT_TEXTS } from '../js/ui/studyOutputs.js';
+import { clearNotebooks, hasPendingReviewDownload } from '../js/ui/openNotebooks.js';
 
 let root;
 let screen;
@@ -22,6 +23,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  clearNotebooks();
   screen?.unmount();
   screen = null;
   setNavigator(() => {});
@@ -115,15 +117,17 @@ describe('o aviso depois de guardar num Caderno', () => {
   });
   afterEach(() => document.querySelectorAll('dialog').forEach((d) => d.remove()));
 
-  test('em Palavras, sai com o Caderno baixado e continua com ele só criado', async () => {
+  test('em Palavras, sai quando o estudo entra no Caderno, que passa a avisar até o download', async () => {
     endWords();
     $('#btnCreateNotebook').click();
-    dialog().querySelector('[data-create-notebook]').click();
     expect($('#studyChangesNotice').hidden).toBe(false);
-    expect(screen.pendingChanges).toBe(true);
-    await createAndDownload('json');
+    dialog().querySelector('[data-create-notebook]').click();
     expect($('#studyChangesNotice').hidden).toBe(true);
     expect(screen.canLeave()).toBe(true);
+    expect(hasPendingReviewDownload()).toBe(true);
+    const button = dialog().querySelector('[data-download="json"]');
+    button.click();
+    await vi.waitFor(() => expect(hasPendingReviewDownload()).toBe(false));
   });
 
   test('em Palavras, um estudo novo começado antes do fim do download continua com o aviso', async () => {

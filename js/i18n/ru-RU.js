@@ -899,7 +899,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Создать тетрадь',
-  'Incrementar ao Caderno': 'Добавить в тетрадь',
   'Converter em Caderno': 'Преобразовать в тетрадь',
   'Título do Caderno': 'Название тетради',
   'Criado por (opcional)': 'Автор (необязательно)',
@@ -1333,6 +1332,8 @@ export default {
   'Depois do conteúdo {n}': 'После записи {n}',
   'Cadernos abertos': 'Открытые тетради',
   'Nenhum Caderno aberto.': 'Нет открытых тетрадей.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'Запись попадёт в более старую версию: открыта именно она. Чтобы использовать самую новую, сначала выберите её в «Открытых тетрадях» на экране «Повторение».',
   'Abrir outro caderno…': 'Открыть другую тетрадь…',
   'Criar caderno novo com este conteúdo': 'Создать новую тетрадь с этой записью',
   'Este arquivo não é um Caderno.': 'Этот файл не является тетрадью.',
@@ -1647,7 +1648,6 @@ export default {
     'Обработка большой тетради может занять несколько секунд.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'Изменения сохраняются только в .shn или JSON: нажмите «Сохранить мою тетрадь».',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Файл тетради (.shn, JSON, PDF или EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Выбрать .shn или JSON этой тетради',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Отправьте .shn, JSON, PDF или EPUB тетради.',

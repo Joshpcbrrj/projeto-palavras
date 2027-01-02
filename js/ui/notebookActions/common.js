@@ -17,11 +17,11 @@ import { toast } from '../toast.js';
 /** Textos fixos das ações do Caderno (traduzidos pelo catálogo, nos 8 idiomas). */
 export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
   create: '📓 Criar Caderno',
-  append: '➕ Incrementar ao Caderno',
+  append: '➕ Adicionar ao caderno',
   converter: '📓 Converter em Caderno',
   createTitle: 'Criar Caderno',
   convertTitle: 'Converter em Caderno',
-  appendTitle: 'Incrementar ao Caderno',
+  appendTitle: 'Adicionar ao caderno',
   notebookTitle: 'Título do Caderno',
   criador: 'Criado por (opcional)',
   idiomaCaderno: 'Idioma do Caderno',
@@ -33,7 +33,6 @@ export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
   confirmAppend: 'Acrescentar conteúdo',
   cancel: 'Cancelar',
   fechar: 'Fechar',
-  upload: 'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)',
   uploadHelp: 'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.',
   escolherJson: 'Escolher o .shn ou o JSON deste Caderno',
   lendo: 'Lendo o Caderno…',

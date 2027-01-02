@@ -21,7 +21,7 @@ import {
 } from '../../ui/exportActions.js';
 import { openMp3Export } from '../../ui/mp3Dialog.js';
 import { bindMoreOptions } from '../../ui/moreOptions.js';
-import { bindNotebookButtons } from '../../ui/notebookActions.js';
+import { bindNotebookButtons } from '../../ui/addToNotebook.js';
 import { STUDY_OUTPUT_TEXTS, fileOptionsHtml, studyOutputsHtml } from '../../ui/studyOutputs.js';
 import { toast } from '../../ui/toast.js';
 import { textExportPackage } from '../../study/study-export.js';
@@ -118,7 +118,7 @@ export function bindExport(screen) {
   });
   // Caderno (P5a e P5c): o texto atual vira uma lição.
   bindNotebookButtons(r, () => (requireText() ? exportData() : null), {
-    onSaved: ({ texto }) => {
+    onKept: ({ texto }) => {
       if (screen.texto === texto && r.contains(section)) screen.setPendingChanges(false);
     },
   });

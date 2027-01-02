@@ -70,7 +70,7 @@ Todo conteúdo nasce avulso: no editor geral, **Salvar avulso** baixa o pacote v
 - O corpo continua em `texto` (os tipos novos são todos do modo Texto), sem campo novo. O conteúdo avulso sai com `revisao: null` (os conteúdos de recordação não entram em revisão, Decisões 50 e 53).
 - Tamanho medido: um Diário com a data acrescenta 55 bytes ao JSON e 72 ao Base64 embutido; uma Receita com três campos, 97 e 132.
 - O **JSON** do avulso é o próprio pacote (Decisão 83g), lido pelo mesmo leitor do JSON de material (`parseJson`).
-- Um conteúdo de **Idiomas** (sem `tipoConteudo`) reaberto no editor mostra o corpo só para leitura (Decisão 83h); "Salvar avulso" devolve o pacote inteiro, só com o título e a Nota novos, e "Adicionar ao caderno" leva o material inteiro (traduções e progresso), como o "Incrementar ao Caderno".
+- Um conteúdo de **Idiomas** (sem `tipoConteudo`) reaberto no editor mostra o corpo só para leitura (Decisão 83h); "Salvar avulso" devolve o pacote inteiro, só com o título e a Nota novos, e "Adicionar ao caderno" leva o material inteiro (traduções e progresso), como o "Adicionar ao caderno" do fim do estudo.
 - Ao virar conteúdo de um Caderno (pelo editor ou pelo "Criar Caderno" de um material aberto), `tipoConteudo`, `campos` e `notaConteudo` passam para o `tipo`, os `campos` e a `notaConteudo` do conteúdo (`lessonFromMaterial`) e saem do corpo.
 - "Abrir conteúdo salvo" recusa, com o caminho certo, um Caderno ("use Abrir Caderno"), um Marcador ("use Abrir marcador") e um arquivo sem o pacote ("use o cartão Ler").
 

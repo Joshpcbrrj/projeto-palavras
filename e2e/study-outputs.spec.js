@@ -12,6 +12,7 @@ import {
   expect,
   notebookFile,
   open,
+  readNotebook,
   startStudy,
   studyWords,
   test,
@@ -100,6 +101,66 @@ test('o arquivo avulso volta aos arquivos abertos, com o foco no botão', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas · Palavras');
   await goBack(page, 'Voltar aos arquivos abertos', study);
 });
+
+test('"Guardar no Caderno": o Caderno criado fica aberto, recebe outro estudo e sai numa versão só', async ({
+  page,
+}) => {
+  await studyWords(page);
+  await endStudy(page);
+  const dialog = page.getByRole('dialog');
+  const append = page.locator('#btnAppendNotebook');
+
+  await page.click('#btnCreateNotebook');
+  await dialog.locator('#notebookTitle').fill('Meu inglês');
+  await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+  await expect(page.locator('#btnCreateNotebook')).toBeFocused();
+
+  // O Caderno criado já está na lista; outro entra pelo arquivo e fica escolhido.
+  await append.click();
+  const created = dialog.getByRole('radio', { name: 'Meu inglês' });
+  await expect(created).toBeChecked();
+  await expect(created).toBeFocused();
+  await uploadFile(page, '#uploadedNotebook', await notebookFile(lateNotebook()));
+  await expect(dialog.getByRole('radio', { name: 'Viagem' })).toBeChecked();
+  await checkAccessibility(page, 'Adicionar ao caderno, no fim do estudo');
+  await created.check();
+  await dialog.getByRole('button', { name: 'Acrescentar conteúdo' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
+  const saved = await readNotebook(
+    await download(page, () => dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click())
+  );
+  expect(saved.sessoes).toHaveLength(2);
+  expect(saved.versaoConteudo).toBe(1);
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+  await expect(append).toBeFocused();
+  await expect(page.locator('#studyChangesNotice')).toBeHidden();
+
+  // Sem recarregar a página: os dois Cadernos continuam abertos, sem nada por baixar.
+  await page.evaluate(() => (location.hash = '#/revisar'));
+  await expect(page.locator('li.material--notebook')).toHaveCount(2);
+  await expect(page.locator('[data-created-notice], [data-edited-badge]')).toHaveCount(0);
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`em 320 px, "Adicionar ao caderno" cabe na tela (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open(page, 'texto');
+    if (theme === 'dark') await page.click('#btnTheme');
+    await page.selectOption('#textLanguage', 'en-US');
+    await page.fill('#textContent', 'The sun rises early.');
+    await page.click('#btnAppendNotebook');
+    await uploadFile(page, '#uploadedNotebook', await notebookFile(lateNotebook()));
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('radio', { name: 'Viagem' })).toBeChecked();
+    const extra = await dialog.evaluate((d) => d.scrollWidth - d.clientWidth);
+    expect(extra).toBeLessThanOrEqual(0);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await checkAccessibility(page, `Adicionar ao caderno em 320 px (${theme})`);
+    await page.screenshot({ path: test.info().outputPath(`adicionar-${theme}.png`) });
+  });
+}
 
 for (const theme of ['light', 'dark']) {
   test(`em 320 px, Idiomas e "Guardar este estudo" cabem na tela (${theme})`, async ({ page }) => {

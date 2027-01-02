@@ -907,7 +907,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Crear cuaderno',
-  'Incrementar ao Caderno': 'Añadir al cuaderno',
   'Converter em Caderno': 'Convertir en cuaderno',
   'Título do Caderno': 'Título del cuaderno',
   'Criado por (opcional)': 'Creado por (opcional)',
@@ -1345,6 +1344,8 @@ export default {
   'Depois do conteúdo {n}': 'Después del contenido {n}',
   'Cadernos abertos': 'Cuadernos abiertos',
   'Nenhum Caderno aberto.': 'Ningún cuaderno abierto.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'El contenido entrará en la versión más antigua, que es la abierta. Para usar la más reciente, elígela antes en «Cuadernos abiertos», en la pantalla Repasar.',
   'Abrir outro caderno…': 'Abrir otro cuaderno…',
   'Criar caderno novo com este conteúdo': 'Crear un cuaderno nuevo con este contenido',
   'Este arquivo não é um Caderno.': 'Este archivo no es un cuaderno.',
@@ -1659,7 +1660,6 @@ export default {
   'Um Caderno grande pode levar alguns segundos.': 'Un cuaderno grande puede tardar unos segundos.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'Los cambios solo quedan guardados en el .shn o en el JSON: usa "Guardar mi cuaderno".',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Archivo del cuaderno (.shn, JSON, PDF o EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Elegir el .shn o el JSON de este cuaderno',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Envía el .shn, el JSON, el PDF o el EPUB del cuaderno.',

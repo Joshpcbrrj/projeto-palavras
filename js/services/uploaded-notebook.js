@@ -42,6 +42,31 @@ export const UPLOAD_MESSAGES = Object.freeze({
 });
 
 /**
+ * Lê arquivos de Caderno, sem registrar nenhum. Um arquivo recusado não impede os outros.
+ * @param {File[]} files
+ * @param {{readPdf?: Function, readEpub?: Function}} [readers] injetáveis para testes
+ * @returns {Promise<{inputs: {material: object, file: File}[], errors: string[]}>}
+ */
+export async function readNotebookFiles(
+  files,
+  { readPdf = readFile, readEpub = readEpubFile } = {}
+) {
+  const inputs = [];
+  const errors = [];
+  for (const file of files) {
+    try {
+      const materials = await (isEpubFile(file) ? readEpub : readPdf)(file);
+      const notebooks = materials.filter((e) => e.formato === NOTEBOOK_FORMAT);
+      if (!notebooks.length) throw new Error(NOTEBOOK_MESSAGES.outroArquivo);
+      inputs.push(...notebooks.map((material) => ({ material, file })));
+    } catch (error) {
+      errors.push(error.message || NOTEBOOK_MESSAGES.outroArquivo);
+    }
+  }
+  return { inputs, errors };
+}
+
+/**
  * Lê os arquivos enviados e junta os do mesmo Caderno ao estado anterior (a pessoa pode
  * enviar o leve e depois o JSON).
  * @param {File[]} files
@@ -54,31 +79,17 @@ export const UPLOAD_MESSAGES = Object.freeze({
  */
 export async function readUploadedNotebook(
   files,
-  {
-    state = emptyOpenNotebooksState(),
-    readPdf = readFile,
-    readEpub = readEpubFile,
-    hoje: today = new Date(),
-  } = {}
+  { state = emptyOpenNotebooksState(), hoje: today = new Date(), ...readers } = {}
 ) {
+  const { inputs, errors } = await readNotebookFiles(files, readers);
   let current = state;
-  const errors = [];
-  for (const file of files) {
-    try {
-      const inputs = await (isEpubFile(file) ? readEpub : readPdf)(file);
-      const notebooks = inputs.filter((e) => e.formato === NOTEBOOK_FORMAT);
-      if (!notebooks.length) throw new Error(NOTEBOOK_MESSAGES.outroArquivo);
-      for (const input of notebooks) {
-        // Sem os dados, o arquivo fica guardado para refazer o JSON a partir das lições.
-        current = registerOpenNotebook(
-          current,
-          input.caderno ? input : { ...input, originalFile: file },
-          { hoje: today }
-        );
-      }
-    } catch (error) {
-      errors.push(error.message || NOTEBOOK_MESSAGES.outroArquivo);
-    }
+  for (const { material, file } of inputs) {
+    // Sem os dados, o arquivo fica guardado para refazer o JSON a partir das lições.
+    current = registerOpenNotebook(
+      current,
+      material.caderno ? material : { ...material, originalFile: file },
+      { hoje: today }
+    );
   }
   return { state: current, errors };
 }

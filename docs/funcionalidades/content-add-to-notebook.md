@@ -14,7 +14,7 @@
 
 ## Objetivo
 
-Levar o conteúdo escrito no editor para um Caderno.
+Levar o conteúdo escrito no editor para um Caderno. O "Adicionar ao caderno" do fim do estudo fica em [Caderno a partir de um material](notebook-from-material.md).
 
 ## Fluxo normal
 

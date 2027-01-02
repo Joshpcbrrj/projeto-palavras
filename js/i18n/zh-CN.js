@@ -847,7 +847,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': '创建笔记本',
-  'Incrementar ao Caderno': '添加到笔记本',
   'Converter em Caderno': '转换为笔记本',
   'Título do Caderno': '笔记本标题',
   'Criado por (opcional)': '创建者（可选）',
@@ -1264,6 +1263,8 @@ export default {
   'Depois do conteúdo {n}': '内容 {n} 之后',
   'Cadernos abertos': '已打开的笔记本',
   'Nenhum Caderno aberto.': '没有打开的笔记本。',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    '内容会加入当前打开的较旧版本。要使用最新版本，请先在“复习”界面的“已打开的笔记本”中选择。',
   'Abrir outro caderno…': '打开另一个笔记本…',
   'Criar caderno novo com este conteúdo': '用此内容创建新笔记本',
   'Este arquivo não é um Caderno.': '此文件不是笔记本。',
@@ -1563,7 +1564,6 @@ export default {
   'Um Caderno grande pode levar alguns segundos.': '较大的笔记本可能需要几秒钟。',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     '更改只保存在 .shn 或 JSON 中：请使用“保存我的笔记本”。',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': '笔记本文件（.shn、JSON、PDF 或 EPUB）',
   'Escolher o .shn ou o JSON deste Caderno': '选择此笔记本的 .shn 或 JSON',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.': '请发送笔记本的 .shn、JSON、PDF 或 EPUB。',
   'Você enviou um PDF ou EPUB completo, sem o .shn nem o JSON. Use "Salvar meu Caderno" para guardar o Caderno.':

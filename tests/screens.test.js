@@ -18,7 +18,7 @@ vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   openEpubKit: mocks.openEpubKit,
 }));
 // Guarda o material que os botões do Caderno recebem (Prompt 13: sempre todos os itens).
-vi.mock('../js/ui/notebookActions.js', async (importOriginal) => {
+vi.mock('../js/ui/addToNotebook.js', async (importOriginal) => {
   const original = await importOriginal();
   return {
     ...original,
@@ -389,7 +389,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     const outputs = [...root.querySelectorAll('[data-study-outputs] button')];
     expect(outputs.map((button) => [button.id, button.textContent.trim()])).toEqual([
       ['btnCreateNotebook', '📓 Criar Caderno'],
-      ['btnAppendNotebook', '➕ Incrementar ao Caderno'],
+      ['btnAppendNotebook', '➕ Adicionar ao caderno'],
       ['btnKit', '📦 Kit (PDF + MP3)'],
       ['btnKitEpub', '📦 Kit (EPUB + MP3)'],
       ['btnExport', '⬇ Baixar PDF'],

@@ -905,7 +905,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Crea quaderno',
-  'Incrementar ao Caderno': 'Aggiungi al quaderno',
   'Converter em Caderno': 'Converti in quaderno',
   'Título do Caderno': 'Titolo del quaderno',
   'Criado por (opcional)': 'Creato da (facoltativo)',
@@ -1342,6 +1341,8 @@ export default {
   'Depois do conteúdo {n}': 'Dopo il contenuto {n}',
   'Cadernos abertos': 'Quaderni aperti',
   'Nenhum Caderno aberto.': 'Nessun quaderno aperto.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'Il contenuto entrerà nella versione più vecchia, che è quella aperta. Per usare la più recente, sceglila prima in «Quaderni aperti», nella schermata Ripassa.',
   'Abrir outro caderno…': 'Apri un altro quaderno…',
   'Criar caderno novo com este conteúdo': 'Crea un nuovo quaderno con questo contenuto',
   'Este arquivo não é um Caderno.': 'Questo file non è un quaderno.',
@@ -1657,7 +1658,6 @@ export default {
     'Un quaderno grande può richiedere alcuni secondi.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'Le modifiche restano conservate solo nel .shn o nel JSON: usa "Salva il mio quaderno".',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'File del quaderno (.shn, JSON, PDF o EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Scegli il .shn o il JSON di questo quaderno',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Invia il .shn, il JSON, il PDF o l’EPUB del quaderno.',

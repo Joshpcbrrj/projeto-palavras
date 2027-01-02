@@ -898,7 +898,6 @@ export default {
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Create notebook',
-  'Incrementar ao Caderno': 'Add to notebook',
   'Converter em Caderno': 'Convert to notebook',
   'Título do Caderno': 'Notebook title',
   'Criado por (opcional)': 'Created by (optional)',
@@ -1334,6 +1333,8 @@ export default {
   'Depois do conteúdo {n}': 'After entry {n}',
   'Cadernos abertos': 'Open notebooks',
   'Nenhum Caderno aberto.': 'No notebook open.',
+  'O conteúdo vai entrar na versão mais antiga, que está aberta. Para usar a mais recente, escolha antes em "Cadernos abertos", na tela Revisar.':
+    'The entry will go into the older version, which is the one open. To use the newest one, first choose it in “Open notebooks”, on the Review screen.',
   'Abrir outro caderno…': 'Open another notebook…',
   'Criar caderno novo com este conteúdo': 'Create a new notebook with this entry',
   'Este arquivo não é um Caderno.': 'This file is not a notebook.',
@@ -1644,7 +1645,6 @@ export default {
   'Um Caderno grande pode levar alguns segundos.': 'A large notebook may take a few seconds.',
   'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
     'The changes are only kept in the .shn or the JSON: use "Save my notebook".',
-  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Notebook file (.shn, JSON, PDF or EPUB)',
   'Escolher o .shn ou o JSON deste Caderno': 'Choose the .shn or the JSON of this notebook',
   'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
     'Send the .shn, the JSON, the PDF or the EPUB of the notebook.',

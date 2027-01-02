@@ -2,7 +2,7 @@
  * Aviso de tipo restrito e "Tornar Misto" (etapa E12, Decisão 73): a pessoa pode acrescentar
  * uma lição de qualquer tipo em qualquer Caderno; quando o tipo do Caderno não aceita o da lição,
  * este diálogo avisa e oferece "Tornar Misto". Usado em "Novo conteúdo", "Criar Caderno",
- * "Incrementar ao Caderno" e "Editar conteúdo", com a regra única da E11 (`needsMixed`). Só monta
+ * "Adicionar ao caderno" e "Editar conteúdo", com a regra única da E11 (`needsMixed`). Só monta
  * e liga (Decisão 68d); o foco volta para quem abriu.
  */
 

@@ -36,7 +36,7 @@ A tela de `#/revisar` muda conforme o que está aberto:
 
 - **Caderno completo** (PDF ou EPUB com a cópia do JSON, gerado até a 3.55.0): abre sozinho até a 4.0.0. O app sugere salvar o `.shn`.
 - **Caderno leve:** fica "Aguardando o Caderno" até o `.shn` ou o JSON do mesmo `id` ser aberto, em qualquer ordem ("Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.").
-- **Onde o `.shn` abre:** em todo lugar que abre o JSON do Caderno: "Abrir Caderno", "Editar Caderno", a área de arquivos de `#/revisar`, [Adicionar ao caderno](content-add-to-notebook.md), [Incrementar ao Caderno](notebook-from-material.md) e o [Gerenciar](notebook-manage.md).
+- **Onde o `.shn` abre:** em todo lugar que abre o JSON do Caderno: "Abrir Caderno", "Editar Caderno", a área de arquivos de `#/revisar`, "Adicionar ao caderno" [do editor](content-add-to-notebook.md) e [do fim do estudo](notebook-from-material.md) e o [Gerenciar](notebook-manage.md).
 - **`.shn` com outro nome:** alguns seletores do celular trocam o nome do arquivo. O app reconhece o `.shn` pela extensão, pelo tipo ou pelos primeiros bytes.
 - **Vários arquivos do mesmo Caderno:** o card junta os arquivos e compara as versões (`versaoConteudo`), avisando qual é o mais recente. Mesma versão com dados diferentes: [Cópias do mesmo Caderno](notebook-conflicts.md).
 - **Um arquivo com mais de um Caderno escolhível:** o diálogo "Escolha o Caderno" ([`ui/chooseNotebook.js`](../../js/ui/chooseNotebook.js)).
@@ -59,4 +59,4 @@ As mensagens e o card estão nos 8 idiomas. Os testes `e2e/home.spec.js` e `e2e/
 
 ## Origem e evolução
 
-Fase P10 e Prompts 11 e 21 (feitos). O `.shn` entrou no [Prompt 4c (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md). A organização da tela veio na parte 1 do código do [Prompt 6](../../prompts/abertos/06-subtelas-da-tela-inicial.md). O que revisar em cada dia: [Calendário de revisões](review-calendar.md).
+Fase P10 e Prompts 11 e 21 (feitos). O `.shn` entrou no [Prompt 4c (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md). A organização da tela veio na parte 1 do código do [Prompt 6 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/3c9e110d86b357d1ab6d957c663b2fdf65bc3603/prompts/abertos/06-subtelas-da-tela-inicial.md). O que revisar em cada dia: [Calendário de revisões](review-calendar.md).

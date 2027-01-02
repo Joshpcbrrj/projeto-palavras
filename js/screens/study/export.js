@@ -16,7 +16,7 @@ import {
   saveProgress,
 } from '../../ui/exportActions.js';
 import { bindMoreOptions } from '../../ui/moreOptions.js';
-import { bindNotebookButtons } from '../../ui/notebookActions.js';
+import { bindNotebookButtons } from '../../ui/addToNotebook.js';
 import { STUDY_OUTPUT_TEXTS, fileOptionsHtml, studyOutputsHtml } from '../../ui/studyOutputs.js';
 import { slug } from '../../core/utils.js';
 import { translate } from '../../services/i18n.js';
@@ -151,7 +151,7 @@ export function bindExport(screen, { seen, understood, review }) {
   // Caderno (P5a e P5c): o material atual inteiro, com o progresso de cada item, como o
   // "Salvar marcador"; a seleção de itens do cartão vale só para o PDF e o EPUB.
   bindNotebookButtons(r, () => exportData('todos'), {
-    onSaved: () => {
+    onKept: () => {
       if (screen.sessao === session && r.contains(button)) screen.setPendingChanges(false);
     },
   });

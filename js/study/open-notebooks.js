@@ -360,7 +360,7 @@ export function openNotebookSummary(notebook, { hoje: today = new Date() } = {})
  * Versão para download de um Caderno aberto (Prompt 11): o mesmo momento (nome-base) a cada
  * arquivo e o mesmo Caderno, com um aviso de cópia quebrada descontado uma vez por versão.
  * Se o Caderno aberto mudar (outro arquivo do mesmo id ou uma edição), a versão é preparada
- * de novo, com o mesmo momento.
+ * de novo: com o mesmo momento no mesmo dia e com o de agora numa aba aberta desde outro dia.
  * @param {Map<string, object>} moments versões já preparadas, por id do Caderno
  * @param {{id: string, caderno: object}} openEntry
  * Os links das notas refeitos pelo número e pelo título (E02) saem regravados com o id, e a
@@ -377,7 +377,8 @@ export function downloadVersion(
 ) {
   const previous = moments.get(openEntry.id);
   if (previous?.origin === openEntry.caderno) return { moments, versao: previous, fresh: false };
-  const moment = previous?.hoje || today;
+  const sameDay = previous?.hoje.toDateString() === today.toDateString();
+  const moment = sameDay ? previous.hoje : today;
   // Caderno revisado em memória: a versão nova sai uma vez, a partir da versão do Caderno
   // antes da primeira revisão (`newNotebookVersion`, Prompt 20). A edição já soma na própria
   // operação (Prompt 13).
@@ -405,6 +406,25 @@ export function markDownloaded(openEntry, fileName) {
     ...(fileName ? { generatedFile: fileName } : {}),
   };
 }
+
+/**
+ * O Caderno aberto depois de baixar um arquivo que o guarda: ele passa a ser a versão baixada, base
+ * da próxima. Assim, cada arquivo com mudanças novas sai com o próprio número, e dois arquivos
+ * diferentes nunca têm a mesma versão.
+ * @param {object} openEntry
+ * @param {object} version o Caderno que foi para o arquivo (`downloadVersion`)
+ * @param {string} [fileName] o arquivo gerado
+ */
+export const savedEntry = (openEntry, version, fileName) =>
+  markDownloaded(
+    {
+      ...openEntry,
+      caderno: version,
+      origin: undefined,
+      ...(openEntry.edited ? { editSaved: true } : {}),
+    },
+    fileName
+  );
 
 /**
  * A linha de estado do Caderno aberto (Estabilização 11): com mudanças só na visita, o
@@ -455,10 +475,12 @@ export function registerCreatedNotebook(state, notebook, { previousType } = {}) 
 /**
  * Origem da versão nova de uma mudança em memória (como a revisão, as notas e o "Renomear"):
  * a que já existe, ou o Caderno de agora. O Caderno criado e ainda não baixado não tem origem
- * (sai como versão 1), e o editado também não, porque a edição já somou a versão (Prompt 13).
+ * (sai como versão 1), e o editado também não, porque a edição já somou a versão (Prompt 13), até ser
+ * baixado (`editSaved`).
  */
 const inMemoryOrigin = (openEntry) =>
-  openEntry.origin ?? (openEntry.created || openEntry.edited ? undefined : openEntry.caderno);
+  openEntry.origin ??
+  (openEntry.created || (openEntry.edited && !openEntry.editSaved) ? undefined : openEntry.caderno);
 
 /**
  * Tipo anterior do "Desfazer" (E12, Decisão 73), só na visita: guardado quando o Caderno vira
@@ -520,6 +542,7 @@ export function applyOpenEdit(openEntry, notebook) {
         }
       : notebook,
     edited: true,
+    editSaved: false,
   };
 }
 

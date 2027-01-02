@@ -41,24 +41,31 @@ function repeatedSummaryHtml(summary) {
  * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
  * editada (Prompt 13).
  * @param {object} notebook Caderno novo (criado, com a lição nova ou com a lição editada)
- * @param {{hoje?: Date, evento?: string, downloadOptions?: object, onSaved?: () => void}} [options]
+ * @param {{hoje?: Date, evento?: string, version?: object, downloadOptions?: object,
+ *   onSaved?: (result: object) => void}} [options] `version`, o Caderno que vai para os arquivos, quando
+ *   já foi preparado (um Caderno aberto);
  *   `downloadOptions` vai para `downloadFromPanel` (carregadores e `baixar`, injetáveis para
  *   testes); `onSaved` é chamada depois de baixar um arquivo que guarda o Caderno
  */
 export function showNewVersion(
   notebook,
-  { hoje: today = new Date(), evento: event, downloadOptions = {}, onSaved } = {}
+  {
+    hoje: today = new Date(),
+    evento: event,
+    version = notebookForDownload(notebook),
+    downloadOptions = {},
+    onSaved,
+  } = {}
 ) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const state = newVersionState(notebook, { hoje: today, ...(event ? { evento: event } : {}) });
-  const version = notebookForDownload(notebook);
   return openDialog({
     wide: true,
     titulo: t.pronto,
     body: html`<div data-new-version>
         <p class="field__help">
           <strong data-i18n-ignore>${notebook.titulo}</strong> · <span>${t.versao}</span>:
-          ${notebook.versaoConteudo} · <span>${t.idioma}</span>:
+          ${version.versaoConteudo} · <span>${t.idioma}</span>:
           <span>${baseName(notebook.idioma)}</span>
         </p>
         <p class="field__help" data-new-status>
@@ -99,7 +106,7 @@ export function showNewVersion(
           evento: state.evento,
           ...downloadOptions,
         }).then((saved) => {
-          if (saved && keepsNotebook(button)) onSaved?.();
+          if (saved && keepsNotebook(button)) onSaved?.(saved);
         });
       });
     },

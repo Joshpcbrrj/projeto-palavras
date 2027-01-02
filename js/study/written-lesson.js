@@ -135,7 +135,11 @@ export function createWrittenNotebook(
  */
 export function appendWrittenLesson(notebook, lesson, { hoje: today } = {}) {
   const dates = today ? { hoje: today } : {};
-  // Conteúdo de Idiomas aberto avulso: o material inteiro, como o "Incrementar ao Caderno".
-  if (lesson.material) return appendLessonFromMaterial(notebook, lesson.material, dates);
+  // Conteúdo de Idiomas aberto avulso ou o fim do estudo: o material inteiro, com o progresso. No fim
+  // do estudo vão também a variante e os dados do conteúdo (`licao`) escolhidos no diálogo.
+  if (lesson.material) {
+    const { material, variante, licao } = lesson;
+    return appendLessonFromMaterial(notebook, material, { ...dates, variante, licao });
+  }
   return appendLesson(notebook, writtenLesson(lesson), dates);
 }
