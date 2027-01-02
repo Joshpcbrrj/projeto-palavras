@@ -26,7 +26,7 @@ const SKIPPED_DIRS = new Set([
 
 /** Documentos que descrevem o estado atual: os caminhos de código citados neles existem. */
 export const CURRENT_STATE_DOCS = [
-  /^docs\/(?!ROADMAP\.md$)[^/]+\.md$/,
+  /^docs\/[^/]+\.md$/,
   /^docs\/funcionalidades\/[^/]+\.md$/,
   /^(README|CONTRIBUTING|CLAUDE|AGENTS|SECURITY)\.md$/,
   /^prompts\/(CONTRATO|MODELO)\.md$/,
@@ -37,13 +37,12 @@ export const HISTORICAL_DOCS = [
   /^CHANGELOG\.md$/,
   /^DECISOES\.md$/,
   /^PLANO-DE-MELHORIAS\.md$/,
-  /^docs\/ROADMAP\.md$/,
   /^prompts\/nomes\.md$/,
   /^prompts\/decisoes\//,
   /^prompts\/planejamento\/(contexto|saidas)\//,
 ];
 
-export const TRACEABILITY = 'prompts/planejamento/saidas/estabilizacao-13c-rastreabilidade.md';
+export const TRACEABILITY = 'docs/desenvolvimento/rastreabilidade.md';
 export const QUEUE = 'prompts/README.md';
 export const ROUND = 'prompts/estabilizacao/README.md';
 export const FEATURES = 'docs/FUNCIONALIDADES.md';

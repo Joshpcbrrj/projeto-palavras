@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Decisão 126: relatórios, demonstrações e questões que nenhum prompt aberto usa saem do repositório, e os links passam para o commit. A regra vale daqui em diante e está no contrato dos prompts.
+- A fila, o plano de evolução, o plano de melhorias e o planejamento guardam só o que está aberto ou em vigor.
+- As fontes de cada regra e a rastreabilidade dos prompts passam para `docs/desenvolvimento/`.
+- O `npm run docs:impact` e o `npm run test:patch` não quebram mais quando a mudança passa de 1 MiB.
+
 ## [3.66.0] - 2027-01-02
 
 ### Adicionado
@@ -243,7 +250,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - Entra na fila, antes do Prompt 5, o Prompt 4e, com os outros defeitos achados no piloto do Chrome DevTools: foco, fala, telas estreitas e tradução (Decisão 117).
-- Piloto do Chrome DevTools MCP concluído: a ferramenta não foi adotada, porque não achou mais defeitos (Decisão 116). O [relatório](prompts/planejamento/saidas/04d-piloto-chrome-devtools.md) guarda os critérios, os resultados e os defeitos reais achados no app: dois foram corrigidos nesta versão, e os outros esperam.
+- Piloto do Chrome DevTools MCP concluído: a ferramenta não foi adotada, porque não achou mais defeitos (Decisão 116). O [relatório](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/04d-piloto-chrome-devtools.md) guarda os critérios, os resultados e os defeitos reais achados no app: dois foram corrigidos nesta versão, e os outros esperam.
 - O planejamento aponta para a página atual do Notion, no lugar de uma que foi apagada.
 
 ## [3.57.1] - 2026-12-30
@@ -307,7 +314,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
-- Encerrado o piloto do [agente de documentação](prompts/planejamento/saidas/04a-agente-de-documentacao.md#decisão-do-dono): ele não cumpriu os critérios em nenhuma das duas medições e foi retirado (Decisão 111). A documentação de cada PR continua na conversa principal.
+- Encerrado o piloto do [agente de documentação](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/04a-agente-de-documentacao.md#decisão-do-dono): ele não cumpriu os critérios em nenhuma das duas medições e foi retirado (Decisão 111). A documentação de cada PR continua na conversa principal.
 
 ## [3.54.0] - 2026-12-29
 
@@ -351,7 +358,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
-- Começou o piloto do [agente de documentação](prompts/planejamento/saidas/04a-agente-de-documentacao.md), com critérios fixados antes de medir e a [linha de base](prompts/planejamento/saidas/04a-agente-de-documentacao.md#linha-de-base-179-sem-o-agente) sem o agente. A decisão de adotar vem depois das medições nos Prompts 4b e 4c.
+- Começou o piloto do [agente de documentação](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/04a-agente-de-documentacao.md), com critérios fixados antes de medir e a [linha de base](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/04a-agente-de-documentacao.md#linha-de-base-179-sem-o-agente) sem o agente. A decisão de adotar vem depois das medições nos Prompts 4b e 4c.
 
 ## [3.51.0] - 2026-12-28
 
@@ -376,14 +383,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
-- Concluída a rodada de otimização do ambiente, com [tempos, limitações e guia diário](prompts/planejamento/saidas/ot-07-encerramento.md).
-- Revisada a CI ([medições e decisões](prompts/planejamento/saidas/ot-06-credenciais-e-ci.md)). Os jobs de ponta a ponta não guardam mais o cache do npm, que não reduzia o tempo no contêiner. O actionlint tem o SHA-256 conferido, e a ação do Codecov fica fixada pelo commit.
+- Concluída a rodada de otimização do ambiente, com [tempos, limitações e guia diário](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/ot-07-encerramento.md).
+- Revisada a CI ([medições e decisões](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/ot-06-credenciais-e-ci.md)). Os jobs de ponta a ponta não guardam mais o cache do npm, que não reduzia o tempo no contêiner. O actionlint tem o SHA-256 conferido, e a ação do Codecov fica fixada pelo commit.
 - O guia de contribuição explica como guardar a [credencial do GitHub no WSL2](CONTRIBUTING.md#credencial-do-github-no-wsl2) num cofre cifrado.
 - Os testes de ponta a ponta da CI usam a imagem oficial do Playwright, sem instalar pacotes do Ubuntu em cada execução, o que às vezes esgotava os 20 minutos do job. O WebKit roda em dois jobs paralelos, computador e celular, com os mesmos testes.
 - Adicionado [`npm run status:dev`](CONTRIBUTING.md#retomada-entre-sessões), resumo de leitura para retomar o trabalho em outra sessão, com a revisão de cada evidência, os bloqueios e a próxima etapa.
 - Adicionados [comandos locais](CONTRIBUTING.md#verificações-locais) para selecionar testes, validar nos dois Nodes e comparar tempos de execução.
-- Registradas as [medições do Playwright](prompts/planejamento/saidas/ot-03-playwright.md) com 3, 4 e 5 workers. Mantido o padrão automático.
-- Registradas as [medições do Vitest em Node 22 e 24](prompts/planejamento/saidas/ot-02-vitest.md), com comandos de reprodução e diagnóstico da reabertura do Caderno acima de 20 MB. Mantido o paralelismo automático.
+- Registradas as [medições do Playwright](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/ot-03-playwright.md) com 3, 4 e 5 workers. Mantido o padrão automático.
+- Registradas as [medições do Vitest em Node 22 e 24](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/ot-02-vitest.md), com comandos de reprodução e diagnóstico da reabertura do Caderno acima de 20 MB. Mantido o paralelismo automático.
 - Adicionados `npm run doctor` para diagnóstico local, com JSON e consulta opcional ao GitHub, e `.nvmrc` com Node 24. As validações em Node 22 e 24 continuam em vigor.
 - No WSL, o EPUBCheck fica instalado por versão em `~/.local/share/epubcheck`. Os relatórios JSON acompanham os EPUBs gerados.
 
@@ -402,7 +409,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Ciclo 05 do Prompt 3 (Decisão 102): 25 respostas do dono sobre a fila da Decisão 100, as ideias de 24/12 e as pendências da Estabilização. Entram na fila os Prompts 3a (faixa vazia dos avisos), 3b (verificações de HTML e privacidade), 4a (piloto do agente de documentação), 4b (fila do dia básica), 4c (o arquivo `.shn`) e 4d (piloto do Chrome DevTools MCP), e o Prompt 4 foi reescrito no modelo. O `.shn` e o JSON convivem, e a imagem da palavra é uma foto opcional anexada a cada palavra, sem desenho à mão.
 - Ciclo 05 do Prompt 3, segunda parte: o resto da fila da Decisão 100. Oito prompts novos: 9a (piloto do Context7), 13d (slides e linktree da Documentação), 16a (imagem da palavra), 18a (digitar a resposta e dica de memória), 18b (distratores em degraus e pares confundidos), 27a (importar lista em TSV), 27b (Caderno de exemplo) e 40a (salvar no mesmo arquivo). Os Prompts 10, 13b, 13c, 50, 51, 52, 54, 55, 66 e 70 foram reescritos no modelo, e outros 14 ganharam um ajuste curto. O Bloco B termina no 13a, o núcleo de aprendizagem vem antes das extensões, e o Diagrama XML e o Mapa mental vêm depois delas.
-- Todo prompt executado passa a ser apagado no PR que o conclui, com os links trocados pelos do commit (Decisão 103). Terceira parte do ciclo do Prompt 3: saíram os 30 concluídos de `prompts/feitos/` e `prompts/estabilizacao/feitos/` e os prompts de planejamento 01 a 04, cada um recuperável pelo link do commit, na [lista da retirada](prompts/planejamento/saidas/ciclo-03-retirada-dos-concluidos.md). O `npm run docs:check` reprova um prompt executado que continue no repositório e lê os feitos da fila e da rodada pelos links do commit.
+- Todo prompt executado passa a ser apagado no PR que o conclui, com os links trocados pelos do commit (Decisão 103). Terceira parte do ciclo do Prompt 3: saíram os 30 concluídos de `prompts/feitos/` e `prompts/estabilizacao/feitos/` e os prompts de planejamento 01 a 04, cada um recuperável pelo link do commit, na [lista da retirada](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/prompts/planejamento/saidas/ciclo-03-retirada-dos-concluidos.md). O `npm run docs:check` reprova um prompt executado que continue no repositório e lê os feitos da fila e da rodada pelos links do commit.
 
 ### Testes
 
@@ -1725,7 +1732,7 @@ Versão de simplificação: o app passa a ter uma única IA (Gemini) e um único
 - **Exportar MP3** de textos, palavras e frases: voz neural Kokoro no navegador (grátis) ou OpenAI com chave própria; repetições e pausas configuráveis.
 - Tela de **Configurações** (idioma de estudo, tema, modelo de IA, vozes do MP3).
 - Atribuição da fonte (Wikipédia, CC BY-SA 4.0) no app e no PDF.
-- [Roadmap](docs/ROADMAP.md) com avaliação do app e plano de melhorias.
+- [Roadmap](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/docs/ROADMAP.md) com avaliação do app e plano de melhorias.
 
 ### Alterado
 

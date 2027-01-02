@@ -19,7 +19,6 @@ Tarefa: Gerar de uma vez os arquivos finais do guia de uso, revisar toda a docum
 
 ## 2. Inventário
 - Listar todos os documentos: README.md, README.pt-BR.md, README.es.md, CONTRIBUTING.md, CLAUDE.md, SECURITY.md, CODE_OF_CONDUCT.md, CHANGELOG.md, docs/README.md, docs/en, docs/pt-BR e docs/es (incluindo o relatório do TTS, a validação manual, o histórico e pwa-and-offline.md), docs/guide/ e dicionarios/fonetica/CREDITOS.md.
-- docs/ROADMAP.md descreve o app de antes do Caderno: aproveitar no índice da documentação técnica ou remover (propor).
 - PLANO-DE-MELHORIAS.md: propor o destino depois desta rodada (continuar na raiz como registro interno, ou resumir na documentação técnica e arquivar).
 
 ## 3. Conferência

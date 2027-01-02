@@ -1,8 +1,8 @@
 # Contrato de execução dos prompts
 
-Procedimento comum de execução dos prompts, consolidado na Estabilização 13a conforme a [Decisão 96](planejamento/otimizacao-desenvolvimento-ia.md). A ordem da fila, os blocos e as dependências ficam no [README dos prompts](README.md#ordem); a rodada de Estabilização tem também o [contrato próprio](estabilizacao/README.md). A adoção do modelo comum será progressiva nos ciclos previstos, mantendo IDs, ordem, dependências e partes.
+Procedimento comum de execução dos prompts, consolidado na Estabilização 13a conforme a [Decisão 96](planejamento/otimizacao-desenvolvimento-ia.md). A ordem da fila, os blocos e as dependências ficam no [README dos prompts](README.md#ordem); a comparação por linhas segue também o [contrato da Estabilização](estabilizacao/README.md). A adoção do modelo comum será progressiva nos ciclos previstos, mantendo IDs, ordem, dependências e partes.
 
-A [matriz da auditoria](planejamento/contexto/auditoria-tecnica-2026-12-18.md) fundamenta os critérios individuais da Decisão 94. Incorporá-los ao corpo ao reescrever cada prompt, pelo [modelo dos prompts](MODELO.md) e a partir da linha do ID na [rastreabilidade dos 74 IDs](planejamento/saidas/estabilizacao-13c-rastreabilidade.md). Descrever objetivo, estado, dependências, escopo e exclusões, contratos, fluxos e cancelamento, privacidade, acessibilidade, testes, documentação, questões abertas e encerramento. Referências flexíveis em palavras — até 400 para correções, 400–900 para trabalho comum e 900–1.500 para vários contratos. Acima de 1.500 avaliar divisão, acima de 2.000 revisar escopo. Priorizar entregas independentes e evitar repetir o contrato comum.
+A [matriz da auditoria](planejamento/contexto/auditoria-tecnica-2026-12-18.md) fundamenta os critérios individuais da Decisão 94. Incorporá-los ao corpo ao reescrever cada prompt, pelo [modelo dos prompts](MODELO.md) e a partir da linha do ID na [rastreabilidade dos 74 IDs](../docs/desenvolvimento/rastreabilidade.md). Descrever objetivo, estado, dependências, escopo e exclusões, contratos, fluxos e cancelamento, privacidade, acessibilidade, testes, documentação, questões abertas e encerramento. Referências flexíveis em palavras — até 400 para correções, 400–900 para trabalho comum e 900–1.500 para vários contratos. Acima de 1.500 avaliar divisão, acima de 2.000 revisar escopo. Priorizar entregas independentes e evitar repetir o contrato comum.
 
 Antes de cada prompt e de cada parte, apresentar um único quadro de decisões. Para cada questão, indicar estado (confirmada, aberta ou adiada), evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar as respostas e observações do dono. Só reabrir uma confirmação diante de conflito real ou evidência nova, identificando a divergência. Indicar o marco de retomada das adiadas e pedir decisão apenas sobre as abertas que bloqueiam o trabalho. Na mudança pequena (item 4), o quadro só aparece se houver uma decisão.
 
@@ -32,7 +32,17 @@ Todo prompt, depois de executado, é apagado no PR que o conclui. Não há pasta
 3. Trocar todo link para o arquivo por `https://github.com/Joshpcbrrj/projeto-palavras/blob/<SHA completo>/<caminho>`, na lista "Ordem" (com `[x]`), na rastreabilidade, em `DECISOES.md`, nos planos e nos outros prompts.
 4. Apagar o arquivo com `git rm` e rodar `npm run docs:check`, que acusa link quebrado, prompt com "Feito" marcado e arquivo em `feitos/`.
 
-O resultado da execução fica no PR, no CHANGELOG e no diário do `PLANO-EVOLUCAO.md`. O ciclo 05 se repete, então não é apagado. As questões de `prompts/decisoes/` e as saídas do planejamento são registros, não prompts, e também ficam.
+O resultado da execução fica no PR, no CHANGELOG e no diário do `PLANO-EVOLUCAO.md`. O ciclo 05 se repete, então não é apagado.
+
+## Material usado sai (Decisão 126)
+
+Relatório, inventário, demo em imagem e questão respondida servem aos prompts que os usam. O PR que conclui o último deles apaga o arquivo, e o ciclo 05 confere o que passou.
+
+1. Procurar quem cita o arquivo (`git grep -n "<nome>"`). Se um prompt aberto, um script ou um teste o usa, ele fica.
+2. Levar a regra que ainda vale para a fonte dela. A lista está em [fontes normativas](../docs/desenvolvimento/fontes-normativas.md). Nenhum controle se perde nem enfraquece.
+3. Trocar os links pelos do commit, como no prompt executado, e apagar com `git rm`.
+
+`DECISOES.md` e o `CHANGELOG.md` são o registro permanente e não entram nesta regra.
 
 ## Encerramento e conferência após o merge
 

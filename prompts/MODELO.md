@@ -4,7 +4,7 @@ Esqueleto comum dos prompts da fila, publicado na Estabilização 13c conforme o
 
 ## Ao reescrever
 
-- Partir da linha do prompt na [rastreabilidade dos 74 IDs](planejamento/saidas/estabilizacao-13c-rastreabilidade.md): foco da matriz, decisões posteriores, ajustes no topo, partes e marco.
+- Partir da linha do prompt na [rastreabilidade dos 74 IDs](../docs/desenvolvimento/rastreabilidade.md): foco da matriz, decisões posteriores, ajustes no topo, partes e marco.
 - Levar ao corpo o "Critério da revisão de qualidade (Decisão 94)" e os blocos "Ajuste…" do topo, e apagar os dois (contrato, item 3). O foco da matriz vira requisito ou caso de teste com aceite verificável.
 - Manter ID, número, título, posição na fila, dependências e partes já aprovadas. Mudar qualquer um deles é decisão do dono.
 - Não repetir o contrato nem o padrão das etapas E: apontar para eles e escrever só o que é deste prompt. Omitir a seção que não se aplica.

@@ -12,7 +12,7 @@ Contexto: Projeto SkillHNotes. Decisão 26. O nome, os identificadores e o forma
 Tarefa: Criar a estrutura da documentação técnica em docs/, escrever o conteúdo em inglês e levar para ela a documentação técnica que hoje fica solta em docs/.
 
 ## 1. Levantamento antes de editar
-- Ler docs/ARQUITETURA.md, os docs/FORMATO-*.md, docs/ROADMAP.md, docs/TTS-POC.md, docs/VALIDACAO-MANUAL.md, CONTRIBUTING.md, CLAUDE.md, README.md, o PLANO-DE-MELHORIAS.md e o código.
+- Ler docs/ARQUITETURA.md, os docs/FORMATO-*.md, docs/desenvolvimento/, docs/TTS-POC.md, docs/VALIDACAO-MANUAL.md, CONTRIBUTING.md, CLAUDE.md, README.md, o PLANO-DE-MELHORIAS.md e o código.
 - Buscar todas as referências a esses arquivos (README, CLAUDE.md, CONTRIBUTING.md, comentários no código, testes, workflows) para atualizar os links depois.
 - Apresentar a lista final de arquivos e o índice e aguardar aprovação.
 
@@ -51,7 +51,6 @@ docs/
 
 ## 4. Migração
 - Mover com `git mv`, para manter o histórico: ARQUITETURA.md → en/architecture.md; FORMATO-PDF.md → en/file-formats/pdf.md; FORMATO-EPUB.md → en/file-formats/epub.md; FORMATO-CADERNO.md → en/file-formats/notebook.md; FORMATO-PROGRESSO.md → en/file-formats/progress.md; TTS-POC.md e VALIDACAO-MANUAL.md para a pasta en/. Reescrever em inglês no mesmo PR.
-- docs/ROADMAP.md: aproveitar o que ainda vale no índice ou deixar para a decisão do Prompt 41.
 - Atualizar todos os links do levantamento. Até o Prompt 35, o docs/README.md lista só o inglês, sem links quebrados.
 - CONTRIBUTING.md (raiz) fica curto, com o link para contributing.md de cada idioma. CLAUDE.md passa a apontar para docs/en/ e ganha a regra: mudança na documentação técnica atualiza o inglês e as traduções no mesmo PR.
 
