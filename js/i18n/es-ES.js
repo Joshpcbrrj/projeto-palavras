@@ -435,6 +435,23 @@ export default {
   'Marque palavras ou frases importantes na lista de estudo.':
     'Marca palabras o frases importantes en la lista de estudio.',
   'Estudar de novo': 'Estudiar de nuevo',
+  'Repetir só o que faltou ({n})': 'Repetir solo lo que faltó ({n})',
+  'É só um treino: as marcas e as datas de revisão não mudam.':
+    'Es solo práctica: las marcas y las fechas de repaso no cambian.',
+  'Repetindo só o que faltou.': 'Repitiendo solo lo que faltó.',
+  'Rodada concluída': 'Ronda completada',
+  'Repetir o que ainda falta ({n})': 'Repetir lo que aún falta ({n})',
+  'Voltar ao resultado': 'Volver al resultado',
+  'Você acertou {atual} de {total}. Ainda falta 1.':
+    'Has acertado {atual} de {total}. Aún falta 1.',
+  'Você acertou {atual} de {total}. Ainda faltam {n}.':
+    'Has acertado {atual} de {total}. Aún faltan {n}.',
+  'Você entendeu {atual} de {total}. Ainda falta 1.':
+    'Has entendido {atual} de {total}. Aún falta 1.',
+  'Você entendeu {atual} de {total}. Ainda faltam {n}.':
+    'Has entendido {atual} de {total}. Aún faltan {n}.',
+  'Você acertou tudo nesta rodada.': 'Has acertado todo en esta ronda.',
+  'Você entendeu tudo nesta rodada.': 'Has entendido todo en esta ronda.',
   'Ver palavras': 'Ver palabras',
   'Ver frases': 'Ver frases',
   'Ocultar palavras': 'Ocultar palabras',

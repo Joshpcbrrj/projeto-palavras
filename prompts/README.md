@@ -52,7 +52,7 @@ Os anteriores à renumeração, a série E, a rodada OT e as versões de cada um
 
 ### Bloco B: Caderno e nova visão
 
-- [ ] Antes do PR 1a do Prompt 7: "Repetir só o que faltou", em Palavras e Frases, com demo antes do código (Decisão 126e; sem ciclo 05 depois)
+- [x] Antes do PR 1a do Prompt 7: "Repetir só o que faltou", em Palavras e Frases (feito, 3.67.0; Decisões 126e e 129; sem ciclo 05 depois)
 - [ ] Rodada de Idiomas, 2: revisão configurável por conteúdo, que é o PR 1a do Prompt 7, logo abaixo (Decisão 125d)
 - [ ] Rodada de Idiomas, 3: sumário "Por tipo" no app, no PDF e no EPUB (Decisão 125e)
 - [ ] Rodada de Idiomas, 4: mapa de gramática (Decisão 125f; [demo](planejamento/saidas/telas/idiomas-mapa-de-gramatica-demo.png); em partes, a definir no plano)

@@ -431,6 +431,20 @@ export default {
   'Marque palavras ou frases importantes na lista de estudo.':
     'Отметьте важные слова или предложения в списке.',
   'Estudar de novo': 'Повторить занятие',
+  'Repetir só o que faltou ({n})': 'Повторить только то, что не получилось ({n})',
+  'É só um treino: as marcas e as datas de revisão não mudam.':
+    'Это только тренировка: отметки и даты повторения не меняются.',
+  'Repetindo só o que faltou.': 'Повторяем только то, что не получилось.',
+  'Rodada concluída': 'Раунд завершён',
+  'Repetir o que ainda falta ({n})': 'Повторить оставшееся ({n})',
+  'Voltar ao resultado': 'Вернуться к результату',
+  'Você acertou {atual} de {total}. Ainda falta 1.': 'Верно: {atual} из {total}. Осталось: 1.',
+  'Você acertou {atual} de {total}. Ainda faltam {n}.': 'Верно: {atual} из {total}. Осталось: {n}.',
+  'Você entendeu {atual} de {total}. Ainda falta 1.': 'Понятно: {atual} из {total}. Осталось: 1.',
+  'Você entendeu {atual} de {total}. Ainda faltam {n}.':
+    'Понятно: {atual} из {total}. Осталось: {n}.',
+  'Você acertou tudo nesta rodada.': 'В этом раунде всё верно.',
+  'Você entendeu tudo nesta rodada.': 'В этом раунде всё понятно.',
   'Ver palavras': 'Показать слова',
   'Ver frases': 'Показать предложения',
   'Ocultar palavras': 'Скрыть слова',

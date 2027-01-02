@@ -23,22 +23,30 @@ export function compareDictation(expected, answer, language) {
       .normalize('NFD')
       .replace(/\p{Diacritic}/gu, '')
       .toLocaleLowerCase(language)
-      .replace(/[^\p{L}\p{N}'’-]/gu, '');
+      .replace(/[‘’ʼ]/gu, "'")
+      .replace(/[^\p{L}\p{N}'-]/gu, '');
+  // Um travessão solto aparece na comparação, mas não ocupa o lugar de uma palavra.
+  const isWord = (word) => /[\p{L}\p{N}]/u.test(word);
   const expectedWords = expected.split(/\s+/u);
   const typedWords = answer ? answer.split(/\s+/u) : [];
-  const expectedStates = expectedWords.map((word, index) => {
-    if (!typedWords[index]) return DICTATION_STATES.MISSING;
-    return normalize(word) === normalize(typedWords[index])
-      ? DICTATION_STATES.CORRECT
-      : DICTATION_STATES.INCORRECT;
-  });
-  const typedStates = typedWords.map((word, index) =>
-    expectedStates[index] === DICTATION_STATES.CORRECT
-      ? DICTATION_STATES.CORRECT
-      : DICTATION_STATES.INCORRECT
-  );
-  const correct = expectedStates.filter((state) => state === DICTATION_STATES.CORRECT).length;
-  const missing = expectedStates.filter((state) => state === DICTATION_STATES.MISSING).length;
-  const incorrect = typedStates.filter((state) => state === DICTATION_STATES.INCORRECT).length;
+  const states = (words, others, whenAbsent) => {
+    const pairs = others.filter(isWord);
+    let position = 0;
+    return words.map((word) => {
+      if (!isWord(word)) return DICTATION_STATES.CORRECT;
+      const other = pairs[position++];
+      if (!other) return whenAbsent;
+      return normalize(word) === normalize(other)
+        ? DICTATION_STATES.CORRECT
+        : DICTATION_STATES.INCORRECT;
+    });
+  };
+  const expectedStates = states(expectedWords, typedWords, DICTATION_STATES.MISSING);
+  const typedStates = states(typedWords, expectedWords, DICTATION_STATES.INCORRECT);
+  const count = (words, list, state) =>
+    words.filter((word, index) => isWord(word) && list[index] === state).length;
+  const correct = count(expectedWords, expectedStates, DICTATION_STATES.CORRECT);
+  const missing = count(expectedWords, expectedStates, DICTATION_STATES.MISSING);
+  const incorrect = count(typedWords, typedStates, DICTATION_STATES.INCORRECT);
   return { expectedWords, typedWords, expectedStates, typedStates, correct, missing, incorrect };
 }

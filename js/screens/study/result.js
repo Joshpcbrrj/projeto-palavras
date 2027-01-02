@@ -7,9 +7,11 @@ import { LANGUAGES, typeName } from '../../config.js';
 import { $, html } from '../../core/dom.js';
 import { shuffle, formatDateBR, formatDuration } from '../../core/utils.js';
 import { speaker } from '../../audio/index.js';
+import { ROUND_NOTICE } from '../../study/practice-round.js';
 import { SESSION_STATES } from '../../study/session.js';
 import { LISTENING_MARKS } from '../../study/study-result.js';
 import { bindExport } from './export.js';
+import { missedInSession, restoreFields, startRound } from './round.js';
 
 export function resultHtml(screen) {
   const s = screen.sessao;
@@ -17,6 +19,7 @@ export function resultHtml(screen) {
   const seen = s.seenItems;
   const understood = screen.listeningMarkedItems(LISTENING_MARKS.UNDERSTOOD);
   const review = screen.listeningMarkedItems(LISTENING_MARKS.REVISAR);
+  const { length: missed } = missedInSession(screen);
   const suggestedStep = screen.material?.revisao?.etapa ?? 0;
   const defaultTitle =
     screen.titulo || `${typeName(screen.tipo, { uppercase: true })} de ${formatDateBR(new Date())}`;
@@ -37,14 +40,6 @@ export function resultHtml(screen) {
           <span class="stat__value">${seen.length}</span
           ><span class="stat__label">${screen.nome} estudadas</span>
         </div>
-        ${
-          screen.activeListening
-            ? html`<p class="text-center">
-              Entendi: <strong>${understood.length}</strong> · Para revisar:
-              <strong>${review.length}</strong>
-            </p>`
-            : ''
-        }
         <div class="stat">
           <span class="stat__value">${formatDuration(s.segundosAtivos)}</span
           ><span class="stat__label">de estudo</span>
@@ -55,6 +50,14 @@ export function resultHtml(screen) {
         </div>
       </div>
       ${
+        screen.activeListening
+          ? html`<p class="result__message">
+              Entendi: <strong>${understood.length}</strong> · Para revisar:
+              <strong>${review.length}</strong>
+            </p>`
+          : ''
+      }
+      ${
         screen.material?.revisao && full && !screen.lessonReview
           ? html`<p class="text-center">
             Baixe um novo PDF para guardar a próxima revisão:
@@ -63,6 +66,13 @@ export function resultHtml(screen) {
           : ''
       }
       <div class="actions actions--center">
+        ${
+          missed
+            ? html`<button type="button" class="btn btn--primary" id="btnRepeatMissed">
+                🎯 Repetir só o que faltou (${missed})
+              </button>`
+            : ''
+        }
         <button type="button" class="btn btn--success" id="btnAgain">🔄 Estudar de novo</button>
         <button
           type="button"
@@ -82,6 +92,7 @@ export function resultHtml(screen) {
         }
         <a class="btn btn--ghost" href="#/">🏠 Início</a>
       </div>
+      ${missed ? html`<p class="field__help result__note">${ROUND_NOTICE}</p>` : ''}
       <ol class="item-list" id="itemList" hidden>
         ${seen.map(
           (item, i) => html`
@@ -151,6 +162,9 @@ export function bindResult(screen) {
   const understood = screen.listeningMarkedItems(LISTENING_MARKS.UNDERSTOOD);
   const review = screen.listeningMarkedItems(LISTENING_MARKS.REVISAR);
 
+  $('#btnRepeatMissed', r)?.addEventListener('click', () =>
+    startRound(screen, missedInSession(screen))
+  );
   $('#btnAgain', r).addEventListener('click', () => {
     speaker.unlock();
     screen.startSession(shuffle(screen.sessao.itens));
@@ -206,5 +220,6 @@ export function bindResult(screen) {
     screen.setPendingChanges(true);
   });
 
+  restoreFields(screen);
   bindExport(screen, { seen, understood, review });
 }

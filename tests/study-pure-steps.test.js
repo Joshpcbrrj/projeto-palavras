@@ -139,6 +139,20 @@ describe('ditado', () => {
     expect(result.incorrect).toBe(2);
   });
 
+  test('apóstrofo curvo ou reto é o mesmo', () => {
+    const result = compareDictation('I don’t know.', "I don't know", 'en-US');
+    expect(result).toMatchObject({ correct: 3, missing: 0, incorrect: 0 });
+  });
+
+  test('o travessão solto não conta nem tira as palavras do lugar', () => {
+    const result = compareDictation('We drink tea – every day', 'We drink tea every day', 'en-US');
+    expect(result).toMatchObject({ correct: 5, missing: 0, incorrect: 0 });
+    expect(result.expectedWords).toContain('–');
+    expect(result.expectedStates).not.toContain(MISSING);
+    const typed = compareDictation('We drink tea', 'We – drink tea', 'en-US');
+    expect(typed).toMatchObject({ correct: 3, missing: 0, incorrect: 0 });
+  });
+
   test('sem resposta, todas as palavras estão ausentes', () => {
     const result = compareDictation('Good morning', '', 'en-US');
     expect(result.typedWords).toEqual([]);

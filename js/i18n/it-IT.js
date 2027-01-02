@@ -433,6 +433,23 @@ export default {
   'Marque palavras ou frases importantes na lista de estudo.':
     'Segna parole o frasi importanti nell’elenco di studio.',
   'Estudar de novo': 'Studia di nuovo',
+  'Repetir só o que faltou ({n})': 'Ripeti solo ciò che mancava ({n})',
+  'É só um treino: as marcas e as datas de revisão não mudam.':
+    'È solo un esercizio: i segni e le date di ripasso non cambiano.',
+  'Repetindo só o que faltou.': 'Ripetizione solo di ciò che mancava.',
+  'Rodada concluída': 'Giro completato',
+  'Repetir o que ainda falta ({n})': 'Ripeti ciò che manca ancora ({n})',
+  'Voltar ao resultado': 'Torna al risultato',
+  'Você acertou {atual} de {total}. Ainda falta 1.':
+    'Risposte giuste: {atual} su {total}. Ne manca ancora 1.',
+  'Você acertou {atual} de {total}. Ainda faltam {n}.':
+    'Risposte giuste: {atual} su {total}. Ne mancano ancora {n}.',
+  'Você entendeu {atual} de {total}. Ainda falta 1.':
+    'Ne hai capite {atual} su {total}. Ne manca ancora 1.',
+  'Você entendeu {atual} de {total}. Ainda faltam {n}.':
+    'Ne hai capite {atual} su {total}. Ne mancano ancora {n}.',
+  'Você acertou tudo nesta rodada.': 'Hai risposto bene a tutto in questo giro.',
+  'Você entendeu tudo nesta rodada.': 'Hai capito tutto in questo giro.',
   'Ver palavras': 'Vedi parole',
   'Ver frases': 'Vedi frasi',
   'Ocultar palavras': 'Nascondi parole',

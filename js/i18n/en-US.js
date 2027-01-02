@@ -435,6 +435,23 @@ export default {
   'Marque palavras ou frases importantes na lista de estudo.':
     'Mark important words or sentences in the study list.',
   'Estudar de novo': 'Study again',
+  'Repetir só o que faltou ({n})': 'Repeat only what you missed ({n})',
+  'É só um treino: as marcas e as datas de revisão não mudam.':
+    'Just practice: your marks and review dates stay the same.',
+  'Repetindo só o que faltou.': 'Repeating only what you missed.',
+  'Rodada concluída': 'Round complete',
+  'Repetir o que ainda falta ({n})': 'Repeat what’s still left ({n})',
+  'Voltar ao resultado': 'Back to the result',
+  'Você acertou {atual} de {total}. Ainda falta 1.':
+    'You got {atual} of {total} right. 1 still to go.',
+  'Você acertou {atual} de {total}. Ainda faltam {n}.':
+    'You got {atual} of {total} right. {n} still to go.',
+  'Você entendeu {atual} de {total}. Ainda falta 1.':
+    'You understood {atual} of {total}. 1 still to go.',
+  'Você entendeu {atual} de {total}. Ainda faltam {n}.':
+    'You understood {atual} of {total}. {n} still to go.',
+  'Você acertou tudo nesta rodada.': 'You got everything right in this round.',
+  'Você entendeu tudo nesta rodada.': 'You understood everything in this round.',
   'Ver palavras': 'View words',
   'Ver frases': 'View sentences',
   'Ocultar palavras': 'Hide words',
