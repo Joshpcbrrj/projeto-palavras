@@ -9,7 +9,7 @@
 ```txt
 Escopo: janela rápida, painel lateral e "Estudar com o SkillHNotes". Fica para depois: agenda e notificações (Prompt 47) e lojas (Prompt 48).
 
-Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seção 6.1, e decisão D4. O Prompt 45 criou a extensão com o app numa aba. A janela do botão (popup) fecha ao perder o foco, o que corta o áudio e, no Firefox, fecha ao abrir a escolha de arquivo: por isso ela só encaminha para o app, sem reimplementar telas.
+Contexto: Projeto SkillHNotes. docs/plans/PLANO-EXTENSOES.md, seção 6.1, e decisão D4. O Prompt 45 criou a extensão com o app numa aba. A janela do botão (popup) fecha ao perder o foco, o que corta o áudio e, no Firefox, fecha ao abrir a escolha de arquivo: por isso ela só encaminha para o app, sem reimplementar telas.
 
 Tarefa: Criar a janela rápida, abrir o app no painel lateral e "Estudar com o SkillHNotes" no menu do botão direito.
 

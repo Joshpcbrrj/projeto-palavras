@@ -36,7 +36,7 @@ export const CURRENT_STATE_DOCS = [
 export const HISTORICAL_DOCS = [
   /^CHANGELOG\.md$/,
   /^DECISOES\.md$/,
-  /^PLANO-DE-MELHORIAS\.md$/,
+  /^docs\/plans\/PLANO-DE-MELHORIAS\.md$/,
   /^prompts\/nomes\.md$/,
   /^prompts\/decisoes\//,
   /^prompts\/planejamento\/(contexto|saidas)\//,

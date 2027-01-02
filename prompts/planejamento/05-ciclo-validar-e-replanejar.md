@@ -6,14 +6,14 @@ Em cada marco, conferir os IDs previstos na [revisão individual da Decisão 96]
 
 **Pendências com marco.** No Prompt 29, conferir o que falta migrar para as regras da ARQUITETURA e reavaliar a leitura por seção dos `FORMATO-*`. Antes do lançamento, conferir o provedor de voz, os leitores físicos de PDF e EPUB, o celular e o Safari; o que não puder ser testado fica registrado como risco aceito pelo dono, nunca como validado.
 
-Prompt que se repete: executar depois do merge de cada etapa do Bloco B (Prompts 1 a 13a, as antigas etapas E, e 13b a 13d), antes de cada bloco seguinte (C a G), para reescrever os prompts dele (Decisão 81j), e, se o dono quiser, antes de cada prompt da fila. Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
+Prompt que se repete: executar depois do merge de cada etapa do Bloco B (Prompts 1 a 13a, as antigas etapas E, e 13b a 13d), antes de cada bloco seguinte (C a G), para reescrever os prompts dele (Decisão 81j), e, se o dono quiser, antes de cada prompt da fila. Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md.
 
 ```txt
 Antes de cada prompt e de cada parte, apresentar um único quadro de decisões. Para cada questão, indicar estado (confirmada, aberta ou adiada), evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar as respostas e observações do dono. Só reabrir uma confirmação diante de conflito real ou evidência nova, identificando a divergência. Indicar o marco de retomada das adiadas e pedir decisão apenas sobre as abertas que bloqueiam o trabalho. Na mudança pequena (contrato, item 4), o quadro só aparece se houver uma decisão. Aplicar também aos prompts preparados no ciclo. Executar depois do merge da última parte de cada etapa. A passagem ao Bloco C ocorre só após o Prompt 13a, e o ciclo antes de cada bloco reescreve os prompts dele, com os ajustes da Decisão 81 no corpo (Decisão 81j).
 
-Escopo: validar a etapa que acabou de ser mesclada, registrar o aprendizado e deixar pronta só a próxima etapa. Sem código. Arquivos que este prompt grava: PLANO-EVOLUCAO.md, o próximo prompt (novo, em prompts/abertos/, ou ajuste do próximo prompt da fila), prompts/README.md, DECISOES.md se o dono decidir algo, se preciso CLAUDE.md e, só com autorização, a página do plano no Notion (passo 4).
+Escopo: validar a etapa que acabou de ser mesclada, registrar o aprendizado e deixar pronta só a próxima etapa. Sem código. Arquivos que este prompt grava: docs/plans/PLANO-EVOLUCAO.md, o próximo prompt (novo, em prompts/abertos/, ou ajuste do próximo prompt da fila), prompts/README.md, DECISOES.md se o dono decidir algo, se preciso CLAUDE.md e, só com autorização, a página do plano no Notion (passo 4).
 
-Contexto: SkillHNotes (Decisão 47), desenvolvimento iterativo (Decisão 48). Ler a seção "Próximas etapas" e o "Diário de aprendizado" do PLANO-EVOLUCAO.md para saber qual etapa acabou.
+Contexto: SkillHNotes (Decisão 47), desenvolvimento iterativo (Decisão 48). Ler a seção "Próximas etapas" e o "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md para saber qual etapa acabou.
 
 Tarefa: Fechar o ciclo da última etapa e preparar a seguinte.
 
@@ -24,7 +24,7 @@ Tarefa: Fechar o ciclo da última etapa e preparar a seguinte.
 - Usar superpowers:verification-before-completion: nada de "pronto" sem evidência.
 
 ## 2. Registrar o aprendizado
-No "Diário de aprendizado" do PLANO-EVOLUCAO.md, uma entrada com data, etapa, versão, o que funcionou, o que surpreendeu, o que a arquitetura precisa ajustar e as pendências. Se a arquitetura ou o modelo de dados mudarem, atualizar a seção correspondente e dizer por quê.
+No "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md, uma entrada com data, etapa, versão, o que funcionou, o que surpreendeu, o que a arquitetura precisa ajustar e as pendências. Se a arquitetura ou o modelo de dados mudarem, atualizar a seção correspondente e dizer por quê.
 
 ## 3. Replanejar
 - Reavaliar "Próximas etapas" e "Horizonte" com o que se aprendeu: manter, juntar, dividir, adiar ou descartar. Mudança de escopo ou de prioridade é decisão do dono: perguntar antes.
@@ -39,7 +39,7 @@ No "Diário de aprendizado" do PLANO-EVOLUCAO.md, uma entrada com data, etapa, v
 Se o dono pedir, depois do merge, atualizar a página do Plano de Desenvolvimento no Notion (endereço no README do planejamento) com o estado: decisões novas, etapas feitas, próximas etapas. Mostrar o texto antes de gravar. Sem autorização, registrar no relatório o que o Notion deixou de refletir.
 
 ## Validação
-`npm run check`. O PLANO-EVOLUCAO.md tem a entrada nova no diário, e a próxima etapa tem um prompt pronto, com caminhos reais.
+`npm run check`. O docs/plans/PLANO-EVOLUCAO.md tem a entrada nova no diário, e a próxima etapa tem um prompt pronto, com caminhos reais.
 
 ## Git
 - Branch: `docs/ciclo-<etapa>` (por exemplo, `docs/ciclo-e01`). Só documentação: entrada na seção "Não lançado" do CHANGELOG, sem subir a versão (Decisão 62).

@@ -12,7 +12,7 @@ Contexto: Projeto SkillHNotes. Decisão 26. O nome, os identificadores e o forma
 Tarefa: Criar a estrutura da documentação técnica em docs/, escrever o conteúdo em inglês e levar para ela a documentação técnica que hoje fica solta em docs/.
 
 ## 1. Levantamento antes de editar
-- Ler docs/ARQUITETURA.md, os docs/FORMATO-*.md, docs/desenvolvimento/, docs/TTS-POC.md, docs/VALIDACAO-MANUAL.md, CONTRIBUTING.md, CLAUDE.md, README.md, o PLANO-DE-MELHORIAS.md e o código.
+- Ler docs/ARQUITETURA.md, os docs/FORMATO-*.md, docs/desenvolvimento/, docs/TTS-POC.md, docs/VALIDACAO-MANUAL.md, CONTRIBUTING.md, CLAUDE.md, README.md, o docs/plans/PLANO-DE-MELHORIAS.md e o código.
 - Buscar todas as referências a esses arquivos (README, CLAUDE.md, CONTRIBUTING.md, comentários no código, testes, workflows) para atualizar os links depois.
 - Apresentar a lista final de arquivos e o índice e aguardar aprovação.
 

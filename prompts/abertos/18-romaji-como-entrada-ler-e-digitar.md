@@ -36,7 +36,7 @@ Tarefa: Ler texto em rōmaji com a pronúncia japonesa e aceitar respostas digit
 - Vale também na revisão de uma lição do Caderno (Prompt 22, feito), que usa as mesmas telas.
 
 ## 5. Textos, documentação e testes
-- Textos nos 8 idiomas de IDIOMAS_INTERFACE (pergunta do rōmaji, aviso das partículas, opção de exibição, resultado do ditado). Atualizar docs/ARQUITETURA.md (conversão e onde é usada), o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar a Decisão 36 no PLANO-DE-MELHORIAS.md.
+- Textos nos 8 idiomas de IDIOMAS_INTERFACE (pergunta do rōmaji, aviso das partículas, opção de exibição, resultado do ditado). Atualizar docs/ARQUITETURA.md (conversão e onde é usada), o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar a Decisão 36 no docs/plans/PLANO-DE-MELHORIAS.md.
 - Testes: tabela completa da conversão (cada sílaba, っ, ん antes de vogal e de consoante, sons combinados, vogais longas, mácron, Kunrei, maiúsculas, pontuação, trecho inválido), ida e volta com `kanaToRomaji`, pergunta só para japonês em letras latinas, voz recebendo hiragana, exibição nas três formas, material salvo sem mudança, ditado e quiz aceitando kana, Hepburn, wāpuro e Kunrei, palavra sem leitura, revisão do Caderno, textos nos 8 idiomas e teste de ponta a ponta (colar um texto em rōmaji, ouvir e fazer o ditado digitando).
 
 ## Validação

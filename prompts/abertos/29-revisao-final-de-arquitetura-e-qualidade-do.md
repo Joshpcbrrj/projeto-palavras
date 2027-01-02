@@ -34,7 +34,7 @@ Tarefa: Diagnosticar a divisão do projeto e a qualidade do código, propor melh
 
 ## 3. Documentação
 - Atualizar docs/ARQUITETURA.md com a estrutura nova e as regras de divisão.
-- Registrar no PLANO-DE-MELHORIAS.md (fase Q, item Q3) o que foi feito e o que ficou para depois.
+- Registrar no docs/plans/PLANO-DE-MELHORIAS.md (fase Q, item Q3) o que foi feito e o que ficou para depois.
 
 ## Validação
 - `npm run check`.

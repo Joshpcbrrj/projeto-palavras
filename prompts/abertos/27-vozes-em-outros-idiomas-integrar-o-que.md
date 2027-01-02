@@ -7,7 +7,7 @@
 ```txt
 Escopo: integrar só o que o Prompt 26 aprovou, ou registrar o encerramento.
 
-Contexto: Projeto "Aprendendo Palavras". Seção 8 do PLANO-DE-MELHORIAS.md (etapas K, L4, M4 e M5) e Decisão 17. O Prompt 26 terminou com a decisão do dono do projeto sobre quais combinações de motor, idioma e voz foram aprovadas (docs/TTS-POC.md).
+Contexto: Projeto "Aprendendo Palavras". Seção 8 do docs/plans/PLANO-DE-MELHORIAS.md (etapas K, L4, M4 e M5) e Decisão 17. O Prompt 26 terminou com a decisão do dono do projeto sobre quais combinações de motor, idioma e voz foram aprovadas (docs/TTS-POC.md).
 
 Tarefa: Seguir a decisão do Prompt 26. Há dois caminhos; seguir só o que vale.
 
@@ -22,7 +22,7 @@ Tarefa: Seguir a decisão do Prompt 26. Há dois caminhos; seguir só o que vale
 - Nova CDN ou origem de modelos: atualizar a CSP e o sw.js.
 
 ## Caminho B — Nenhuma combinação foi aprovada
-- Registrar no PLANO-DE-MELHORIAS.md, seção 8, que a geração de MP3 em outros idiomas fica fora desta rodada, com o motivo e o link para docs/TTS-POC.md. Marcar como "não aplicável nesta rodada" as etapas K que dependem de outro motor, sem apagar a pesquisa.
+- Registrar no docs/plans/PLANO-DE-MELHORIAS.md, seção 8, que a geração de MP3 em outros idiomas fica fora desta rodada, com o motivo e o link para docs/TTS-POC.md. Marcar como "não aplicável nesta rodada" as etapas K que dependem de outro motor, sem apagar a pesquisa.
 - Conferir que o diálogo do MP3 explica com clareza que o MP3 é gerado só em inglês hoje (o texto atual pode ser mantido se já disser isso).
 - PR só de documentação, com a versão nova.
 

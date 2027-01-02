@@ -7,7 +7,7 @@
 ```txt
 Escopo: criar a porta de plataforma e o script de empacotamento e tirar o script de tema do HTML, sem mudar o comportamento do site. Fica para depois: o calendário e a privacidade (Prompt 44) e a extensão (Prompts 45 a 48).
 
-Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 4 e 16, e Decisão 34. O Prompt 42 conferiu o plano e as regras das lojas. Até aqui o site é a única plataforma: não existe app de computador (Decisão 34), e a porta de plataforma e o empacotamento, que antes nasceriam no instalador para computador, nascem aqui. A extensão (Prompts 45 a 48) usa os mesmos arquivos do site, com as bibliotecas dentro do pacote, e as páginas de extensão MV3 não aceitam código remoto nem script inline, nem liberado por hash.
+Contexto: Projeto SkillHNotes. docs/plans/PLANO-EXTENSOES.md, seções 4 e 16, e Decisão 34. O Prompt 42 conferiu o plano e as regras das lojas. Até aqui o site é a única plataforma: não existe app de computador (Decisão 34), e a porta de plataforma e o empacotamento, que antes nasceriam no instalador para computador, nascem aqui. A extensão (Prompts 45 a 48) usa os mesmos arquivos do site, com as bibliotecas dentro do pacote, e as páginas de extensão MV3 não aceitam código remoto nem script inline, nem liberado por hash.
 
 Tarefa: Criar a porta `js/platform/` com o que muda entre o site e a extensão, criar o script que monta o pacote a partir da lista de arquivos do app e tirar o script de tema do HTML.
 
@@ -31,7 +31,7 @@ Tarefa: Criar a porta `js/platform/` com o que muda entre o site e a extensão, 
 - Atualizar a CSP do index.html (sem o hash) e o teste dela, como pede o CLAUDE.md.
 
 ## 5. Documentação e testes
-- Documentação técnica (três idiomas): a porta e o empacotamento em architecture.md. CHANGELOG com a versão nova. Marcar no PLANO-EXTENSOES.md.
+- Documentação técnica (três idiomas): a porta e o empacotamento em architecture.md. CHANGELOG com a versão nova. Marcar no docs/plans/PLANO-EXTENSOES.md.
 - Testes: porta web, lista de arquivos completa, hash recusando arquivo alterado, troca da porta no pacote, tema sem script inline, CSP sem hash, site sem mudança de comportamento.
 
 ## Validação

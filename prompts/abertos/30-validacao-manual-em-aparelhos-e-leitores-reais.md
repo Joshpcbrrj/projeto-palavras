@@ -9,7 +9,7 @@
 ```txt
 Escopo: validar e registrar. Defeitos viram PRs fix/... próprios, antes do rebrand.
 
-Contexto: Projeto "Aprendendo Palavras". Os prompts anteriores a este na fila já estão concluídos: as funcionalidades, o redesign e a revisão final de arquitetura estão na main. O PLANO-DE-MELHORIAS.md tem itens que só um teste real comprova e que continuam [ ]. O rebrand (Prompt 32) e a remoção dos formatos antigos (Prompt 33) vêm depois: eles trocam nomes, marcadores e mensagens, não o comportamento, e o Prompt 32 faz uma conferência rápida no fim.
+Contexto: Projeto "Aprendendo Palavras". Os prompts anteriores a este na fila já estão concluídos: as funcionalidades, o redesign e a revisão final de arquitetura estão na main. O docs/plans/PLANO-DE-MELHORIAS.md tem itens que só um teste real comprova e que continuam [ ]. O rebrand (Prompt 32) e a remoção dos formatos antigos (Prompt 33) vêm depois: eles trocam nomes, marcadores e mensagens, não o comportamento, e o Prompt 32 faz uma conferência rápida no fim.
 
 Tarefa: Preparar e conduzir, com o dono do projeto, a validação manual em aparelhos, navegadores e leitores reais, registrando só o que foi de fato testado. Corrigir o que aparecer em PRs separados.
 

@@ -32,7 +32,7 @@ Todo prompt, depois de executado, é apagado no PR que o conclui. Não há pasta
 3. Trocar todo link para o arquivo por `https://github.com/Joshpcbrrj/projeto-palavras/blob/<SHA completo>/<caminho>`, na lista "Ordem" (com `[x]`), na rastreabilidade, em `DECISOES.md`, nos planos e nos outros prompts.
 4. Apagar o arquivo com `git rm` e rodar `npm run docs:check`, que acusa link quebrado, prompt com "Feito" marcado e arquivo em `feitos/`.
 
-O resultado da execução fica no PR, no CHANGELOG e no diário do `PLANO-EVOLUCAO.md`. O ciclo 05 se repete, então não é apagado.
+O resultado da execução fica no PR, no CHANGELOG e no diário do `docs/plans/PLANO-EVOLUCAO.md`. O ciclo 05 se repete, então não é apagado.
 
 ## Material usado sai (Decisão 126)
 
@@ -57,7 +57,7 @@ Fonte normativa desde a Estabilização 13b (antes, nas instruções `CLAUDE.md`
 Vale para os Prompts 1 a 13a do Bloco B, para os 13b a 13d (as antigas etapas E, escritas ou revistas a partir da E14) e para as etapas que os ciclos 05 escreverem. Cada um diz "Segue o padrão das etapas E" e escreve só o que for diferente ou a mais. Se o prompt e o padrão divergirem, vale o prompt, e a divergência vai para o relatório.
 
 1. **Pré-condições:** a etapa anterior da fila e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Entre partes de uma mesma etapa, exigir o merge da parte anterior e reservar o ciclo 05 para depois do merge da última parte. Mudança de tela começa por uma demo em imagem aprovada pelo dono do projeto (Decisão 74). Se o plano passar do tamanho de um PR revisável, parar e propor a divisão; quando o prompt já traz a divisão, cada parte é um PR com a própria versão.
-2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, preservando os contratos dos arquivos que o Prompt 2 (a antiga E07) divide (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
+2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do docs/plans/PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, preservando os contratos dos arquivos que o Prompt 2 (a antiga E07) divide (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
 3. **Estilo e acessibilidade:** tokens de `css/settings/tokens.css` (claro e escuro), nada que dependa só da cor, teclado em tudo, foco visível e de volta para quem abriu, diálogos por `openDialog`. O visual definitivo é do Prompt 28.
 4. **Textos:** nos 8 idiomas, com o teste de paridade; os que saem e não são usados em outro lugar saem também dos catálogos de `js/i18n/`.
 5. **Testes:** os dois lados de cada condição; ponta a ponta com o axe, no computador e no celular, para cada fluxo de tela novo ou mudado; a cobertura não cai.

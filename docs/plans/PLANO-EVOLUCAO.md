@@ -1,10 +1,10 @@
 # Plano de evolução do SkillHNotes
 
-Plano vivo da nova visão (Decisão 48): princípios, arquitetura de destino, modelo de dados, direção visual, horizonte e o diário dos ciclos. Onde ele propõe algo que ainda não é decisão, está escrito "proposta". Valem o `CLAUDE.md` e o `DECISOES.md`, e a ordem do trabalho é a da [fila](prompts/README.md#ordem).
+Plano vivo da nova visão (Decisão 48): princípios, arquitetura de destino, modelo de dados, direção visual, horizonte e o diário dos ciclos. Onde ele propõe algo que ainda não é decisão, está escrito "proposta". Valem o `CLAUDE.md` e o `DECISOES.md`, e a ordem do trabalho é a da [fila](../../prompts/README.md#ordem).
 
 As etapas já feitas e o diário até o Prompt 5 estão na [versão completa de 02/01/2027](https://github.com/Joshpcbrrj/projeto-palavras/blob/2ec84cc664edfa432f9cffda0fb7f03c79ddaf4d/PLANO-EVOLUCAO.md) (Decisão 126).
 
-A [arquitetura](docs/ARQUITETURA.md) separa regras de domínio, coordenação, apresentação e adaptadores. Nos ciclos, registrar o que migrou e o que ainda depende da estrutura anterior. Reavaliar a prova de blocos semânticos no Markdown (Prompt 10) com exemplos de tela, PDF e EPUB.
+A [arquitetura](../ARQUITETURA.md) separa regras de domínio, coordenação, apresentação e adaptadores. Nos ciclos, registrar o que migrou e o que ainda depende da estrutura anterior. Reavaliar a prova de blocos semânticos no Markdown (Prompt 10) com exemplos de tela, PDF e EPUB.
 
 ## Princípios
 
@@ -180,7 +180,7 @@ A capa continua com imagem local de até 2 MB. No Prompt 9, incorporar a imagem 
 
 Insumo do Prompt 28 (redesign), a partir de `prompts/planejamento/contexto/04-identidade-visual.md` e das capturas do app atual (claro e escuro, computador e celular). Nada aqui muda o CSS antes do Prompt 28.
 
-**Conceito:** uma biblioteca particular contemporânea. O único elemento marcante é o **marcador de livro**, uma fita vinho com a ponta em V: aparece no ícone do app, no Caderno aberto, na lição marcada para estudar e no item ativo da navegação. O resto fica quieto: neutros quentes, pouca sombra, nenhum gradiente. Pela Decisão 118, o ícone do app passa a ser o livro com a marca da mão, o marcador fica com o `.shn` e o JSON ganha um carimbo ([imagens](prompts/planejamento/saidas/telas/identidade/identidade-proposta.png)).
+**Conceito:** uma biblioteca particular contemporânea. O único elemento marcante é o **marcador de livro**, uma fita vinho com a ponta em V: aparece no ícone do app, no Caderno aberto, na lição marcada para estudar e no item ativo da navegação. O resto fica quieto: neutros quentes, pouca sombra, nenhum gradiente. Pela Decisão 118, o ícone do app passa a ser o livro com a marca da mão, o marcador fica com o `.shn` e o JSON ganha um carimbo ([imagens](../../prompts/planejamento/saidas/telas/identidade/identidade-proposta.png)).
 
 ### Paleta sobre os tokens de `css/settings/tokens.css`
 
@@ -244,7 +244,7 @@ Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que v
 
 - Discografia: estrutura, telas e índice por gênero no PDF e no EPUB, e o tipo Discografia na escolha ao criar (Decisão 56).
 - Links a partir das lições e links externos nas notas, se a pessoa pedir (a E02 faz só links internos a partir das notas).
-- Reorganização dos materiais com origem (Prompts 19 a 21) sobre os tipos da E03, no ciclo 05 antes do Bloco C, a partir da [análise do ciclo 05 da E03](prompts/planejamento/saidas/05-ciclo-e03-materiais-com-origem.md) (Decisão 72).
+- Reorganização dos materiais com origem (Prompts 19 a 21) sobre os tipos da E03, no ciclo 05 antes do Bloco C, a partir da [análise do ciclo 05 da E03](../../prompts/planejamento/saidas/05-ciclo-e03-materiais-com-origem.md) (Decisão 72).
 - Biblioteca de Cadernos em ZIP, com o limite decidido por teste no celular (Decisão 58).
 - Dois Cadernos lado a lado, depois do redesign (Decisão 58).
 - Tailandês com a romanização da pessoa e laosiano como tradução, dentro dos Prompts 23 e 24 (Decisão 59).
@@ -259,7 +259,7 @@ Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que v
 
 ## Próximas etapas
 
-A ordem, as dependências e o estado de cada prompt ficam só na [fila](prompts/README.md#ordem). Cada ciclo 05 confere a próxima etapa antes de ela começar.
+A ordem, as dependências e o estado de cada prompt ficam só na [fila](../../prompts/README.md#ordem). Cada ciclo 05 confere a próxima etapa antes de ela começar.
 
 **Contratos futuros (Decisão 79).** O Prompt 4 consulta a elegibilidade de cada conteúdo. No Prompt 7 o padrão é copiado uma vez e a pausa é independente do modo. Ao trocar de modo, preservar o histórico e recalcular a data. Em Prompts 8 e 9, a anotação do destaque é a Nota do conteúdo Destaque (Decisão 81d), sem duplicação nem perda das notas gerais. Antecipar faltas de vagas e validar imagens, tamanho e posição antes da implementação. Salvar no original depende de autorização e verificação de conflitos, depois do Prompt 40 (Decisões 100b e 102e). Manter download. Antes do rebrand, o Prompt 31 congela referências e separa a validação e a conversão por versão.
 
@@ -289,7 +289,7 @@ _Preenchido pelos ciclos 05._
 
 ### Prompt 6 (feito) — Subtelas da tela inicial (31/12/2026 e 01/01/2027, 3.60.2 a 3.65.0)
 
-As telas e os diálogos abertos pela tela inicial seguem a organização dela: título, volta, ação principal e o resto agrupado, sem perder nenhuma ação. O [inventário](prompts/planejamento/saidas/06-subtelas-inventario.md) guarda cada ação antes e depois.
+As telas e os diálogos abertos pela tela inicial seguem a organização dela: título, volta, ação principal e o resto agrupado, sem perder nenhuma ação. O [inventário](../../prompts/planejamento/saidas/06-subtelas-inventario.md) guarda cada ação antes e depois.
 
 **Ciclo 05 do Prompt 6 (01/01/2027, PRs [#214](https://github.com/Joshpcbrrj/projeto-palavras/pull/214), [#215](https://github.com/Joshpcbrrj/projeto-palavras/pull/215), [#216](https://github.com/Joshpcbrrj/projeto-palavras/pull/216), [#218](https://github.com/Joshpcbrrj/projeto-palavras/pull/218), [#219](https://github.com/Joshpcbrrj/projeto-palavras/pull/219), [#221](https://github.com/Joshpcbrrj/projeto-palavras/pull/221) e [#222](https://github.com/Joshpcbrrj/projeto-palavras/pull/222)):**
 
@@ -299,7 +299,7 @@ As telas e os diálogos abertos pela tela inicial seguem a organização dela: t
 - **O que surpreendeu:** o WebKit descarta o objeto `speechSynthesis`, e havia uma corrida na abertura do estudo nos testes (corrigidos no #221). O card que já existia repetia o número da versão e usava a data de ontem numa aba antiga (corrigidos no #222).
 - **Aprendizado:** a volta do foco precisa ser testada a partir de cada porta de entrada, e não só do destino. O Cartographer 0.8.0 não resolve os imports deste projeto; no #222, um script que compara os imports mostrou que nenhum ciclo novo surgiu.
 - **O que a arquitetura precisa ajustar:** os cartões da tela inicial precisam guardar a origem, como as outras telas; fica na correção do foco.
-- **Pendências:** celular real, no Prompt 30. Sem decisão: ao entrar numa tela, o foco também fica no início da página (menos em Palavras e Frases), e o link do editor e do visualizador diz "← Início", enquanto as outras telas dizem "← Voltar ao início". A [questão 12](prompts/decisoes/12-modo-de-visualizacao.md) (modo de visualização) continua sem resposta e entra no quadro do Prompt 7. O Notion não reflete este ciclo.
+- **Pendências:** celular real, no Prompt 30. Sem decisão: ao entrar numa tela, o foco também fica no início da página (menos em Palavras e Frases), e o link do editor e do visualizador diz "← Início", enquanto as outras telas dizem "← Voltar ao início". A [questão 12](../../prompts/decisoes/12-modo-de-visualizacao.md) (modo de visualização) continua sem resposta e entra no quadro do Prompt 7. O Notion não reflete este ciclo.
 - **Replanejamento:** antes do Prompt 7, um PR `fix/` corrige os dois defeitos de foco, com plano curto. O Prompt 7 foi reescrito no modelo, com o mesmo escopo e as mesmas partes, e a 1/2 sai em três PRs (Decisão 124). O resto da ordem não muda. Detalhados à frente: 7, 8 e 9. O dono aprovou o plano, o push e o PR deste ciclo (01/01/2027).
 
 **Correção do foco ao voltar ao início (3.65.1, 02/01/2027):** os dois defeitos do ciclo se reproduziram na `main` nos três navegadores. O mesmo defeito estava em Revisar (por "Abrir" e "Criar Caderno"), em "Abrir conteúdo salvo", no link de "Apoie" e em "Limpar lista", e todos foram corrigidos juntos. O visualizador já voltava certo. Por decisão do dono, Frases aberta pela tela inicial volta ao início.

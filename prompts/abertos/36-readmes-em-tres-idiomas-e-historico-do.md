@@ -14,7 +14,7 @@ Contexto: Projeto SkillHNotes. Decisões 7 e 26. O rebrand (Prompt 32), a remoç
 Tarefa: Criar os três READMEs principais, com as mesmas informações, e o histórico do projeto.
 
 ## 1. Levantamento antes de editar
-- Ler o README.md atual, o CHANGELOG.md, o PLANO-DE-MELHORIAS.md, docs/ e o histórico de commits (git log).
+- Ler o README.md atual, o CHANGELOG.md, o docs/plans/PLANO-DE-MELHORIAS.md, docs/ e o histórico de commits (git log).
 - Ler o README do repositório syllabook do dono do projeto, que é o modelo de abertura.
 
 ## 2. READMEs (Decisão 7)

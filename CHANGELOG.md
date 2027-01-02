@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Decisão 126: relatórios, demonstrações e questões que nenhum prompt aberto usa saem do repositório, e os links passam para o commit. A regra vale daqui em diante e está no contrato dos prompts.
 - A fila, o plano de evolução, o plano de melhorias e o planejamento guardam só o que está aberto ou em vigor.
 - As fontes de cada regra e a rastreabilidade dos prompts passam para `docs/desenvolvimento/`.
+- Os quatro planos (evolução, melhorias, extensões e aprendizagem) saem da raiz e passam para `docs/plans/`, com os links atualizados.
 - O `npm run docs:impact` e o `npm run test:patch` não quebram mais quando a mudança passa de 1 MiB.
 
 ## [3.66.0] - 2027-01-02
@@ -262,7 +263,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
-- Fechado o ciclo do arquivo `.shn`: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com o prompt do visualizador de arquivos reescrito e o do piloto do Chrome DevTools ajustado.
+- Fechado o ciclo do arquivo `.shn`: validação e aprendizado no [diário](docs/plans/PLANO-EVOLUCAO.md#diário-de-aprendizado), com o prompt do visualizador de arquivos reescrito e o do piloto do Chrome DevTools ajustado.
 - Planejada a evolução da música: cifras visuais, diagramas de acordes, som, metrônomo, prática e apoio de um MP3 do aparelho, nos Prompts 11 a 11f (Decisão 114). Nada disso está no app ainda.
 - Planejados também os instrumentos (cordas, teclado, sopro e percussão), uma trilha para cada um na mesma música, os textos de teoria musical com desenhos e o registro opcional do treino, nos Prompts 11d e 11g a 11j (Decisão 115).
 
@@ -328,7 +329,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
-- Fechado o ciclo da fila do dia e da sessão de erros: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes no prompt do arquivo `.shn`.
+- Fechado o ciclo da fila do dia e da sessão de erros: validação e aprendizado no [diário](docs/plans/PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes no prompt do arquivo `.shn`.
 
 ## [3.53.0] - 2026-12-29
 
@@ -354,7 +355,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
-- Fechado o ciclo do calendário de revisões: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes nos prompts do piloto do agente de documentação, da fila do dia e do histórico de revisões.
+- Fechado o ciclo do calendário de revisões: validação e aprendizado no [diário](docs/plans/PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes nos prompts do piloto do agente de documentação, da fila do dia e do histórico de revisões.
 
 ### Ferramentas
 

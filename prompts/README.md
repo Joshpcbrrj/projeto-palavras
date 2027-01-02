@@ -27,9 +27,9 @@ O procedimento comum fica no [CONTRATO.md](CONTRATO.md); o esqueleto de um promp
 **Regras da fila**
 
 - O [ciclo 05](planejamento/05-ciclo-validar-e-replanejar.md) vem depois do merge de cada etapa completa do Bloco B e antes de cada bloco seguinte. Num prompt em partes, só depois da última.
-- Questões que só o dono decide ficam em [decisoes/](decisoes/README.md). Próximas etapas sem prompt e o horizonte: [PLANO-EVOLUCAO.md](../PLANO-EVOLUCAO.md).
+- Questões que só o dono decide ficam em [decisoes/](decisoes/README.md). Próximas etapas sem prompt e o horizonte: [PLANO-EVOLUCAO.md](../docs/plans/PLANO-EVOLUCAO.md).
 - Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" (Decisão 81j).
-- O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
+- O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../docs/plans/PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../docs/plans/PLANO-APRENDIZAGEM.md).
 
 ### Feitos, na numeração atual
 
